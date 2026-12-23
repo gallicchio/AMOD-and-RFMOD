@@ -289,6 +289,13 @@ A build stops at the first failed gate: ERC, the schematic against the tiles' ne
 Pmod standard).  `scripts/check_rotations.py` fits JLCPCB's own drawing of every part onto its footprint and reports
 any turn or origin the placement table does not apply.
 
+## Design rules
+
+The documents and code here cite `CLAUDE_PCB.md` by section number. That file is now
+[ai-pcb-design](https://github.com/gallicchio/ai-pcb-design), a public guide to the lessons of
+these boards; its [LEGACY.md](https://github.com/gallicchio/ai-pcb-design/blob/main/LEGACY.md)
+says where each old section went.
+
 ## License
 
 Open hardware and open source: `LICENSE` says which licence covers what (the hardware is CERN-OHL-P-2.0,

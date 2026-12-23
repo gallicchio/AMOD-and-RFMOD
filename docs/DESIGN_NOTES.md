@@ -1,7 +1,8 @@
 # Design notes
 
 What the boards are and why they are the way they are, in one place; the decisions with reasons are in `PLAN.md`,
-the night's record in `CLAUDE_CODE_CHAT.md`, the general lessons in `~/OpticsPCBs/CLAUDE_PCB.md`.  Rev A, 2026-10-25.
+the night's record in `CLAUDE_CODE_CHAT.md`, the general lessons in
+[ai-pcb-design](https://github.com/gallicchio/ai-pcb-design) (once `CLAUDE_PCB.md`).  Rev A, 2026-10-25.
 
 ## AMOD-P: the passive board
 
