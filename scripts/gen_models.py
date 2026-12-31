@@ -45,11 +45,11 @@ def prism_x(x0, x1, cy, cz, radius, colour, sides=16):
 
 
 def sma_vertical():
-    """6.5 mm square base 2.5 mm tall, a 6.2 mm hex/round barrel to 13.5 mm, the centre pin."""
-    s = HEAD + box(0, 0, 1.25, 6.5, 6.5, 2.5, GOLD)
-    s += prism_z(0, 0, 2.5, 11.0, 3.1, GOLD, sides=6)
-    s += prism_z(0, 0, 11.0, 13.5, 2.3, GOLD)
-    s += prism_z(0, 0, 11.0, 13.5, 0.6, GOLD, sides=10)
+    """6.5 mm square flange 1.5 mm thick and 8 mm of barrel: 9.5 mm above the board (Bat Wireless' drawing; the 13.5 mm there
+    is with the legs)."""
+    s = HEAD + box(0, 0, 0.75, 6.5, 6.5, 1.5, GOLD)
+    s += prism_z(0, 0, 1.5, 9.5, 3.1, GOLD)
+    s += prism_z(0, 0, 9.5, 9.55, 0.6, GOLD, sides=10)
     return "SMA_Vertical.wrl", s
 
 
@@ -87,12 +87,12 @@ def testloop():
 
 
 def pmod_plug():
-    """Body 15.2 x 6.0 x 8.5 on the +y side of the pads (model y = -board y), pins 6 mm past it."""
-    s = HEAD + box(0, -6.95, 4.25, 15.24, 5.95, 8.5, BLACK)
+    """The plastic 15.24 x 2.54 x 5.08 on the +y side of the pads (model y = -board y), pins 6 mm past it."""
+    s = HEAD + box(0, -4.04, 2.54, 15.24, 2.54, 5.08, BLACK)
     for k in range(6):
         x = -6.35 + k * 2.54
-        for z in (2.54, 5.08):
-            s += box(x, -13.0, z, 0.64, 6.0, 0.64, GOLD)
+        for z, y in ((1.27, -1.27), (3.81, 1.27)):                        # the lower row bends down at the nearer holes
+            s += box(x, (y - 11.31) / 2, z, 0.64, y + 11.31, 0.64, GOLD) + box(x, y, z / 2, 0.64, 0.64, z, GOLD)
     return "PinHeader_2x06_RightAngle.wrl", s
 
 
@@ -130,7 +130,7 @@ def filt2012():
 
 
 def slide():
-    s = HEAD + box(0, -0.5, 1.4, 8.0, 2.8, 2.8, SILVER) + box(-1.5, -0.5, 3.1, 1.5, 1.5, 0.8, BLACK)
+    s = HEAD + box(0, 0, 0.7, 6.6, 2.8, 1.4, SILVER) + box(-0.8, -2.0, 0.64, 1.3, 1.7, 0.96, WHITE)          # the knob stands out of the side
     return "SW_MSK12C02.wrl", s
 
 

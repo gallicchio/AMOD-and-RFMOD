@@ -95,7 +95,7 @@ def text_fab(f, txt, x, y, key, size=0.8):
 # ------------------------------------------------------------- SMA, vertical --
 def sma_vertical():
     """Bat Wireless BWSMA-KE-Z001 (LCSC C496549): a straight SMA jack standing on the board, 6.5 mm
-    square, 13.5 mm tall, 0-6 GHz.  JLCPCB's land pattern (easyeda C496549, 2026-10-25): four legs
+    square, 9.5 mm above the board (13.5 mm with its legs), 0-6 GHz.  JLCPCB's land pattern (easyeda C496549, 2026-10-25): four legs
     2.20 mm pads on 1.50 drills at (+-2.55, +-2.55), the centre pin 2.00 on 1.35 at the origin; its
     silkscreen is the 6.5 mm square.  Pads renumbered for KiCad's Conn_Coaxial: 1 = centre, 2 = shield
     (JLCPCB numbers the legs 1-4 and the centre 5; the symbol has pin 1 = centre).  The centre pad is
@@ -187,8 +187,8 @@ def kf301(npins):
 def pmod_plug():
     """PZ254R-12-12P (LCSC C492434), a 2 x 6 right-angle male header.  JLCPCB's land pattern (easyeda,
     2026-10-25): 12 pads 1.80 mm on 1.10 mm drills, columns at x = -6.35 .. 6.35 step 2.54, rows at
-    y = +1.27 (odd pads) and -1.27 (even pads); the plastic body on the +y side (silk y 5.37 .. 11.31),
-    so the pins leave the board toward +y.  The pad numbers are JLCPCB's.  Seen so, the Pmod specification's figure 2 has
+    y = +1.27 (odd pads) and -1.27 (even pads); the plastic on the +y side, y 2.77 .. 5.31, and the
+    pins to 11.31, so the pins leave the board toward +y.  The pad numbers are JLCPCB's.  Seen so, the Pmod specification's figure 2 has
     pin 1 at -x on the row away from the pins' exit: Pmod pin k is pad 2k and pin k + 6 is pad 2k - 1 (tiles.pmod_plug;
     scripts/check_pmod.py checks the placed pads).  Rev A had the columns reversed."""
     name = "PinHeader_2x06_P2.54mm_Horizontal_PZ254R-12-12P"
@@ -199,13 +199,13 @@ def pmod_plug():
         x = -6.35 + col * 2.54
         y = 1.27 if k % 2 else -1.27
         f.add(tht_pad(str(k), x, y, 1.10, 1.80, f"{name}/p{k}", shape="rect" if k == 2 else "circle"))                    # square: Pmod pin 1
-    # the body (6.0 mm deep from y 5.37 to 11.31 in JLCPCB's drawing, 15.2 wide) and the bent pins
-    rect_lines(f, -7.62, 2.6, 7.62, 11.3, "F.Fab", FAB_W, f"{name}/fab")
+    # the plastic (one 2.54 mm block, y 2.77 to 5.31, 15.24 wide) and the pins, bent and 6 mm past it
+    rect_lines(f, -7.62, 2.77, 7.62, 5.31, "F.Fab", FAB_W, f"{name}/fab")
     rect_lines(f, -7.62, 2.6, 7.62, 11.3, "F.SilkS", SILK_W, f"{name}/silk")
     for k in range(6):
         x = -6.35 + k * 2.54
-        f.add(line(x, -1.27, x, 2.6, "F.Fab", FAB_W, f"{name}/fab/pin{k}"))
-    rect_lines(f, -8.2, -2.5, 8.2, 17.5, "F.CrtYd", CRT_W, f"{name}/crt")      # the pins reach about 6 mm past the body
+        f.add(line(x, -1.27, x, 2.77, "F.Fab", FAB_W, f"{name}/fab/pin{k}"), line(x, 5.31, x, 11.31, "F.Fab", FAB_W, f"{name}/fab/tip{k}"))
+    rect_lines(f, -8.2, -2.5, 8.2, 11.8, "F.CrtYd", CRT_W, f"{name}/crt")      # to the pins' tips
     text_fab(f, "Pmod 1", -6.35, -2.0, f"{name}/fabtxt", size=0.6)
     model(f, "PinHeader_2x06_RightAngle.wrl")
     return name, f

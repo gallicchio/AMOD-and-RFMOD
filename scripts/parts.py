@@ -63,7 +63,7 @@ BOARDS["amod_a"].update(fine=False, rf=False, what="the active board", power_net
 PARTS = {
     "SMA": dict(value="SMA", mpn="BWSMA-KE-Z001", lcsc="C496549", jlc_type="extended", process="THT", stock=112911, price=0.4043,
                 footprint="amod:SMA_BWSMA-KE-Z001_Vertical", symbol="Connector:Conn_Coaxial", match=["BWSMA-KE-Z001"],
-                desc="straight SMA jack, 6.5 mm square, 13.5 mm tall, 0-6 GHz, 500 cycles: every tile's port"),
+                desc="straight SMA jack, 6.5 mm square, 9.5 mm above the board, 0-6 GHz, 500 cycles: every tile's port"),
     "TP": dict(value="", mpn="RH-5019", lcsc="C5199800", jlc_type="extended", process="SMT", stock=245451, price=0.0966,
                footprint="amod:TestPoint_Loop_RH-5019", symbol="Connector:TestPoint", match=["RH-5019"],
                desc="SMT test loop, 3.8 x 2.0 mm, for a scope hook or a mini-grabber"),
