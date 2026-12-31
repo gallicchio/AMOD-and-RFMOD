@@ -506,7 +506,7 @@ class SchCtx:
             tpin = [k for k in rp if k != jpin][0]
             self.label("%s_%s" % (t.id, net), rp[tpin][0] - 5.08, yj)
             self.wire([(rp[tpin][0] - 5.08, yj), rp[tpin]])
-            pj = self.jack(jj["ref"], rp[jpin][0] + 10.16, yj, "out", lab, "")
+            pj = self.jack(jj["ref"], rp[jpin][0] + 10.16, yj, "out", jj.get("silk") or lab, "")     # the measured delay the board prints
             self.wire([rp[jpin], pj])
         jo = [j for j in t.jacks if j["label"] == "OUT"][0]
         pj = self.jack(jo["ref"], xj + 3 * 40.64 + 10.16, yj, "out", "OUT", "open, short or 50 ohm")

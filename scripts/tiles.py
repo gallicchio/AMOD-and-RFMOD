@@ -287,7 +287,7 @@ def unit(v):
 
 
 def ladder(tile, elements, loops=True, Rs=50.0, Rl=50.0, fspan=(1e4, 1e8), hiz_out=False, line_y=None, xs=None, labels=None,
-           out_slot="TR", shunt_up=None, loop_at=None, r_turn=None, entry_y=None, legend=True):
+           out_slot="TR", shunt_up=None, loop_at=None, r_turn=None, entry_y=None, legend=True, esr=0.5, in_silk=None):
     """A two-port ladder between the IN (TL) and OUT (TR) jacks.
 
     elements: a list, in order from IN to OUT, of
@@ -306,7 +306,11 @@ def ladder(tile, elements, loops=True, Rs=50.0, Rl=50.0, fspan=(1e4, 1e8), hiz_o
     the line's right end; the shunts of the nodes in `shunt_up` (by default the OUT node's) stand up from the line into
     the top-right quarter the OUT jack left; the IN loop sits under the line left of centre, the OUT loop stands above
     the line's right end (`loop_at` = {"IN" / "OUT": (x, y, rot)} moves them); the name and the subtitle are two lines at
-    the bottom-left.  A row wider than the jacks turns into the OUT jack at y = r_turn (default LY + 1.0)."""
+    the bottom-left.  A row wider than the jacks turns into the OUT jack at y = r_turn (default LY + 1.0).
+
+    `esr` is each coil's series resistance in the simulation, ohm: the coil's own at the frequency that matters, not its
+    DC figure.  `hiz_out` says OUT feeds a high impedance: the simulation's load, and the jack prints "OUT HIGH-Z";
+    `in_silk` is what the IN jack prints when it is not 50 ohm ("IN 1K")."""
     import passive as P
     LY = LINE_Y if line_y is None else line_y
     labels = labels or {}
@@ -356,8 +360,8 @@ def ladder(tile, elements, loops=True, Rs=50.0, Rl=50.0, fspan=(1e4, 1e8), hiz_o
     br = out_slot == "BR"
     if shunt_up is None:
         shunt_up = {n_s} if br else set()
-    tile.jack("TL", "IN", "IN", "in", "±4 V")
-    tile.jack(out_slot, "OUT", "OUT", "out", "")
+    tile.jack("TL", "IN", "IN", "in", "±4 V", silk=in_silk)
+    tile.jack(out_slot, "OUT", "OUT", "out", "", silk="OUT HIGH-Z" if hiz_out else None)
 
     def node_net(k):
         return "IN" if k == 0 else ("OUT" if k == n_s else "N%d" % k)
@@ -409,7 +413,7 @@ def ladder(tile, elements, loops=True, Rs=50.0, Rl=50.0, fspan=(1e4, 1e8), hiz_o
             si += 1
             k += 1
             kind = {"R": P.R, "C": P.C, "L": P.L}[prefix]
-            elems_sim.append(("series", kind(value) if prefix != "L" else P.L(value, 0.5)))
+            elems_sim.append(("series", kind(value) if prefix != "L" else P.L(value, esr)))
         else:
             parts_ = e[1]
             pk0 = parts_[0][0][1:]
@@ -455,7 +459,7 @@ def ladder(tile, elements, loops=True, Rs=50.0, Rl=50.0, fspan=(1e4, 1e8), hiz_o
                 tile.gnd_stub(ref, "2", (xsh, yc - PAD[pkg] - 0.75) if up else (xsh, yc + PAD[pkg] + 0.75))
                 node_items[k].append((xsh, (xsh, LY)))
                 kind = {"R": P.R, "C": P.C, "L": P.L}[prefix]
-                arm.append(kind(value) if prefix != "L" else P.L(value, 0.5))
+                arm.append(kind(value) if prefix != "L" else P.L(value, esr))
             elems_sim.append(("shunt", P.parallel_arm(*arm) if len(arm) > 1 else arm[0]))
     for k_, items in node_items.items():
         items.sort(key=lambda it: it[0])
@@ -507,8 +511,9 @@ def draw_ladder(ctx, t):
     xcur = jin[0] + 5.08
     ctx.wire([jin, (xcur, y)])
     ctx.label(t.jacks[0]["net"].lstrip("/"), xcur, y)
-    series_refs = [r for r, p in t.parts.items() if r[0] in "RCL" and p.rot == 0]
-    shunt_refs = [r for r, p in t.parts.items() if r[0] in "RCL" and p.rot in (90, 270)]     # down (270) or up (90) from the line
+    # a tile laid by hand (p7) names its series and shunt parts itself; a ladder's lie along the line or stand on it
+    series_refs = getattr(t, "series_refs", None) or [r for r, p in t.parts.items() if r[0] in "RCL" and p.rot == 0]
+    shunt_refs = getattr(t, "shunt_refs", None) or [r for r, p in t.parts.items() if r[0] in "RCL" and p.rot in (90, 270)]     # down (270) or up (90) from the line
     n_series = sum(1 for e in t.elements if e[0] == "series")
     si = shunt_i = k = 0
     for e in t.elements:

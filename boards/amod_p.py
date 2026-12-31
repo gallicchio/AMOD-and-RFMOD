@@ -1,6 +1,9 @@
 """AMOD-P: the passive board.  Sixteen cells, thirteen tiles (PLAN.md section 4), 27 SMA jacks,
 two layers.  Every tile here is a ladder (scripts/tiles.ladder) or a hand-laid circuit using the
 same Tile model; the responses the silkscreen and the handbook quote come from sim/passive.py.
+
+Rev A was measured on 2026-11-18 (one board on ECP5-2ADC-2DAC, 50 ohm both ends; one on an Icepi Zero, high impedance):
+the models below carry what was read, and each tile that read differently from its rev A document says so.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +55,7 @@ def tile_p1():
 
 def tile_p2():
     t = Tile("p2", "RC low-pass", [(1, 0)], subtitle="159 kHz", sections=["RC and LC circuits", "Feedback control of an RC plant", "Control at the speed of the cable"])
-    ladder(t, [("series", "R0805", 1000), ("shunt", [("C0805", 1e-9)])], hiz_out=True, fspan=(1e3, 1e8), out_slot="BR")
+    ladder(t, [("series", "R0805", 1000), ("shunt", [("C0805", 1e-9)])], hiz_out=True, fspan=(1e3, 1e8), out_slot="BR", in_silk="IN 1K")
     t.result = "-3 dB at 159 kHz, then -20 dB/decade; OUT into the ADC's high impedance"
     t.notes = ["1 k and 1 nF: f = 1 / (2 pi R C) = 159 kHz.  Measure OUT with the ADC on its high-impedance setting: a 50 ohm",
                "load would make a 1 k / 50 divider of it.  The lag plant of the tutorial's feedback-control pages; the step response is 1 - exp(-t / 1 us)."]
@@ -61,9 +64,10 @@ def tile_p2():
 
 def tile_p3():
     t = Tile("p3", "RC high-pass", [(2, 0)], subtitle="159 kHz", sections=["RC and LC circuits"])
-    ladder(t, [("series", "C0805", 1e-9), ("shunt", [("R0805", 1000)])], hiz_out=True, fspan=(1e3, 1e8), out_slot="BR")
+    ladder(t, [("series", "C0805", 1e-9), ("shunt", [("R0805", 1000)])], hiz_out=True, fspan=(1e3, 1e8), out_slot="BR", in_silk="IN 1K")
     t.result = "-3 dB at 159 kHz, +20 dB/decade below; OUT into high impedance"
-    t.notes = ["The mirror image of p2: the same 1 k and 1 nF the other way round.  A step in gives a spike that decays in 1 us."]
+    t.notes = ["The mirror image of p2: the same 1 k and 1 nF the other way round.  A step in gives a spike that decays in 1 us.",
+               "Measure OUT with the ADC on its high-impedance setting, as p2."]
     return t
 
 
@@ -76,7 +80,7 @@ def tile_p4():
     t = Tile("p4", "series RLC", [(3, 0)], subtitle="100uH 220pF", sections=["RC and LC circuits", "Control at the speed of the cable"])
     LY = 9.95
     ladder(t, [("series", "L1210", 100e-6), ("series", "C0805", 220e-12)], fspan=(1e5, 1e7), xs=[9.0, 13.2], loops=False,
-           labels={0: None, 1: None}, out_slot="BR", line_y=LY, legend=False)
+           labels={0: None, 1: None}, out_slot="BR", line_y=LY, legend=False, esr=22.0)
     # the switch at rot 90: pads 4 / 3 down its left column (x 10.49), 1 / 2 down its right column (x 18.11)
     sw = t.add("SW", "DIP2", "DIP2", 14.3, 4.0, 90, {"3": "N1", "4": "N1", "1": "S1", "2": "S2"}, hide_value=True)
     pads = dip_pads(2, 14.3, 4.0, 90)
@@ -93,18 +97,21 @@ def tile_p4():
     t.text(2.3, 12.0, t.id, 1.5, 0.3, "center")
     t.text(1.2, 17.2, T.label_case(t.name), 0.8, 0.15, "left")
     t.text(1.2, 18.7, t.subtitle, 0.8, 0.15, "left")
-    # the responses for the four switch states
+    # the responses for the four switch states.  The coil's loss is 22 ohm at 1 MHz (its own Q 30, as TDK's curves for the
+    # NLV32T-101J have it), read on rev A at all four settings: 1.075, 0.975, 0.875 and 0.825 MHz, the peak -1.8 dB, Q 5.4
+    # with the switches off.  Rev A's documents took the 10 ohm DC resistance (Q 60).
+    RL = 22.0
     f = P.logspace(1e5, 1e7, 1200)
     res = {}
     for name, cadd in (("off", 0), ("1", 47e-12), ("2", 100e-12), ("1+2", 147e-12)):
-        g = P.db(P.response([("series", P.series_arm(P.L(100e-6, 10.0), P.C(220e-12 + cadd)))], f))
+        g = P.db(P.response([("series", P.series_arm(P.L(100e-6, RL), P.C(220e-12 + cadd)))], f))
         res[name] = P.peak(f, g)
     t.sim["peaks"] = {k: v[0] for k, v in res.items()}
-    t.plot = dict(kind="bode", x=f, y=P.db(P.response([("series", P.series_arm(P.L(100e-6, 10.0), P.C(220e-12)))], f)))
-    t.result = "a peak at %.2f MHz (switches off), %.2f with 1, %.2f with 2, %.2f with both; Q about 6" % (
+    t.plot = dict(kind="bode", x=f, y=P.db(P.response([("series", P.series_arm(P.L(100e-6, RL), P.C(220e-12)))], f)))
+    t.result = "a peak at %.2f MHz (switches off), %.2f with 1, %.2f with 2, %.2f with both; Q 5.4 (measured on rev A)" % (
         res["off"][0] / 1e6, res["1"][0] / 1e6, res["2"][0] / 1e6, res["1+2"][0] / 1e6)
-    t.notes = ["Series L C between 50 ohm ports: a band-pass at f = 1 / (2 pi sqrt(L C)) whose Q = sqrt(L/C) / (100 + R_coil) is about 6",
-               "(the 10 ohm coil would give 60 by itself).  The DIP switch adds 47 pF (way 1) and 100 pF (way 2) across the 220 pF to move",
+    t.notes = ["Series L C between 50 ohm ports: a band-pass at f = 1 / (2 pi sqrt(L C)) whose Q = sqrt(L/C) / (100 + R_coil) is 5.4",
+               "(measured; the coil by itself has Q 30: 22 ohm at 1 MHz, twice its DC resistance).  The DIP switch adds 47 pF (way 1) and 100 pF (way 2) across the 220 pF to move",
                "the peak; a resonant plant for feedback control, a lockbox's cavity before the real one.  No OUT loop (the switch took its corner)."]
     t.sch_draw = draw_p4
     return t
@@ -121,7 +128,8 @@ def tile_p5():
     t = Tile("p5", "LC low-pass", [(0, 1)], subtitle="9 MHz", sections=["Fast captures", "Chirps, Zadoff-Chu and LoRa", "RC and LC circuits"])
     ladder(t, [("shunt", [("C0805", 220e-12)]), ("series", "L0805", 1.5e-6), ("shunt", [("C0805", 680e-12)]),
                ("series", "L0805", 1.5e-6), ("shunt", [("C0805", 220e-12)])], fspan=(1e5, 1e8), out_slot="BR",
-           labels={2: (-1.13, 0, "right", 0.8)})                  # the middle capacitor's value on its left, off the OUT jack
+           labels={2: (-1.13, 0, "right", 0.8)},                  # the middle capacitor's value on its left, off the OUT jack
+           esr=3.0)                                               # the 1.5 uH coils at 9 MHz: Q 28, measured on rev A
     t.result = "-3 dB at %.1f MHz, -30 dB at 18 MHz: the anti-alias filter in front of a 25 MS/s ADC" % (t.sim["f3"] / 1e6)
     t.notes = ["5th-order Butterworth, 50 ohm: 220 pF, 1.5 uH, 680 pF, 1.5 uH, 220 pF (the exact values are 219 pF, 1.43 uH, 707 pF).",
                "Before the ADC it removes the alias (the ghost image above Nyquist); after the DAC it smooths the steps."]
@@ -129,32 +137,73 @@ def tile_p5():
 
 
 def tile_p6():
-    t = Tile("p6", "LC low-pass", [(1, 1)], subtitle="100 kHz", sections=["Trading speed for bits", "RC and LC circuits"])
+    t = Tile("p6", "LC low-pass", [(1, 1)], subtitle="115 kHz", sections=["Trading speed for bits", "RC and LC circuits"])
     ladder(t, [("shunt", [("C0805", 10e-9), ("C0805", 10e-9)]), ("series", "L1210", 150e-6), ("shunt", [("C0805", 10e-9), ("C0805", 10e-9)])],
            fspan=(1e3, 1e7), labels={1: None, 2: (0.6, -2.3, "center", 0.8), 3: None}, out_slot="BR", line_y=9.95,   # the inner pair unlabelled
-           loop_at={"IN": (8.9, 14.6, 90, [(7.4, 9.95), (7.4, 13.0), (8.9, 13.0)])})       # the line up 0.65: the 1210 clears both jacks
+           loop_at={"IN": (8.9, 14.6, 90, [(7.4, 9.95), (7.4, 13.0), (8.9, 13.0)])},       # the line up 0.65: the 1210 clears both jacks
+           esr=6.1)                                               # the NLCV32T-151K's own resistance
     # a third 10 nF on each side would make 30 nF (the design value for 3rd-order Butterworth at 106 kHz with 150 uH);
-    # two cells of 10 nF (20 nF) give 125 kHz: use the simulated number
-    t.result = "-3 dB at %.0f kHz: the reconstruction filter after a one-bit DAC" % (t.sim["f3"] / 1e3)
+    # with 20 nF the model gives 113 kHz and rev A read 115 kHz (its documents said 118: a coil without resistance)
+    assert 110e3 < t.sim["f3"] < 120e3, t.sim["f3"]
+    t.result = "-3 dB at 115 kHz (measured on rev A), -0.5 dB at DC: the reconstruction filter after a one-bit DAC"
     t.notes = ["3rd-order pi, 50 ohm: 2 x 10 nF, 150 uH, 2 x 10 nF, all C0G (JLCPCB stocks no 22 nF C0G in 0805 or 1206).",
+               "The coil's 6.1 ohm costs 0.5 dB at DC.",
                "Turns a one-bit (delta-sigma) DAC stream into a tone; a slow plant for feedback control, with p2."]
     return t
 
 
 def tile_p7():
-    """Four 0603 series parts cannot fit between the stubs (10.5 mm): the row is laid by hand from x 2.3 to 17.7 and the
-    stubs enter round its ends; the outer parts' values go under them, out of the entries' way."""
+    """The band-pass, laid by hand as an S (the same turned half a turn): IN straight down through a capacitor into the
+    bottom-left quarter and a series coil there, up the middle past the shunt tank, a series coil in the top-right quarter
+    and a capacitor straight down into OUT.  The tank lies between the jacks, its coil under IN and its capacitor over OUT.
+
+    Rev A had five 0603 parts in one row and lost 5 to 7 dB in its pass band (-5.4 dB on one host, -6.8 on the other): the
+    tank's 330 nH had 3 ohm of wire (Q 4 at 6 MHz), and the 2.7 uH multilayers, rated 15 mA, read 3.3 to 3.8 uH with 10
+    ohm and more of loss at the tile's 20 mA.  Now all three coils are 1210 wire-wounds: see sim/p7_loss.py."""
+    import p7_loss
     t = Tile("p7", "band-pass", [(2, 1)], subtitle="4.7-7.5 MHz", sections=["Chirps, Zadoff-Chu and LoRa", "A radio link", "On the air"])
-    ladder(t, [("series", "L0603", 2.7e-6), ("series", "C0603", 270e-12), ("shunt", [("L0603", 330e-9), ("C0603", 2.2e-9)]),
-               ("series", "L0603", 2.7e-6), ("series", "C0603", 270e-12)], fspan=(1e6, 3e7),
-           xs=[2.3, 6.6, 13.4, 17.7], labels={0: (-0.35, 2.2, "left", 0.8), 1: None, 2: None, 3: None,
-                                              4: (0, -1.6, "center", 0.8), 5: (-0.8, -3.0, "right", 0.8)},
-           out_slot="BR", line_y=10.0, entry_y=8.95, r_turn=11.05,
-           loop_at={"IN": (5.9, 14.3, 0), "OUT": (18.3, 6.0, 90, [(18.3, 10.0)])})
+    jin = t.jack("TL", "IN", "IN", "in", "±4 V")
+    jout = t.jack("BR", "OUT", "OUT", "out", "")
+    c1 = t.add("C", "C0603 270pF", "270pF", 4.75, 13.0, 270, {"1": "IN", "2": "N1"}, label=(-0.45, 2.0, "right", 0.8))
+    l1 = t.add("L", "L1210 2.7uH", "2.7uH", 7.8, 15.0, 0, {"1": "N1", "2": "N2"}, label=(1.4, 2.5, "center", 0.8))
+    lt = t.add("L", "L1210 330nH", "330nH", 8.9, 9.95, 180, {"1": "N2", "2": "GND"}, label=(1.8, 2.5, "right", 0.8))    # pad 1 at +x
+    ct = t.add("C", "C0603 2.2nF", "2.2nF", 13.1, 10.6, 0, {"1": "N2", "2": "GND"}, label=None)
+    l2 = t.add("L", "L1210 2.7uH", "2.7uH", 12.2, 5.0, 0, {"1": "N2", "2": "N3"}, label=(0.7, -2.1, "center", 0.8))
+    c2 = t.add("C", "C0603 270pF", "270pF", 15.25, 7.0, 270, {"1": "N3", "2": "OUT"}, label=(0.45, -2.0, "left", 0.8))
+    xm = 11.1                                                       # the middle node's column, 0.33 left of OUT's legs
+    t.wire("IN", [(jin, "1"), (c1, "1")])
+    t.wire("N1", [(c1, "2"), (4.75, 15.0), (l1, "1")])
+    t.wire("N2", [(l1, "2"), (xm, 15.0), (xm, 5.0), (l2, "1")])
+    t.wire("N2", [(lt, "1"), (xm, 9.95)])
+    t.wire("N2", [(xm, 10.6), (ct, "1")])
+    t.wire("N3", [(l2, "2"), (15.25, 5.0), (c2, "1")])
+    t.wire("OUT", [(c2, "2"), (jout, "1")])
+    t.gnd_stub(lt, "2", (6.1, 9.95), sym=(0, 1))
+    t.gnd_stub(ct, "2", (13.875, 9.4))
+    a = t.loop("IN", 2.5, 10.0, 0, "IN", label_at="hide")
+    t.wire("IN", [(4.75, 10.0), (a, "1")])
+    b = t.loop("OUT", 17.5, 10.0, 0, "OUT", label_at="hide")
+    t.wire("OUT", [(15.25, 10.0), (b, "1")])
+    t.text(9.7, 1.9, t.id, 1.5, 0.3, "center")
+    t.text(19.2, 1.5, T.label_case(t.name), 0.8, 0.15, "right")
+    t.text(1.2, 18.9, t.subtitle, 0.8, 0.15, "left")
+    # the response with the coils' real loss at 6 MHz: Q 36 for the TDK's 2.7 uH, 0.58 ohm for the ceramic-cored 330 nH
+    f = P.logspace(1e6, 3e7, 600)
+    g = p7_loss.response(f, 2.7e-6, p7_loss.esr(2.7e-6, 36), 330e-9, 0.58)
+    t.sim.update(f=f.tolist(), db=g.tolist(), peak=P.peak(f, g))
+    t.plot = dict(kind="bode", x=f, y=g)
+    t.back_plot = dict(x=f.tolist(), y=g.tolist(), xlog=True, xlim=(1e6, 3e7), ylim=(-60.0, 0.0), xt=("1M", "30M"), yt=("0", "-60 dB"), name="")
     fpk, gpk = t.sim["peak"]
-    t.result = "the digital-communications pages' band (a 6.25 MHz carrier): a peak at %.1f MHz, 3 dB from %.1f to %.1f MHz" % (fpk / 1e6, *band(t.sim))
-    t.notes = ["3rd-order Butterworth band-pass, 6.05 MHz centre, 3.1 MHz wide: series 2.7 uH + 270 pF, shunt 330 nH || 2.2 nF, series 2.7 uH + 270 pF",
-               "(the exact values: 2.57 uH, 269 pF, 337 nH, 2.05 nF).  The tutorial's filtered chips in copper; it cleans a transmitter's",
+    t.text(1.2, 17.5, "%.1f dB" % gpk, 0.8, 0.15, "left")
+    # the ladder's drawing for the schematic: its elements in order, and which part is which
+    t.elements = [("series", "C0603", 270e-12), ("series", "L1210", 2.7e-6), ("shunt", [("L1210", 330e-9), ("C0603", 2.2e-9)]),
+                  ("series", "L1210", 2.7e-6), ("series", "C0603", 270e-12)]
+    t.series_refs, t.shunt_refs = [c1, l1, l2, c2], [lt, ct]
+    t.sch_draw = T.draw_ladder
+    t.result = "the digital-communications pages' band (a 6.25 MHz carrier): %.1f dB at %.1f MHz, 3 dB down from there at %.1f and %.1f MHz" % (gpk, fpk / 1e6, *band(t.sim))
+    t.notes = ["3rd-order Butterworth band-pass, 6.05 MHz centre, 3.1 MHz wide: series 270 pF + 2.7 uH, shunt 330 nH || 2.2 nF, series 2.7 uH + 270 pF",
+               "(the exact values: 269 pF, 2.57 uH, 337 nH, 2.05 nF).  The coils' loss is the filter's: Q 36 (2.7 uH) and 21 (330 nH) at 6 MHz",
+               "cost %.1f dB in the band (rev A's small coils cost 5 to 7).  The tutorial's filtered chips in copper; it cleans a transmitter's" % -gpk,
                "harmonics and is a radio link's receiver front end."]
     return t
 
@@ -174,7 +223,7 @@ def tile_p8():
     theirs.  Each jack's stub runs straight to the crystal's near pad; the loops stand on the stubs, the number in the
     top-right corner, the name in the bottom-left, the sections in the gutter above."""
     t = Tile("p8", "quartz crystal", [(3, 1)], subtitle="4 MHz", sections=["The Q of a quartz crystal", "Your crystal against a reference", "More ideas for one board"])
-    jin = t.jack("TLo", "IN", "IN", "in", "±4 V")
+    jin = t.jack("TLo", "IN", "IN", "in", "±0.6 V")
     jout = t.jack("BRo", "OUT", "OUT", "out", "")
     y1 = t.add("Y", "XTAL4M", "4 MHz", 10.0, 10.0, 45, {"1": "IN", "2": "OUT"}, label=None)   # pad 1 at (6.78, 13.22), pad 2 at (13.22, 6.78)
     t.wire("IN", [(jin, "1"), (4.25, 13.22), (y1, "1")])
@@ -188,22 +237,25 @@ def tile_p8():
     t.text(1.2, 17.2, "Quartz", 0.8, 0.15, "left")
     t.text(1.2, 18.7, "crystal", 0.8, 0.15, "left")
     import numpy as np
-    fx = np.linspace(3.994e6, 4.006e6, 6001)
-    g = P.db(P.response([("series", P.crystal(4.0e6, 15e-15, 50000, 4e-12))], fx))
+    # read on rev A: f_s 3,999,585 Hz, -3 dB 65 Hz wide between 50 ohm ports, R_m 52 ohm, C_m 4.3 fF, Q 180,000 (one crystal);
+    # the notch 4.6 kHz above f_s on the other, so C_0 is 1.87 pF.  Rev A's documents guessed 15 fF, Q 50,000 and 4 pF.
+    fx = np.linspace(3.994e6, 4.006e6, 24001)
+    g = P.db(P.response([("series", P.crystal(4.0e6, 4.3e-15, 180000, 1.87e-12))], fx))
     fp, gp = P.peak(fx, g)
     fn = float(fx[int(np.argmin(g))])
     t.sim["crystal"] = dict(f_s=fp, db=gp, f_p=fn)
     t.plot = dict(kind="bode", x=fx, y=g)
-    t.result = "a sharp pass at the series resonance near 4.000 MHz (%.1f dB) and a notch %.1f kHz above it, the parallel resonance" % (gp, (fn - fp) / 1e3)
-    t.notes = ["The crystal in series between 50 ohm ports: it passes at its series resonance f_s (R_m about 50 ohm: -3.5 dB) and blocks at",
+    t.result = "a pass 65 Hz wide at the series resonance near 4.000 MHz (%.1f dB) and a notch %.1f kHz above it, the parallel resonance" % (gp, (fn - fp) / 1e3)
+    t.notes = ["The crystal in series between 50 ohm ports: it passes at its series resonance f_s (R_m about 52 ohm: %.1f dB) and blocks at" % gp,
                "the parallel resonance f_p = f_s (1 + C_m / 2 C_0) a few kHz above.  A capacitor across OUT (a tee at the ADC) pulls f_p",
-               "down toward f_s and leaves f_s alone: the pulling the tutorial measures against a reference.  Model: C_m 15 fF, Q 50 000, C_0 4 pF (typical HC-49S)."]
+               "down toward f_s and leaves f_s alone: the pulling the tutorial measures against a reference.  Measured on rev A: C_m 4.3 fF, Q 180 000, R_m 52 ohm.",
+               "The maker allows 500 uW in the crystal: a source of 0.6 V peak (open circuit) at f_s."]
     t.sch_draw = lambda ctx, tt: ctx.generic_series(tt)
     return t
 
 
 def tile_p9():
-    """A 455 kHz ceramic resonator in series between the jacks, at 45 degrees across the cell (bottom-left to top-right)
+    """A "455 kHz" ceramic resonator (it passes at 437 and blocks at 460) in series between the jacks, at 45 degrees across the cell (bottom-left to top-right)
     between the IN jack (top-left) and the OUT jack (bottom-right); each stub runs to the resonator's near lead."""
     t = Tile("p9", "ceramic res.", [(0, 2)], subtitle="455 kHz", sections=["RC and LC circuits", "The Q of a quartz crystal"])
     jin = t.jack("TL", "IN", "IN", "in", "±4 V")
@@ -217,16 +269,19 @@ def tile_p9():
     t.wire("OUT", [(15.25, 8.23), (b, "1")])
     t.text(11.5, 2.2, t.id, 1.5, 0.3, "center")
     t.text(1.2, 17.2, T.label_case(t.name), 0.8, 0.15, "left")
-    t.text(1.2, 18.7, t.subtitle, 0.8, 0.15, "left")
+    t.text(1.2, 18.7, "pass 437 kHz", 0.8, 0.15, "left")
     import numpy as np
-    fx = np.linspace(4.0e5, 5.2e5, 3001)
-    g = P.db(P.response([("series", P.crystal(455e3, 7e-12, 400, 250e-12))], fx))
+    fx = np.linspace(4.0e5, 5.2e5, 6001)
+    # read on rev A, two resonators alike within 0.2 %: C_m 27 pF, L_m 4.9 mH, C_0 257 pF, f_s 437.5 / 436.8 kHz, f_p 459.9 /
+    # 459.2 kHz, Q 1200 / 1900.  Rev A's documents guessed C_m 7 pF, Q 400 and a pass at 455 kHz.
+    g = P.db(P.response([("series", P.crystal(437.2e3, 27e-12, 1500, 257e-12))], fx))
     fp, gp = P.peak(fx, g)
     t.sim["res"] = (fp, gp, float(fx[int(np.argmin(g))]))
     t.plot = dict(kind="bode", x=fx, y=g)
-    t.result = "a pass near 455 kHz and a notch a few kHz above: a resonator with a Q of a few hundred, between p4's LC and p8's quartz"
-    t.notes = ["A two-terminal 455 kHz ceramic resonator in series (JLCPCB stocks no three-terminal 455 kHz filter).  It is the superhet's IF",
-               "element, and here a resonance whose Q (hundreds) sits between the LC's and the crystal's.  Model: C_m 7 pF, Q 400, C_0 250 pF."]
+    t.result = "a pass at %.0f kHz (%.1f dB) and a notch at %.0f kHz: a resonator with a Q of 1200 to 1900, between p4's LC and p8's quartz" % (fp / 1e3, gp, t.sim["res"][2] / 1e3)
+    t.notes = ["A two-terminal \"455 kHz\" ceramic resonator in series (JLCPCB stocks no three-terminal 455 kHz filter).  It passes at its series",
+               "resonance, 437 kHz, and blocks at its parallel one, 460; an oscillator runs between them, at the 455 it is sold as.",
+               "Its Q sits between the LC's and the crystal's.  Measured on rev A: C_m 27 pF, L_m 4.9 mH, C_0 257 pF, Q 1200 to 1900."]
     t.sch_draw = lambda ctx, tt: ctx.generic_series(tt)
     return t
 
@@ -235,7 +290,7 @@ def tile_p10():
     """A 1 k series resistor and two 1N4148W antiparallel to ground: the tutorial's clipper.  The diodes stand up from the OUT line
     into the top-right quarter, either side of the OUT loop's lead, each to its own ground via above it."""
     t = Tile("p10", "clipper", [(3, 3)], subtitle="1N4148 ±0.6 V", sections=["Harmonics: a diode clipper"])
-    ladder(t, [("series", "R0805", 1000)], hiz_out=True, xs=[8.0], out_slot="BR", legend=False)
+    ladder(t, [("series", "R0805", 1000)], hiz_out=True, xs=[8.0], out_slot="BR", legend=False, in_silk="IN 1K")
     t.text(10.7, 2.1, t.id, 1.2, 0.24, "center")
     t.text(1.2, 17.2, T.label_case(t.name), 0.8, 0.15, "left")
     t.text(1.2, 18.7, t.subtitle, 0.8, 0.15, "left")
@@ -254,19 +309,20 @@ def tile_p10():
 
 
 def tile_p11():
-    """20 LC sections of 1 uH and 390 pF (50 ohm, 20 ns each): a 400 ns tapped delay line on three cells.  Each section is
+    """20 LC sections of 1 uH and 390 pF (50 ohm, 21 ns each): a 420 ns tapped delay line on three cells.  Each section is
     an 0603 inductor on the line and an 0402 capacitor hanging from the node after it, 4.0 mm a section.  The jacks sit
     on the checkerboard: IN at the first cell's top-left, OUT at its bottom-right, the 100 and 200 ns taps at the second
     and third cells' top-left, the 300 ns tap at the third cell's bottom-right.  Row A runs right along the line from IN
     under the top jacks (twelve sections), drops left of the 300 ns jack, and row B runs back along y = 15.25 (eight)
     into OUT; row B's capacitors stand up, between row A's.  Each tap leaves its node through 470 ohm: nodes 5 and 10
     up past row A to a resistor beside their jack, node 15 down under row B and along the bottom edge into its jack
-    from below."""
-    t = Tile("p11", "delay line", [(1, 2), (2, 2), (3, 2)], subtitle="400 ns, a tap every 100", sections=["A quarter-wave stub", "The channel", "Chirps, Zadoff-Chu and LoRa", "Control at the speed of the cable"])
+    from below.  (The taps are still called 100, 200 and 300 ns here and in the netlist; the board prints what rev A
+    measured, 105, 210 and 315: the coils are 13 % over their 1.0 uH.)"""
+    t = Tile("p11", "delay line", [(1, 2), (2, 2), (3, 2)], subtitle="420 ns, a tap every 105", sections=["A quarter-wave stub", "The channel", "Chirps, Zadoff-Chu and LoRa", "Control at the speed of the cable"])
     jin = t.jack("TL", "IN", "IN", "in", "±4 V")
-    j1 = t.jack("TL1", "100ns", "T1J", "out", "")
-    j2 = t.jack("TL2", "200ns", "T2J", "out", "")
-    j3 = t.jack("BR2", "300ns", "T3J", "out", "")
+    j1 = t.jack("TL1", "100ns", "T1J", "out", "", silk="105ns")
+    j2 = t.jack("TL2", "200ns", "T2J", "out", "", silk="210ns")
+    j3 = t.jack("BR2", "300ns", "T3J", "out", "", silk="315ns")
     jout = t.jack("BR0", "OUT", "OUT", "out", "")
     pitch, cap_dx, yA, yB = 4.0, 2.0, LINE_Y, 15.25
     xA0 = 6.5                                 # L1's centre
@@ -309,62 +365,72 @@ def tile_p11():
     t.text(tx, 2.0, t.id, 1.5, 0.3, "center")
     t.text(tx, 4.0, "Delay line", 0.9, 0.17, "center")
     t.text(tx, 5.6, "an echo", 0.8, 0.15, "center")
-    t.text(tx, 6.95, "every 100 ns", 0.8, 0.15, "center")
-    t.text(30.5, 17.35, "400 ns, 50 ohm: 20 x 1uH + 390pF", 0.8, 0.15, "center")
-    t.text(30.5, 18.7, "20 ns a section, taps via 470 ohm", 0.8, 0.15, "center")
+    t.text(tx, 6.95, "every 105 ns", 0.8, 0.15, "center")
+    t.text(30.5, 17.35, "420 ns, 50 ohm: 20 x 1uH + 390pF", 0.8, 0.15, "center")
+    t.text(30.5, 18.7, "21 ns a section, taps via 470 ohm", 0.8, 0.15, "center")
     import numpy as np
     f = P.logspace(1e5, 1e8, 800)
-    sec = []
+    # read on rev A: 421 ns end to end (396 designed), -0.5 dB at DC, -3 dB at 6.2 MHz.  The fits put L C 13 to 17 % over the
+    # parts' marks (the 1 uH multilayers are +-10 %) and the coils' Q at 53 on one board and 24 on the other: 1.13 uH, Q 40.
+    L_, Q_, R_, sec = 1.13e-6, 40.0, 0.25, []
     for k in range(20):
-        sec += [("series", P.L(1e-6, 0.6)), ("shunt", P.C(390e-12))]
+        sec += [("series", lambda w: 1j * w * L_ * (1 - 1j / Q_) + R_), ("shunt", P.C(390e-12))]
     g = P.db(P.response(sec, f))
-    t.sim.update(f=f.tolist(), db=g.tolist(), f3=P.corner(f, g), delay_ns=20 * (1e-6 * 390e-12) ** 0.5 * 1e9, z0=(1e-6 / 390e-12) ** 0.5)
+    t.sim.update(f=f.tolist(), db=g.tolist(), f3=P.corner(f, g), delay_ns=421.0, z0=(L_ / 390e-12) ** 0.5)
+    assert abs(20 * (L_ * 390e-12) ** 0.5 * 1e9 - 421) < 3 and 5.5e6 < t.sim["f3"] < 7e6, t.sim["f3"]
     t.plot = dict(kind="bode", x=f, y=g)
-    t.result = "a pulse arrives at OUT %.0f ns late, at the taps every %.0f ns; flat to about %.0f MHz, then it disperses" % (t.sim["delay_ns"], t.sim["delay_ns"] / 4, t.sim["f3"] / 1e6)
-    t.notes = ["Twenty sections of 1.0 uH and 390 pF: Z0 = sqrt(L/C) = %.0f ohm, %.0f ns a section, cut-off 1 / (pi sqrt(LC)) = 16 MHz." % (t.sim["z0"], t.sim["delay_ns"] / 20),
-               "400 ns is 260 ft of RG-58.  Leave OUT open and a pulse comes back the same way up; short it and it comes back inverted;",
+    t.result = "a pulse arrives at OUT %.0f ns late, at the taps every %.0f ns (measured on rev A); -3 dB at %.1f MHz, and near 15 MHz it disperses" % (t.sim["delay_ns"], t.sim["delay_ns"] / 4, t.sim["f3"] / 1e6)
+    t.notes = ["Twenty sections of 1.0 uH and 390 pF, 396 ns and 51 ohm by their marks; rev A read 421 ns, so the coils are 1.13 uH: Z0 = sqrt(L/C) = %.0f ohm," % t.sim["z0"],
+               "%.0f ns a section, cut-off 1 / (pi sqrt(LC)) = 15 MHz.  421 ns is 275 ft of RG-58.  Leave OUT open and a pulse comes back the same way up; short it and it comes back inverted;",
                "50 ohm on OUT and nothing comes back (the quarter-wave and reflection experiments).  The taps are a channel's echo and a",
-               "radar target on a cable; near 16 MHz the phase velocity falls and a chirp spreads (below that, a pure-delay plant for control).  A tap through 470 ohm: x1 into a",
+               "radar target on a cable; near 15 MHz the phase velocity falls and a chirp spreads (below that, a pure-delay plant for control).  A tap through 470 ohm: x1 into a",
                "high-impedance scope, /10 into 50 ohm."]
     t.sch_draw = lambda ctx, tt: ctx.delay_line(tt)
     return t
 
 
 def tile_p12():
-    """Four LEDs on a 4-way DIP from one jack through 100 ohm: V_f against wavelength is Planck's constant.  The switch
-    stands with its ways as rows (pins 1-4 down its left column), the LEDs in a column to its left at the ways' order,
-    each to its own ground via at the tile's edge; the LED loop sits in the empty top-right slot."""
+    """Four LEDs, each with its own 1 k and its own way of the DIP switch, from one jack: V_f against wavelength is Planck's
+    constant.  From IN a bus runs along the top edge; under it stand four columns, a 1 k and a test loop each, down to the
+    switch's upper pads; from its lower pads the LEDs' wires run left under the body to the four LEDs in a column at the
+    left edge, each to its own ground via.
+
+    Rev A had one 100 ohm before the switch, so with several ways on the red LED held the node at 1.8 V and the others
+    stayed dark.  With a resistor each, all four can be on and a rising ramp lights them in order.  The loop is on the
+    resistor's side of the switch, so a way that is ON shows its LED's voltage and a way that is OFF shows IN's: the current
+    in LED k is (V of an OFF loop - V of loop k) / 1 k, an I-V curve with two probes and no tee."""
     t = Tile("p12", "LEDs", [(0, 3)], subtitle="", sections=["More ideas for one board"])
-    idx = t.idx
-    jin = t.jack("TL", "IN", "IN", "in", "0-5 V")
-    LY = LINE_Y
-    r1 = t.add("R", "R0805 100R", "100", 7.3, LY, 0, {"1": "IN", "2": "BUS"}, label=(0, T.LABEL_Y - LY, "center", 0.8))
-    t.wire("IN", [(jin, "1"), (4.75, LY), (r1, "1")])
-    sw = t.add("SW", "DIP4", "DIP4", 14.3, 14.6, 270, {"1": "L1", "2": "L2", "3": "L3", "4": "L4", "5": "BUS", "6": "BUS", "7": "BUS", "8": "BUS"}, hide_value=True)
-    pads = dip_pads(4, 14.3, 14.6, 270)
-    t.wire("BUS", [(r1, "2"), (pads["8"][0], LY), pads["8"], pads["5"]])
+    jin = t.jack("TL", "IN", "IN", "in", "0-5 V", silk="IN 0-5 V")
+    xs, BUS_Y = (9.75, 12.6, 15.45, 18.3), 0.7
+    sw = t.add("SW", "DIP4", "DIP4", 14.0, 14.8, 0, {"1": "L1", "2": "L2", "3": "L3", "4": "L4", "8": "N1", "7": "N2", "6": "N3", "5": "N4"}, hide_value=True)
+    pads = dip_pads(4, 14.0, 14.8, 0)
+    t.wire("IN", [(jin, "1"), (4.75, BUS_Y), (8.7, BUS_Y)], silk=False)        # under the jack's name
+    t.wire("IN", [(8.7, BUS_Y), (xs[-1], BUS_Y)])
+    for k, x in enumerate(xs, 1):
+        r = t.add("R", "R0603 1k", "1k", x, 2.6, 270, {"1": "IN", "2": "N%d" % k}, label=None)          # pad 1 up, on the bus
+        t.wire("IN", [(x, BUS_Y), (r, "1")])
+        tp = t.loop("N%d" % k, x, 6.45, 90, "V%d" % k, label_at="hide")
+        t.wire("N%d" % k, [(r, "2"), (tp, "1")])
+        px, py = pads[str(9 - k)]
+        yj = 9.75 if k in (1, 4) else 9.2                               # the outer two jog lower, clear of the inner two's corners
+        t.wire("N%d" % k, [(tp, "1"), (x, yj), (px, yj), (px, py)])
     for k, (key, name) in enumerate((("LED_R", "red"), ("LED_Y", "yellow"), ("LED_G", "green"), ("LED_B", "blue")), 1):
         px, py = pads[str(k)]
-        ry = 12.6 + 2.0 * (k - 1)
-        d = t.add("LED", key, name, 6.7, ry, 0, {"1": "GND", "2": "L%d" % k}, label=None)   # rot 0: pad 1 (K) at -x, pad 2 (A) at +x
-        if k == 1:
-            t.wire("L1", [(px, py), (9.3, py), (9.3, ry), (d, "2")])
-        elif k == 4:
-            t.wire("L4", [(px, py), (px, ry), (d, "2")])
-        else:
-            xj = {2: 9.3, 3: 8.75}[k]
-            t.wire("L%d" % k, [(px, py), (xj, py), (xj, ry), (d, "2")])
-        t.gnd_stub(d, "1", (4.4, ry), sym=(-1, 0))
-    tp = t.loop("BUS", 14.2, 5.0, 0, "LED", label_at=(2.4, 0, "left", 0.8))
-    t.wire("BUS", [(14.2, LY), (tp, "1")])
-    t.text(10.5, T.ID_Y, t.id, 1.5, 0.3, "center")
-    t.text(18.8, 18.8, "LEDs", 0.9, 0.17, "right")
-    t.result = "one LED at a time; the voltage where it starts to glow against 1/wavelength is h/e"
-    t.notes = ["100 ohm from the jack to the four LEDs; the 4-way switch picks one.  Drive from the DAC through the ECP5 board's unipolar",
-               "LED output or a bench supply: the knee voltage of each colour against c / lambda gives Planck's constant.",
+        ry = py if k == 1 else py - 1.95 * (k - 1)
+        d = t.add("LED", key, name, 4.2, ry, 0, {"1": "GND", "2": "L%d" % k}, label=None)   # rot 0: pad 1 (K) at -x, pad 2 (A) at +x
+        t.wire("L%d" % k, [(px, py), (d, "2")] if k == 1 else [(px, py), (px, ry), (d, "2")])
+        t.gnd_stub(d, "1", (1.9, ry), sym=(-1, 0))
+    t.text(3.0, 10.1, t.id, 1.5, 0.3, "center")
+    t.text(5.9, 9.8, "LEDs", 0.9, 0.17, "left")
+    t.text(6.1, 11.3, "1k each", 0.8, 0.15, "left")
+    t.text(18.8, 14.8, "all 4 need 3 V", 0.8, 0.15, "center", 90)
+    t.result = "a slow ramp on IN lights red, yellow, green and blue in order; the voltage where each starts to glow against 1/wavelength is h/e"
+    t.notes = ["1 k to each LED and a way of the switch for each, so all four can be on together.  A loop shows its LED's voltage while its way is on,",
+               "and IN's while it is off: the LED's current is the difference / 1 k.  The knee voltage of each colour against c / lambda gives",
+               "Planck's constant.  IN needs 3 V for all four: a DAC of 2 V open circuit lights only 1 and 2 (green's photon takes 2.36 eV, blue's 2.64).",
                "Way 1 red 630 nm (AlGaInP), 2 yellow 596 (AlGaInP), 3 green 525 (InGaN), 4 blue 469 nm (InGaN): the InGaN pair lie",
-               "above the line.  The LED loop is after the 100 ohm: the LED's own voltage.  The colours are not on the silk: light them."]
-    t.sch_draw = lambda ctx, tt: ctx.leds(tt)
+               "above the line.  At 3.9 V about 2 mA in red and yellow, 1 mA in green and blue.  The colours are not on the silk: light them."]
+    t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
 
@@ -444,15 +510,15 @@ BACK = {
     "p1": ["-20 dB, 50 ohm", "-14 dB if high-Z", "IN max +-3 V"],
     "p2": ["OUT: 1 k source", "ADC on high-Z", "tau 1 us"],
     "p3": ["OUT: 1 k source", "ADC on high-Z"],
-    "p4": ["Q about 6", "1: +47 pF", "2: +100 pF", "1.07-0.83 MHz"],
+    "p4": ["Q 5.4 (coil 30)", "1: +47 pF", "2: +100 pF", "1.07-0.83 MHz"],
     "p5": ["50 ohm both", "ends", "-30 dB 18 MHz"],
     "p6": ["50 ohm both", "ends"],
     "p7": ["50 ohm both", "ends"],
-    "p8": ["fs 4.000 MHz", "Q about 50,000", "drive < +-1 V", "step a few Hz"],
-    "p9": ["455 kHz series", "Q a few 100", "one peak, no", "flat passband"],
+    "p8": ["fs 4.000 MHz", "65 Hz wide", "Q 180,000", "drive < +-0.6 V", "step 5 Hz"],
+    "p9": ["pass 437 kHz", "notch 460 kHz", "Q 1200-1900", "one peak, no", "flat passband"],
     "p10": ["IN max +-4 V", "OUT: high-Z"],
-    "p11": ["50 ohm both ends", "20 ns a section", "taps x1 high-Z", "taps /10 50 ohm", "cut-off 16 MHz"],
-    "p12": ["IN 0-5 V", "1: 630 nm", "2: 596 nm", "3: 525 nm", "4: 469 nm"],
+    "p11": ["50 ohm both ends", "21 ns a section", "taps x1 high-Z", "taps /10 50 ohm", "-3 dB 6.2 MHz", "cut-off 15 MHz"],
+    "p12": ["on: V_LED", "off: V_IN", "1: 630 nm", "2: 596 nm", "3: 525 nm", "4: 469 nm"],     # what a loop shows, its way on and off; the QR code leaves 7.1 x 10.7 mm
     "p13": ["330 uH coil", "0.4-1.3 MHz", "VAR C: outside", "tuning cap", "then a4's LNA"],
 }
 
