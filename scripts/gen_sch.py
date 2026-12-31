@@ -386,6 +386,8 @@ class SchCtx:
             self.wire([(x + 2.54, y), (x + 2.54, y + 2.54)])
             if p.pins["1"] == "GND":                      # a ground loop: the ground symbol, not a label named GND
                 self.gnd(x + 2.54, y + 2.54)
+            elif p.pins["1"] in RAILS:                    # a rail's loop: its power symbol (a label of the same name is an ERC warning)
+                self.rail(p.pins["1"], x + 2.54, y + 2.54, up=False)
             else:
                 self.label(p.pins["1"].lstrip("/"), x + 2.54, y + 2.54)
             x += 30.48

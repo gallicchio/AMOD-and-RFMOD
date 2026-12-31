@@ -416,13 +416,13 @@
       "/r10_V33": [
         "Fine"
       ],
-      "/PMOD3": [
+      "/r10_SCK": [
         "Fine"
       ],
-      "/PMOD2": [
+      "/r10_SDA": [
         "Fine"
       ],
-      "/PMOD4": [
+      "/r10_LEN": [
         "Fine"
       ],
       "/r10_CP": [
@@ -455,10 +455,25 @@
       "/r10_REFI": [
         "Fine"
       ],
-      "/PMOD1": [
+      "/r10_MUXO": [
         "Fine"
       ],
       "/r10_N2": [
+        "Fine"
+      ],
+      "/PMOD4": [
+        "Fine"
+      ],
+      "/PMOD2": [
+        "Fine"
+      ],
+      "/PMOD3": [
+        "Fine"
+      ],
+      "/PMOD1": [
+        "Fine"
+      ],
+      "/r10_REFC": [
         "Fine"
       ],
       "/r10_LEDA": [
@@ -483,6 +498,9 @@
         "Fine"
       ],
       "/r13_VS": [
+        "Fine"
+      ],
+      "/r13_RDB": [
         "Fine"
       ],
       "/r13_LD": [
@@ -515,7 +533,22 @@
       "/r13_REFI": [
         "Fine"
       ],
+      "/r13_LEN": [
+        "Fine"
+      ],
+      "/r13_SDA": [
+        "Fine"
+      ],
+      "/r13_SCK": [
+        "Fine"
+      ],
       "/r13_N2": [
+        "Fine"
+      ],
+      "/r13_REFC": [
+        "Fine"
+      ],
+      "/r13_REFT": [
         "Fine"
       ],
       "/r13_LEDA": [
@@ -777,7 +810,23 @@
       },
       {
         "netclass": "Fine",
+        "pattern": "unconnected-(R1004-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1005-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1006-*"
+      },
+      {
+        "netclass": "Fine",
         "pattern": "unconnected-(C1006-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1007-*"
       },
       {
         "netclass": "Fine",
@@ -785,11 +834,15 @@
       },
       {
         "netclass": "Fine",
+        "pattern": "unconnected-(R1008-*"
+      },
+      {
+        "netclass": "Fine",
         "pattern": "unconnected-(C1008-*"
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(R1004-*"
+        "pattern": "unconnected-(R1009-*"
       },
       {
         "netclass": "Fine",
@@ -829,7 +882,7 @@
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(R1005-*"
+        "pattern": "unconnected-(R1010-*"
       },
       {
         "netclass": "Fine",
@@ -842,6 +895,10 @@
       {
         "netclass": "Fine",
         "pattern": "unconnected-(J1004-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(TP1001-*"
       },
       {
         "netclass": "Fine",
@@ -973,6 +1030,38 @@
       },
       {
         "netclass": "Fine",
+        "pattern": "unconnected-(R1316-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C1312-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1317-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1318-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1319-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1320-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1321-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R1322-*"
+      },
+      {
+        "netclass": "Fine",
         "pattern": "unconnected-(LED1301-*"
       },
       {
@@ -981,11 +1070,11 @@
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(C1312-*"
+        "pattern": "unconnected-(C1313-*"
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(C1313-*"
+        "pattern": "unconnected-(C1314-*"
       }
     ]
   },

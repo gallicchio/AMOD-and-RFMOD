@@ -21,7 +21,7 @@ CHIP_URL = {
     "TPS65131": "https://www.ti.com/product/TPS65131",
     "TPS22917": "https://www.ti.com/product/TPS22917",
     "TRF3722": "https://www.ti.com/product/TRF3722",
-    "SN74LVC1G17": "https://www.ti.com/product/SN74LVC1G17",
+    "SN74LVC2G17": "https://www.ti.com/product/SN74LVC2G17",
     "74HC4046A": "https://www.lcsc.com/product-detail/C546981.html",
     "MC1496": "https://www.lcsc.com/product-detail/C7295.html",
     "PAM8302A": "https://www.diodes.com/assets/Datasheets/PAM8302A.pdf",
@@ -37,7 +37,7 @@ CHIP_URL = {
     "QPL9547": "https://www.qorvo.com/products/p/QPL9547",
     "GALI-84+": "https://www.minicircuits.com/WebStore/dashboard.html?model=GALI-84%2B",
     "SKY13370": "https://www.skyworksinc.com/Products/Switches/SKY13370-374LF",
-    "LFB212G45": "https://www.murata.com/en-us/products/productdetail?partno=LFB212G45SG8A127",
+    "LFB2H2G45": "https://www.murata.com/en-us/products/productdetail?partno=LFB2H2G45SG7A158",
     "SAFFB1G56": "https://www.murata.com/en-us/products/productdetail?partno=SAFFB1G56KB0F0AR1X",
     "B39921B2672": "https://www.lcsc.com/product-detail/C1518004.html",
     "TC32H4 TCXO": "https://www.lcsc.com/product-detail/C5119013.html",
@@ -280,8 +280,8 @@ DOCS["rf_mod"] = {
         needs="Nothing beyond SMA cables (a 50 ohm terminator on an unused output of r10)."),
     "r2": dict(
         does="A 2.4-2.5 GHz band-pass filter (the Wi-Fi and Bluetooth band).",
-        chips=["LFB212G45"], specs="1.7 dB of loss in the band; 30 dB or more below 2.2 GHz and above 2.7 GHz.",
-        limits="A fixed band, about 100 MHz wide: it does not reject an image 20 MHz away.",
+        chips=["LFB2H2G45"], specs="At most 1.2 dB of loss in the band; at least 30 dB down at 0.9 and 1.75 GHz, 35 dB at 1.9 GHz, 25 dB at 4.9 GHz; about 20 dB at 2.1 and 3.5 GHz; +27 dBm at most.",
+        limits="A fixed band, 100 MHz wide, with gentle skirts (about 5 dB at 2.26 and 2.7 GHz): it does not reject an image 20 MHz away.",
         experiments="A transmitter's image and harmonics removed; a receiver preselected; a filter measured with a swept synthesizer.",
         use="In line, either direction.", needs=NOTHING),
     "r4": dict(
@@ -306,7 +306,7 @@ DOCS["rf_mod"] = {
         needs="A 10 dB SMA attenuator after a synthesizer (kit: VAT-10A+)."),
     "r9": dict(
         does="Power from USB-C (+5 V, and +7.8 V boosted for r12) and the board's 25 MHz reference oscillator.",
-        chips=["TC32H4 TCXO", "MT3608", "TPS7A20", "SN74LVC1G17"], specs="TCXO +-2 ppm; REF OUT a 25 MHz square wave, 1.6 V p-p into 50 ohm (3.3 V into a high impedance).",
+        chips=["TC32H4 TCXO", "MT3608", "TPS7A20", "SN74LVC2G17"], specs="TCXO +-2 ppm; REF OUT a 25 MHz square wave, 1.5 V p-p into 50 ohm (3.3 V into a high impedance).  Test loops on 3.3 V, 5 V and 7.8 V.",
         limits="One REF OUT (r10's REF IN passes it on to r13 by a back trace); a second board needs a splitter.",
         experiments="Everything on one reference (the ECP5 board too), so phase means something; the TCXO against GPS.",
         use="Plug in the USB-C; REF OUT to r10's REF IN (r13 takes it from there on the back).",
@@ -315,7 +315,7 @@ DOCS["rf_mod"] = {
     "r10": dict(
         does="A frequency synthesizer: any frequency from 23.5 MHz to 6 GHz, locked to a 25 MHz reference and set over SPI from the FPGA.  Two outputs, OUT A+ and OUT A-, the same frequency and power 180 degrees apart: two mixers' LOs at once.",
         chips=["MAX2871"], specs="-4 to +5 dBm on each of OUT A+ and OUT A-; fractional-N; 80-120 kHz loop; a red LED when locked.",
-        limits="Below 3 GHz the output is divided down: a square-ish wave with strong harmonics (filter it); fractional spurs; about a millisecond to relock.",
+        limits="Below 3 GHz the output is divided down: a square-ish wave with strong harmonics (filter it); fractional spurs; about a millisecond to relock.  REF IN is 50 ohm and wants 0.8 to 3.3 V p-p.",
         experiments="The mixers' LO; a signal generator; a swept source for filters; FSK and chirps by reprogramming; phase noise.",
         use="REF IN from r9's REF OUT; program it over the Pmod (SPI); OUT A+ and OUT A- to two mixers' LOs (r7 and r8, or r8 and r1) or a filter; a 50 ohm terminator on an output left unused.",
         needs="Nothing (the SPI gateware or driver); the kit's 50 ohm terminator for an unused output."),

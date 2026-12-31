@@ -37,23 +37,26 @@ def filter_tile(id, cell, key, value, pins, name, lines):
 
 
 def tile_r2():
-    """2.45 GHz band-pass: Murata LFB212G45SG8A127 LTCC (2.0 x 1.25 mm), 1.7 dB loss, 2.4-2.5 GHz, 50 ohm both sides;
-    pads 4 in, 2 out, 1 and 3 ground (as JLCPCB numbers them)."""
-    t, jin, jout, fl = filter_tile("r2", (2, 0), "LTCC2G4", "LFB212", {"4": "IN", "2": "OUT", "1": "GND", "3": "GND"}, "2.45 GHz filter", [])
+    """2.45 GHz band-pass: Murata LFB2H2G45SG7A158 LTCC (2.5 x 2.0 mm), 1.2 dB loss at most, 2.4-2.5 GHz, 50 ohm both sides;
+    pads 4 in, 2 out, 1 and 3 ground (the LFB2H_SG7 series sheet, p.1; JLCPCB's drawing agrees), three vias on each ground pad.
+    Rev A had the LFB212G45SG8A127, now almost out of stock, and printed a rejection its sheet does not give."""
+    t, jin, jout, fl = filter_tile("r2", (2, 0), "LTCC2G4", "LFB2H", {"4": "IN", "2": "OUT", "1": "GND", "3": "GND"}, "2.45 GHz filter", [])
     t.rf("IN", [(jin, "1"), (4.75, 10.0), (fl, "4")])
     t.rf("OUT", [(fl, "2"), (15.25, 10.0), (jout, "1")])
-    t.gnd_stub(fl, "1", (10.0, 8.4), sym=(0, -1))
-    t.gnd_stub(fl, "3", (10.0, 11.6), sym=(0, 1))
+    for dx in (0.0, -0.9, 0.9):
+        t.gnd_stub(fl, "1", [(10.0 + dx, 9.05), (10.0 + dx, 8.1)], sym=(0, -1) if dx == 0.0 else (0, 0))
+        t.gnd_stub(fl, "3", [(10.0 + dx, 10.95), (10.0 + dx, 11.9)], sym=(0, 1) if dx == 0.0 else (0, 0))
     t.text(12.6, 2.4, "r2", 1.5, 0.3, "center")
     t.text(12.6, 4.3, "2.45 GHz", 0.8, 0.15, "center")
     t.text(12.6, 5.6, "band-pass", 0.8, 0.15, "center")
     t.text(1.2, 18.6, "2.4-2.5 GHz", 0.8, 0.15, "left")
-    t.text(1.2, 17.2, "loss 1.7 dB", 0.8, 0.15, "left")
-    t.text(1.2, 15.8, "LTCC LFB212", 0.8, 0.15, "left")
-    t.result = "1.7 dB of loss from 2.4 to 2.5 GHz, 30 dB or more below 2.2 GHz and above 2.7 GHz (the datasheet); 50 ohm in and out"
-    t.notes = ["Murata LFB212G45SG8A127, a 2012-size LTCC band-pass.  The line to each jack is 50 ohm coplanar waveguide (0.29 mm",
-               "wide, 0.25 to the ground pour) with a via fence; the jack's centre pin has no plane under it (a 2.2 mm void).",
-               "Sweep it with r10 or r13 into a power meter, or with a DAC harmonic comb and the ADC."]
+    t.text(1.2, 17.2, "loss 1.2 dB", 0.8, 0.15, "left")
+    t.text(1.2, 15.8, "LTCC LFB2H", 0.8, 0.15, "left")
+    t.result = ("at most 1.2 dB of loss from 2.4 to 2.5 GHz; at least 30 dB down at 0.9 and 1.75 GHz, 35 dB at 1.9 and 25 dB at 4.9 GHz, about "
+                "20 dB at 2.1 and 3.5 GHz (the datasheet); 50 ohm in and out")
+    t.notes = ["Murata LFB2H2G45SG7A158, a 2.5 x 2.0 mm LTCC band-pass (+27 dBm at most).  Its skirts are gentle: about 5 dB at 2.26 and",
+               "2.7 GHz, 12 dB at 3.0 GHz (typical curves).  The line to each jack is 50 ohm coplanar waveguide (0.29 mm wide, 0.25 to",
+               "the ground pour) with a via fence; the jack's centre pin has no plane under it (a 2.2 mm void).  Sweep it with r10 or r13 into a power meter, or with a DAC harmonic comb and the ADC."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -198,12 +201,25 @@ def tile_r12():
 
 
 # ------------------------------------------------------------------------------------------------------------ r9 --
+def usb_copper(t, f, dx=0.0):
+    """The USB input's current path from the connector's VBUS via at (19.9, 7.55) to the fuse `f` and from the fuse on, in the
+    geometry of a power cell (IQ-MOD's q10; `dx` 21.5 for r9's right cell): wide copper and four vias into the +5 V pour, where
+    rev A had 0.35 mm tracks and one via (about 20 mOhm, 18 mV of the 5 V at 0.9 A; now about 6)."""
+    t.wire("VBUS", [(19.9 + dx, 7.55), (19.7 + dx, 6.9), (19.2 + dx, 6.2)], width=0.7)
+    t.wire("VBUS", [(19.2 + dx, 6.2), (f, "2")], width=1.6)
+    for x in (9.05, 12.1):
+        for y in (5.75, 6.65):
+            t.via("+5V", x + dx, y)
+
+
 def tile_r9():
-    """Power and reference, two cells.  Right cell: AMOD-A's USB-C input (CC pull-downs, 2 A PTC, 5 V TVS, 2 x 10 uF) and
+    """Power and reference, two cells.  Right cell: AMOD-A's USB-C input (CC pull-downs, 2.6 A PTC, 5 V TVS, 2 x 10 uF) and
     an MT3608 boost (22 uH, SS34, 12 k / 1 k: 7.8 V) with 10 uF out, feeding the +8V strip in the gutter below through
     two vias (its own and the divider's); a yellow LED says 7.8 V is up, a green one that 5 V is in.  Left cell: a
-    TPS7A2033 makes 3.3 V for a TC32H4 25 MHz TCXO whose output a 74LVC1G17 buffers through 51 ohm to the REF OUT jack
-    (top-left); the synthesizers' REF IN jacks are unterminated: REF OUT into r10's REF IN, and a back trace takes it on to r13."""
+    TPS7A2033 makes 3.3 V for a TC32H4 25 MHz TCXO.  Both gates of a 74LVC2G17 buffer it, each through its own 100 ohm, to the
+    REF OUT jack (top-left): a 50 ohm source, 16 mA a gate into 50 ohm (rev A's one 74LVC1G17 through 51 ohm would have had to give
+    30 mA, past its 24).  REF OUT goes into r10's REF IN, and a back trace takes it on to r13, where 51 ohm ends the line.  Test
+    loops for the 5 V, the 7.8 V and the 3.3 V rail."""
     t = Tile("r9", "power", [(2, 1), (3, 1)], subtitle="USB-C 5 V in: +5, +7.8 V; 25 MHz reference", sections=[])
     t.pwr_flags = ["+5V", "+8V"]
     ux = USB_X - t.x0
@@ -218,16 +234,15 @@ def tile_r9():
     t.wire("CC2", [(j, "B5"), (40.8, 8.25), (40.8, 9.3), (rc2, "2")], width=0.25)
     t.gnd_stub(rc1, "1", (38.188, 10.4), sym=(0, 0))
     t.gnd_stub(rc2, "1", (37.4, 9.3), sym=(0, 0))
-    t.wire("VBUS", [(j, "B9"), (41.4, 12.45)], width=0.25)
-    t.wire("VBUS", [(j, "A9"), (41.4, 7.55)], width=0.25)
-    t.wire("VBUS", [(41.4, 12.45), (41.4, 7.55)], layer="B.Cu")
-    f = t.add("F", "PTC2A", "2A", 37.0, 6.2, 0, {"1": "+5V", "2": "VBUS"}, label=None)
-    t.wire("VBUS", [(41.4, 7.55), (41.4, 6.2), (f, "2")])
+    t.wire("VBUS", [(j, "B9"), (41.4, 12.45)], width=0.5)
+    t.wire("VBUS", [(j, "A9"), (41.4, 7.55)], width=0.5)
+    t.wire("VBUS", [(41.4, 12.45), (41.4, 7.55)], width=1.2, layer="B.Cu")
+    f = t.add("F", "PTC2A6", "2.6A", 37.0, 6.2, 0, {"1": "+5V", "2": "VBUS"}, label=None)
+    usb_copper(t, f, 21.5)
     d = t.add("D", "TVS5V", "SMAJ5.0A", 32.1, 7.6, 270, {"1": "+5V", "2": "GND"}, label=None)
     c1 = t.add("C", "C0805 10uF", "10u", 28.5, 6.2, 180, {"1": "+5V", "2": "GND"}, label=None)
     c2 = t.add("C", "C0805 10uF", "10u", 28.5, 8.8, 180, {"1": "+5V", "2": "GND"}, label=None)
-    t.wire("+5V", [(f, "1"), (c1, "1")])
-    t.via("+5V", 30.6, 6.2)
+    t.wire("+5V", [(f, "1"), (c1, "1")], width=1.5)
     t.wire("+5V", [(c1, "1"), (c2, "1")])
     t.gnd_stub(d, "2", (32.1, 11.3), sym=(0, 0))
     t.gnd_stub(c1, "2", (27.55, 4.7), sym=(0, 0))
@@ -266,7 +281,7 @@ def tile_r9():
     t.wire("LEDY", [(ry, "2"), (dy, "2")])
     t.gnd_stub(dy, "1", (40.8, 15.2), sym=(0, 0))
     # ---- 3.3 V, the TCXO and its buffer (left cell)
-    jr = t.jack("TL", "REF OUT", "REF", "out", "25 MHz, 1.6 Vpp into 50 ohm", silk="REF OUT")
+    jr = t.jack("TL", "REF OUT", "REF", "out", "25 MHz, 1.5 Vpp into 50 ohm", silk="REF OUT")
     u2 = t.add("U", "TPS7A2033", "3.3V", 14.1, 13.2, 0, {"1": "+5V", "2": "GND", "3": "+5V", "5": "+3V3"}, hide_value=False, label=None)
     ci = t.add("C", "C0805 1uF", "1u", 10.4, 15.4, 270, {"1": "+5V", "2": "GND"}, label=None)
     cout = t.add("C", "C0805 1uF", "1u", 17.3, 14.8, 270, {"1": "+3V3", "2": "GND"}, label=None)
@@ -277,26 +292,38 @@ def tile_r9():
     t.wire("+5V", [(ci, "1"), (10.4, 12.6)])
     t.gnd_stub(ci, "2", (10.4, 17.6), sym=(0, 0))
     t.gnd_stub(cout, "2", (17.3, 17.2), sym=(0, 0))
-    x1 = t.add("X", "TCXO25", "25 MHz", 14.8, 7.2, 180, {"2": "GND", "3": "OSC", "4": "+3V3"}, hide_value=False, label=None)   # rot 180: GND 2 top-left, OUT 3 bottom-left, VCC 4 bottom-right; pad 1 (E/D or N.C.) floats as on CostasLink
+    x1 = t.add("X", "TCXO25", "25 MHz", 14.8, 7.2, 180, {"1": "+3V3", "2": "GND", "3": "OSC", "4": "+3V3"}, hide_value=False, label=None)   # rot 180: GND 2 top-left, OUT 3 bottom-left, VCC 4 bottom-right; pad 1 ("E/D or N.C.", the sheet's drawing) tied high: enabled if it is the enable, harmless if it is not
     cx = t.add("C", "C0603 100nF", "100n", 17.8, 9.6, 270, {"1": "+3V3", "2": "GND"}, label=None)        # pad 1 up
     t.wire("+3V3", [(u2, "5"), (15.2375, 9.6), (15.9, 9.6), (x1, "4")])
+    t.wire("+3V3", [(x1, "1"), (x1, "4")], width=0.25)
     t.wire("+3V3", [(x1, "4"), (17.8, 8.05), (cx, "1")])
     t.gnd_stub(cx, "2", (17.8, 11.4), sym=(0, 1))
     t.gnd_stub(x1, "2", [(13.7, 5.6), (12.0, 5.6)], sym=(0, 0))
-    u3 = t.add("U", "LVC1G17", "74LVC1G17", 10.4, 9.2, 180, {"2": "OSC", "3": "GND", "4": "BUF", "5": "+3V3"}, hide_value=False, label=None)   # rot 180: IN 2 right-middle, GND 3 right-top, OUT 4 left-top, VCC 5 left-bottom
-    t.wire("OSC", [(x1, "3"), (13.7, 9.2), (u3, "2")], width=0.25)
-    t.gnd_stub(u3, "3", (12.45, 8.25), sym=(0, 0))
+    u3 = t.add("U", "LVC2G17", "74LVC2G17", 10.4, 9.2, 180, {"1": "OSC", "2": "GND", "3": "OSC", "4": "BUF2", "5": "+3V3", "6": "BUF1"}, hide_value=False, label=None)   # rot 180: 1A bottom-right, GND right-middle, 2A top-right, 2Y top-left, VCC left-middle, 1Y bottom-left
+    t.wire("OSC", [(x1, "3"), (13.7, 10.15), (u3, "1")], width=0.25)
+    t.wire("OSC", [(13.7, 8.25), (u3, "3")], width=0.25)
+    t.gnd_stub(u3, "2", (12.6, 9.2), sym=(0, 0))
     cb3 = t.add("C", "C0603 100nF", "100n", 7.6, 12.3, 0, {"1": "GND", "2": "+3V3"}, label=None)
-    t.wire("+3V3", [(cb3, "2"), (8.375, 10.15), (u3, "5")])
+    t.wire("+3V3", [(u3, "5"), (10.4, 9.2), (10.4, 11.2), (8.375, 11.2), (cb3, "2")], silk=False)                 # VCC leaves under the chip, between the pin rows
     t.gnd_stub(cb3, "1", (6.0, 12.3), sym=(0, 0))
     t.via("+3V3", 8.375, 11.2)
     t.via("+3V3", 16.5, 11.2)
     t.wire("+3V3", [(8.375, 11.2), (16.5, 11.2)], layer="B.Cu", silk=False)
     t.wire("+3V3", [(16.5, 11.2), (16.5, 13.85), (cout, "1")])
     t.wire("+3V3", [(u2, "5"), (16.5, 12.25)])
-    rs1 = t.add("R", "R0402 51R", "51R", 9.2625, 6.4, 270, {"1": "REF", "2": "BUF"}, label=None)        # pad 1 up
-    t.wire("BUF", [(u3, "4"), (rs1, "2")], width=0.25)
+    rs1 = t.add("R", "R0402 100R", "100", 9.2625, 6.4, 270, {"1": "REF", "2": "BUF2"}, label=None)        # pad 1 up
+    rs2 = t.add("R", "R0402 100R", "100", 7.4, 10.15, 0, {"1": "REF", "2": "BUF1"}, label=None)
+    t.wire("BUF2", [(u3, "4"), (rs1, "2")], width=0.25)
     t.wire("REF", [(rs1, "1"), (9.2625, 4.75), (jr, "1")])
+    t.wire("BUF1", [(u3, "6"), (rs2, "2")], width=0.25)
+    t.wire("REF", [(rs2, "1"), (4.75, 10.15), (jr, "1")])
+    # ---- the test loops: 3.3 V and 5 V in the left cell's bottom-left corner, 7.8 V beside the boost's output
+    t.loop("+3V3", 3.4, 13.4, 0, "+3.3 V")
+    t.wire("+3V3", [(cb3, "2"), (8.375, 13.4), (3.4, 13.4)])
+    t.loop("+5V", 3.4, 17.0, 0, "+5 V")
+    t.wire("+5V", [(ci, "1"), (8.9, 14.45), (8.9, 17.0), (3.4, 17.0)])
+    t.loop("+8V", 30.7, 13.5, 0, "7.8 V", label_at=(-0.6, -1.7, "center", 0.8))
+    t.wire("+8V", [(ry, "1"), (33.6, 13.5), (30.7, 13.5)])
     # ---- the LEDs in the right margin above the USB-C: green on +5 V
     dg = t.add("LED", "LED_G", "+5V", 46.1, 2.6, 90, {"1": "LEDG", "2": "+5V"}, label=None)          # rot 90: anode (pad 2) at the top
     rg = t.add("R", "R0805 1k", "1k", 48.1, 2.6, 90, {"1": "LEDG", "2": "GND"}, label=None)
@@ -310,11 +337,11 @@ def tile_r9():
     t.text(23.5, 5.0, "boost", 0.8, 0.15, "center")
     t.text(23.5, 6.4, "7.8 V", 0.8, 0.15, "center")
     t.result = "+5 V from the USB-C (up to 1.5 A), +7.8 V at 250 mA for the gain blocks (yellow LED), a 25 MHz square wave on REF OUT"
-    t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V; a 2 A PTC, a 5 V TVS and 20 uF.  The MT3608 boosts to 7.8 V",
+    t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V; a 2.6 A PTC, a 5 V TVS and 20 uF.  The MT3608 boosts to 7.8 V",
                "(0.6 V x 13 from 12 k / 1 k) for the GALI-84+ tile, r12 (100 mA); the +8V rail is a strip under row 1 that their",
-               "headers reach with a via.  The TPS7A2033 makes 3.3 V for the TC32H4 TCXO (+-2 ppm) and the 74LVC1G17 that drives",
-               "REF OUT (51 ohm: 1.6 Vpp into 50 ohm, 3.3 Vpp into a synthesizer's unterminated REF IN; r10's REF IN passes it to r13).",
-               "The TCXO's pad 1 (enable or no connection on the drawing) floats, as CostasLink's review settled."]
+               "headers reach with a via.  The TPS7A2033 makes 3.3 V for the TC32H4 TCXO (+-2 ppm) and the 74LVC2G17 whose two gates",
+               "drive REF OUT through 100 ohm each: a 50 ohm source, 1.5 Vpp into 50 ohm (3.3 Vpp open).  r10's REF IN passes it on to",
+               "r13, where 51 ohm ends the line.  The TCXO's pad 1 (enable or no connection on the drawing) is tied high."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -329,7 +356,11 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     50 ohm line; RFOUTA- is terminated the same way into 51 ohm; RFOUTB is left open (disable it in software).  The
     loop filter (C1 470 p, R2 820 + C2 6.8 n, R3 470, C3 100 p: 80-120 kHz, 61 deg across both bands) sits above the
     chip at CP_OUT; its output hops to TUNE on the back.  CE and RFOUT_EN are tied to V33; LE has 100 k to ground;
-    LD lights a red LED.  The host (r10) carries the 2 x 6 Pmod plug in the bottom margin; r13's SPI lines reach it
+    LD lights a red LED through 4.7 k (0.3 mA, what the datasheet specifies LD's levels at; rev A's 1 k asked for 1.4 mA).
+    SCLK, SDATA, LE and MUXOUT each pass 1 k at the chip and REF_IN 470 ohm: with the tile switched off and the other synthesizer
+    being programmed, a pin then gets 2.7 mA at most (rev A: the host's full drive into an unpowered chip, 0.3 V absolute maximum).
+    With the pins' 1 pF and a few pF of track 1 k rises in about 10 ns, far inside the SPI's 40 ns half period at 12.5 MHz.
+    An own REF IN (not `share_ref`) ends in 51 ohm + 100 nF; the shared one ends the same way at r13.  The host (r10) carries the 2 x 6 Pmod plug in the bottom margin; r13's SPI lines reach it
     on the back (gutter above the tiles, bottom margin).  `share_ref` (default: the host) puts REF IN on the board-wide
     /REF25 net with a via for a back wire; `pmod_lines` are the IO lines the board uses; `ref_slot` "BR1" moves
     REF IN to the right cell's bottom corner (the tile above may then use its BR0), its line on the back; "TL1" to the right cell's
@@ -343,7 +374,7 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     t.fine = True
     jout = t.jack("TL", "OUT A+", "OUTA", "out", "", silk="OUT A+")
     REFN = "/REF25" if share_ref else "REF"                             # the host's REF IN also feeds r13's TRF3722 (a back wire)
-    jref = t.jack(ref_slot, "REF IN", REFN, "in", "25 MHz, 3.3 V CMOS", silk="REF IN")
+    jref = t.jack(ref_slot, "REF IN", REFN, "in", "25 MHz, 0.8-3.3 Vpp", silk="REF IN")
     power_header(t, rail="+5V", dx=20.0)
     SCLK, SDATA = "/PMOD3", "/PMOD2"
     LE, MUX = ("/PMOD4", "/PMOD1") if host else ("/PMOD6", "/PMOD5")
@@ -363,9 +394,9 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     t.wire("V33", [(cox - 0.95, 11.6), (30.65, 12.6)] if cox != 31.6 else [(co, "1"), (30.65, 12.6)])
     # ---- the chip (rot 270 at (13.5, 10.5)): pins as the datasheet names them; 5 (SW), 14, 15 (RFOUTB) open
     u = t.add("U", "MAX2871", "MAX2871", 13.5, 10.5, 270,
-              {"1": SCLK, "2": SDATA, "3": LE, "4": "V33", "6": "V33", "7": "CP", "8": "GND", "9": "GND", "10": "V33", "11": "GND",
+              {"1": "SCK", "2": "SDA", "3": "LEN", "4": "V33", "6": "V33", "7": "CP", "8": "GND", "9": "GND", "10": "V33", "11": "GND",
                "12": "AP", "13": "AN", "16": "V33", "17": "V33", "18": "GND", "19": "NF", "20": "TN", "21": "GND", "22": "RS", "23": "BF",
-               "24": "REG", "25": "LD", "26": "V33", "27": "GND", "28": "V33", "29": "REFI", "30": MUX, "31": "GND", "32": "V33", "33": "GND"},
+               "24": "REG", "25": "LD", "26": "V33", "27": "GND", "28": "V33", "29": "REFI", "30": "MUXO", "31": "GND", "32": "V33", "33": "GND"},
               hide_value=False, label=None)
     F = 0.15                                                   # the fan-out tracks
     for (vx, vy) in ((12.9, 9.9), (14.1, 9.9), (12.9, 11.1), (14.1, 11.1)):     # the exposed pad's vias
@@ -392,18 +423,21 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     t.wire("V33", [(u, "6"), (12.75, 7.5), (13.6, 6.65), (c6, "1")], width=F)
     t.via("V33", 13.6, 6.9, fine=True)
     t.gnd_stub(c6, "2", (13.6, 4.2), sym=(0, 0), fine=True)
-    t.via("V33", 14.6, 5.0, fine=True)
-    t.wire("V33", [(u, "4"), (13.75, 7.5), (14.6, 6.65), (14.6, 5.0)], width=F)
-    t.via(LE, 15.1, 4.3, fine=True)
-    t.wire(LE, [(u, "3"), (14.25, 7.5), (15.1, 6.65), (15.1, 4.3)], width=F)
-    t.via(SCLK, 16.1, 5.6, fine=True)
-    t.wire(SCLK, [(u, "1"), (15.25, 7.5), (16.1, 6.65), (16.1, 5.6)], width=F)
-    if host:
-        t.via(SDATA, 16.6, 2.4, fine=True)
-        t.wire(SDATA, [(u, "2"), (14.75, 7.5), (15.6, 6.65), (15.6, 3.4), (16.6, 2.4)], width=F)
-    else:
-        t.via(SDATA, 15.6, 3.4, fine=True)
-        t.wire(SDATA, [(u, "2"), (14.75, 7.5), (15.6, 6.65), (15.6, 3.4)], width=F)
+    t.wire("V33", [(u, "4"), (13.75, 7.5), (13.6, 6.9)], width=F)                        # CE: high, on VCC_CP's via
+    # the serial port: 1 k in each line at the chip (LE, SDATA, SCLK from the left), the host's vias above them
+    for n, x, chip, line in (("3", 14.65, "LEN", LE), ("2", 15.69, "SDA", SDATA), ("1", 16.73, "SCK", SCLK)):
+        px = {"3": 14.25, "2": 14.75, "1": 15.25}[n]
+        rs = t.add("R", "R0402 1k", "1k", x, 5.5, 90, {"1": chip, "2": line}, label=None)                     # pad 1 down, to the chip
+        t.wire(chip, [(u, n), (px, 7.5), (x, 7.5 - (x - px)), (rs, "1")], width=F)
+        if n == "3":
+            t.via(LE, 15.1, 4.3, fine=True)
+            t.wire(LE, [(rs, "2"), (14.65, 4.75), (15.1, 4.3)], width=F)
+        elif n == "2":
+            t.via(SDATA, 16.5, 2.4, fine=True)
+            t.wire(SDATA, [(rs, "2"), (15.69, 3.21), (16.5, 2.4)], width=F)
+        else:
+            t.via(SCLK, 16.73, 4.1, fine=True)
+            t.wire(SCLK, [(rs, "2"), (16.73, 4.1)], width=F)
     rle = t.add("R", "R0402 100k", "100k", 14.3, 3.4, 0, {"1": "GND", "2": LE}, label=None)                 # left of the LE via
     t.wire(LE, [(15.1, 4.3), (15.1, 3.4), (rle, "2")], width=F)
     t.gnd_stub(rle, "1", (13.79, 2.5), sym=(0, 0), fine=True)
@@ -413,27 +447,38 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     t.via("V33", 17.09, 8.4, fine=True)
     t.wire("V33", [(c32, "1"), (17.09, 8.4)], width=F)
     t.gnd_stub(c32, "2", (18.8, 9.15), sym=(0, 0), fine=True)
-    t.via(MUX, 18.3, 10.55, fine=True)
-    t.wire(MUX, [(u, "30"), (16.6, 9.75), (17.4, 10.55), (18.3, 10.55)], width=F)
-    cref = t.add("C", "C0402 100nF", "100n", 19.2, 11.3, 0, {"1": "REFI", "2": REFN}, label=None)
+    rmux = t.add("R", "R0402 1k", "1k", 18.0, 10.13, 0, {"1": "MUXO", "2": MUX}, label=None)
+    t.wire("MUXO", [(u, "30"), (16.6, 9.75), (16.98, 10.13), (rmux, "1")], width=F)
+    t.via(MUX, 19.35, 10.13, fine=True)
+    t.wire(MUX, [(rmux, "2"), (19.35, 10.13)], width=F)
+    cref = t.add("C", "C0402 100nF", "100n", 19.2, 11.3, 0, {"1": "REFI", "2": "REFC"}, label=None)
+    rref = t.add("R", "R0402 470R", "470", 20.3, 9.88, 90, {"1": "REFC", "2": REFN}, label=None)                 # pad 1 down
+    t.wire("REFC", [(cref, "2"), (20.3, 11.3), (rref, "1")], width=F)
     t.wire("REFI", [(u, "29"), (16.6, 10.25), (17.65, 11.3), (cref, "1")], width=F)
     if ref_slot == "TM":
-        t.wire(REFN, [(jref, "1"), (20.75, 11.3), (cref, "2")], width=0.25)
+        t.wire(REFN, [(jref, "1"), (20.75, 9.37), (rref, "2")], width=0.25)
     elif ref_slot == "TL1":                                             # down between the jack's legs and across on the back
-        t.wire(REFN, [(jref, "1"), (26.25, 9.6), (21.45, 9.6), (20.75, 10.3), (20.75, 11.3)], width=0.25, layer="B.Cu", silk=False)
-        t.wire(REFN, [(20.75, 11.3), (cref, "2")], width=0.25)
-    else:                                                               # along the back from the jack's pin to a via beside cref
-        t.wire(REFN, [(jref, "1"), (36.4, 15.6), (20.75, 15.6), (20.75, 11.3)], width=0.25, layer="B.Cu", silk=False)
-        t.wire(REFN, [(20.75, 11.3), (cref, "2")], width=0.25)
+        t.wire(REFN, [(jref, "1"), (26.25, 8.8), (21.97, 8.8), (21.4, 9.37)], width=0.25, layer="B.Cu", silk=False)
+        t.wire(REFN, [(21.4, 9.37), (rref, "2")], width=0.25)
+    else:                                                               # along the back from the jack's pin to a via beside rref
+        t.wire(REFN, [(jref, "1"), (36.4, 15.6), (21.4, 15.6), (21.4, 9.37)], width=0.25, layer="B.Cu", silk=False)
+        t.wire(REFN, [(21.4, 9.37), (rref, "2")], width=0.25)
     if share_ref:
-        t.via(REFN, 20.75, 11.3, fine=True)                             # down the back and along the bottom margin to r13
+        t.wire(REFN, [(20.75, 9.37), (21.4, 9.37)], width=0.25)
+        t.via(REFN, 21.4, 9.37, fine=True)                              # down the back and along the bottom margin to r13
+    else:                                                               # the line's end: 51 ohm for the 25 MHz, open for DC
+        rtr = t.add("R", "R0402 51R", "51R", 22.6, 9.37, 0, {"1": REFN, "2": "REFT"}, label=None)
+        ctr = t.add("C", "C0402 100nF", "100n", 24.4, 9.37, 0, {"1": "REFT", "2": "GND"}, label=None)
+        t.wire(REFN, [(21.4, 9.37), (rtr, "1")], width=0.25)
+        t.wire("REFT", [(rtr, "2"), (ctr, "1")], width=0.25)
+        t.gnd_stub(ctr, "2", (25.5, 9.37), sym=(0, 0), fine=True)
     c28 = t.add("C", "C0402 100nF", "100n", 19.5, 12.9, 90, {"1": "V33", "2": "GND"}, label=None)             # pad 1 down
     t.wire("V33", [(u, "28"), (16.6, 10.75), (19.2, 13.35), (c28, "1")], width=F)
     t.via("V33", 19.5, 14.3, fine=True)
     t.wire("V33", [(c28, "1"), (19.5, 14.3)], width=F)
     t.via("V33", 17.6, 12.5, fine=True)
     t.wire("V33", [(u, "26"), (16.85, 11.75), (17.6, 12.5)], width=F)
-    rld = t.add("R", "R0402 1k", "1k", 18.3, 14.0, 270, {"1": "LD", "2": "LEDA"}, label=None)                  # pad 1 up
+    rld = t.add("R", "R0402 4.7k", "4.7k", 18.3, 14.0, 270, {"1": "LD", "2": "LEDA"}, label=None)                  # pad 1 up
     led = t.add("LED", "LED_R", "LOCK", 18.3, 16.9, 90, {"1": "GND", "2": "LEDA"}, label=None)                   # rot 90: anode (pad 2) up
     t.wire("LD", [(u, "25"), (16.6, 12.25), (17.84, 13.49), (rld, "1")], width=F)
     t.wire("LEDA", [(rld, "2"), (led, "2")], width=F)
@@ -484,25 +529,28 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
         pmod_plug(t, pmod_lines)
     else:
         t.via(MUX, 18.3, 21.0)                                                   # down the back, for a wire along the bottom edge
-        t.wire(MUX, [(18.3, 10.55), (18.3, 21.0)], width=F, layer="B.Cu", silk=False, fine=True)
+        t.wire(MUX, [(19.35, 10.13), (18.3, 11.18), (18.3, 21.0)], width=F, layer="B.Cu", silk=False, fine=True)
+    t.loop("V33", 35.6, 8.9, 0, "3.3 V")                                  # the tile's own rail: switch and LDO checked at once
+    t.wire("V33", [(co, "1"), (cox - 0.95, 8.9), (35.6, 8.9)])
     t.text(1.2, 13.3, id, 1.0, 0.18, "left")
     t.titles.append("Synthesizer")
     t.info(["MAX2871", "23.5 MHz", "to 6 GHz", "-4 to +5 dBm"] if outb_slot else      # narrow: q3's REF IN jack leaves 10 mm
-           ["MAX2871", "23.5 MHz - 6 GHz", "OUT A -4 to +5 dBm", "REF IN 25 MHz CMOS"], near=(26.5, 1.6))
+           ["MAX2871", "23.5 MHz - 6 GHz", "OUT A -4 to +5 dBm", "REF IN 25 MHz"], near=(26.5, 1.6))
     t.result = ("any frequency from 23.5 MHz to 6 GHz on OUT A+ and OUT A- (each -4 to +5 dBm in steps, 180 degrees apart), locked to the "
                 "25 MHz on REF IN; the red LED says locked")
     t.notes = ["MAX2871 as CostasLink built it: fractional-N PLL with four VCOs, programmed over SPI from the Pmod (SCLK, SDATA,",
                "LE; MUXOUT back).  The loop filter is third order, 80-120 kHz with 61 degrees of margin for both 915 MHz (VCO / 4)",
                "and 2.4 GHz (VCO / 2) at ICP 2.56 mA (RSET 5.1 k, CP = 7).  RFOUTA+ and RFOUTA- each feed a jack through 27 nH to",
                "3.3 V and 100 pF: two outputs, 180 degrees apart; put a 50 ohm terminator on one that is unused.  RFOUTB is open and must",
-               "stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  REF IN is unterminated (3.3 V CMOS)."]
+               "stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  1 k in each serial line spares the chip while the tile is",
+               "off.  REF IN is 50 ohm (51 ohm + 100 nF): 0.8 to 3.3 Vpp."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
 
 def tile_r10():
     t = synth_tile("r10", [(0, 3), (1, 3)], host=True, outb_slot="BR1")
-    t.notes[-1] = "stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  REF IN is unterminated; a back trace takes it on to r13."
+    t.notes[-1] = "off.  REF IN takes 0.8 to 3.3 Vpp; a back trace takes it on to r13, where 51 ohm + 100 nF end the line (50 ohm at the jack)."
     return t
 
 
@@ -514,10 +562,13 @@ def trf_tile(id, cells):
     270 ohm to a node that 910 ohm from 3.3 V and 100 ohm to ground hold at 0.245 V: +-0.25 V there for +-1 V at the
     jack, the chip's 0.25 V common mode and 0.5 Vpp differential; the negative input sits at the same 0.25 V through
     910 / 75 ohm.  Loop filter (TI's fractional one, its third pole dropped): 1 nF, 1.1 k + 10 nF, 1.1 k / 330 pF, its
-    output on the back to VTUNE.  3.3 V from a TLV75733 in the right cell onto an island on L3 under everything; every
-    supply pin has a via to it and the modulator's four a 100 nF and a 100 pF.  The 25 MHz reference comes from r10's
-    REF IN on the back; the serial lines share r10's SCLK and SDATA (Pmod IO3, IO2) with LE on IO6 and readback on IO5.
-    The LO outputs and EXT_VCO are unused."""
+    output on the back to VTUNE.  3.3 V from a TLV75533 in the right cell onto an island on L3 under everything; every
+    supply pin has a via to it and the modulator's four a 100 nF and a 100 pF.  The LDO turns 328 mA x 1.65 V, 0.55 W (0.7 W
+    with a hot chip on 5.25 V), to heat: its pad and the strip of copper through it have eleven vias into the planes of L2 and L4
+    (TI's 100 C/W is for a pad with no via, SBVS320D 5.4; rev A had one).  The 25 MHz reference comes from r10's REF IN on the back and
+    ends here in 51 ohm + 100 nF; the serial lines share r10's SCLK and SDATA (Pmod IO3, IO2) with LE on IO6 (100 k down) and
+    readback on IO5.  1 k in each serial line and 470 ohm at REFIN keep the bus from feeding the chip while the tile is off;
+    REFIN then sees about 1.2 Vpp of its 0.2-3.3 (rev A: 3.3 Vpp, the limit).  The LO outputs and EXT_VCO are unused."""
     t = Tile(id, "I/Q transmitter", cells, supply="+5 V", subtitle="TRF3722", sections=[], kind="rf")
     t.top_pour = True
     t.fine = True
@@ -527,11 +578,11 @@ def trf_tile(id, cells):
     jRF = t.jack("BR1", "RF OUT", "RFOUT", "out", "", silk="RF OUT")
     power_header(t, rail="+5V", dx=20.0)
     CX, CY = 13.4, 10.45
-    pins = {"1": "GND", "2": "/PMOD5", "3": "LD", "4": "V33", "5": "GND", "6": "V33", "7": "GND", "8": "BQN", "10": "BQP", "11": "GND",
+    pins = {"1": "GND", "2": "RDB", "3": "LD", "4": "V33", "5": "GND", "6": "V33", "7": "GND", "8": "BQN", "10": "BQP", "11": "GND",
             "14": "V33", "15": "GND", "16": "V33", "17": "GND", "18": "RFO", "19": "GND", "20": "GND", "21": "V33", "22": "GND", "23": "V33",
             "26": "GND", "27": "BIP", "29": "BIN", "30": "GND", "32": "V33", "33": "V33", "34": "VT", "35": "V33",
-            "37": "GND", "40": "GND", "41": "CP", "42": "V33", "43": "GND", "44": "REFI", "45": "GND", "46": "/PMOD6", "47": "/PMOD2",
-            "48": "/PMOD3", "49": "GND"}
+            "37": "GND", "40": "GND", "41": "CP", "42": "V33", "43": "GND", "44": "REFI", "45": "GND", "46": "LEN", "47": "SDA",
+            "48": "SCK", "49": "GND"}
     u = t.add("U", "TRF3722", "TRF3722", CX, CY, 90, pins, hide_value=False, label=None)
 
     def P(n):                                                 # a pin's centre at rot 90
@@ -634,26 +685,42 @@ def trf_tile(id, cells):
         t.gnd_stub(rt, "2", (18.1, yt), sym=(0, 0), fine=True)
         t.route(J, [((jI if side == "top" else jQ), "1"), (rt, "1")], width=0.2)
     # ---- the reference, the serial port, readback and lock detect: short escapes, then the router
-    cref = t.add("C", "C0402 100nF", "100n", 7.6, 11.2, 0, {"1": "/REF25", "2": "REFI"}, label=None)
+    cref = t.add("C", "C0402 100nF", "100n", 7.6, 11.2, 0, {"1": "REFC", "2": "REFI"}, label=None)
     t.wire("REFI", [(u, "44"), (cref, "2")], width=F)
-    # the serial port fanned out by hand: LE down the back to its exit, SDATA and SCLK straight out to the gutter
-    t.wire("/PMOD6", [(u, "46"), (8.6, P(46)[1])], width=F)
-    t.via("/PMOD6", 8.6, P(46)[1], fine=True)
-    t.wire("/PMOD2", [(u, "47"), (-1.05, P(47)[1])], width=F)
-    t.via("/PMOD2", -1.05, P(47)[1], fine=True)
-    t.wire("/PMOD3", [(u, "48"), (-0.45, P(48)[1])], width=F)
-    t.via("/PMOD3", -0.45, P(48)[1], fine=True)
-    t.wire("/PMOD5", [(u, "2"), (P(2)[0], 14.9), (7.0, 14.9), (7.0, 20.6)], width=F, silk=False)
+    rref = t.add("R", "R0402 470R", "470", 5.7, 11.2, 0, {"1": "/REF25", "2": "REFC"}, label=None)
+    t.wire("REFC", [(rref, "2"), (cref, "1")], width=F)
+    rtr = t.add("R", "R0402 51R", "51R", 4.2, 10.2, 90, {"1": "/REF25", "2": "REFT"}, label=None)                 # pad 1 down: the end of the 25 MHz line
+    ctr = t.add("C", "C0402 100nF", "100n", 2.7, 9.69, 0, {"1": "GND", "2": "REFT"}, label=None)
+    t.wire("/REF25", [(rref, "1"), (4.2, 11.2), (rtr, "1")], width=0.2)
+    t.wire("REFT", [(rtr, "2"), (ctr, "2")], width=0.2)
+    t.gnd_stub(ctr, "1", (1.4, 9.69), sym=(0, 0), fine=True)
+    # the serial port fanned out by hand through 1 k each: LE to a via (and its 100 k), SDATA and SCLK out to the gutter
+    for n, y, chip, line in (("46", 12.25, "LEN", "/PMOD6"), ("47", 13.3, "SDA", "/PMOD2"), ("48", 14.35, "SCK", "/PMOD3")):
+        rs = t.add("R", "R0402 1k", "1k", 7.6, y, 0, {"1": line, "2": chip}, label=None)
+        py = P(int(n))[1]
+        t.wire(chip, [(u, n), (9.2, py), (9.2 - (y - py), y), (rs, "2")], width=F)
+        if n == "46":
+            t.via(line, 6.3, y, fine=True)
+            rle = t.add("R", "R0402 100k", "100k", 5.0, y, 0, {"1": "GND", "2": line}, label=None)
+            t.wire(line, [(rs, "1"), (6.3, y), (rle, "2")], width=F)
+            t.gnd_stub(rle, "1", (3.7, y), sym=(0, 0), fine=True)
+        else:
+            xv = {"47": -1.05, "48": -0.45}[n]
+            t.wire(line, [(rs, "1"), (xv, y)], width=F)
+            t.via(line, xv, y, fine=True)
+    rrb = t.add("R", "R0402 1k", "1k", 9.0, 15.3, 0, {"1": "/PMOD5", "2": "RDB"}, label=None)
+    t.wire("RDB", [(u, "2"), (P(2)[0], 14.9), (P(2)[0] - 0.4, 15.3), (rrb, "2")], width=F)
+    t.wire("/PMOD5", [(rrb, "1"), (7.0, 15.3), (7.0, 20.6)], width=F, silk=False)
     t.via("/PMOD5", 7.0, 20.6, fine=True)
     t.via("/REF25", 3.0, 20.6, fine=True)
-    t.route("/REF25", [(3.0, 20.6), (cref, "1")], width=0.2)
-    rld = t.add("R", "R0402 1k", "1k", P(3)[0], 17.0, 270, {"1": "LD", "2": "LEDA"}, label=None)   # pad 1 up
+    t.route("/REF25", [(3.0, 20.6), (4.2, 11.2)], width=0.2)
+    rld = t.add("R", "R0402 4.7k", "4.7k", P(3)[0], 17.0, 270, {"1": "LD", "2": "LEDA"}, label=None)   # pad 1 up
     led = t.add("LED", "LED_R", "LOCK", 9.4, 17.9, 0, {"1": "GND", "2": "LEDA"}, label=None)        # anode right
     t.wire("LEDA", [(rld, "2"), (P(3)[0], 17.9), (led, "2")], width=F)
     t.gnd_stub(led, "1", (7.6, 17.9), sym=(0, 0))
     t.wire("LD", [(u, "3"), (rld, "1")], width=F)
     # ---- 3.3 V: the LDO in the right cell, VS from the header's FET
-    ldo = t.add("U", "TLV75733", "3.3V", 30.0, 13.6, 0, {"1": "V33", "3": "GND", "4": "VS", "6": "VS", "7": "GND"}, hide_value=False, label=None)
+    ldo = t.add("U", "TLV75533", "3.3V", 30.0, 13.6, 0, {"1": "V33", "3": "GND", "4": "VS", "6": "VS", "7": "GND"}, hide_value=False, label=None)
     ci = t.add("C", "C0603 1uF", "1u", 32.4, 13.6, 90, {"1": "VS", "2": "GND"}, label=None)          # pad 1 down
     co = t.add("C", "C0603 1uF", "1u", 27.6, 13.6, 90, {"1": "GND", "2": "V33"}, label=None)
     t.wire("VS", [(ldo, "6"), (31.6, 12.95), (31.6, 14.25), (ldo, "4")], width=0.3)
@@ -662,7 +729,11 @@ def trf_tile(id, cells):
     t.wire("V33", [(ldo, "1"), (27.6, 12.95), (co, "2")], width=0.3)
     t.via("V33", 28.4, 12.95)
     t.gnd_stub(ldo, "3", (29.113, 15.3), sym=(0, 0))
-    t.gnd_stub(ldo, "7", (30.0, 13.6), sym=(0, 0), fine=True)
+    # the heat's way out: a strip of copper through the pad, three vias in the pad and eight around its ends, 0.75 mm apart (the
+    # board house's 0.5 mm between holes)
+    t.wire("GND", [(30.0, 11.75), (30.0, 15.6)], width=0.8, silk=False)
+    for vx, vy in [(30.0, 12.85 + 0.75 * k) for k in (-2, -1, 0, 1, 2, 3, 4)] + [(29.2, 11.35), (30.8, 11.35), (30.8, 15.85), (29.2, 16.2)]:
+        t.gnd_stub(ldo, "7", (vx, vy) if vx == 30.0 else [(30.0, vy), (vx, vy)], sym=(0, 0), fine=True)
     t.gnd_stub(ci, "2", (32.4, 11.9), sym=(0, 0))
     t.gnd_stub(co, "1", (27.6, 15.5), sym=(0, 0))
     t.text(35.2, 2.6, id, 1.2, 0.2, "center")
@@ -670,8 +741,9 @@ def trf_tile(id, cells):
     t.text(35.2, 5.65, "I/Q modulator", 0.8, 0.15, "center")
     t.text(35.2, 7.0, "0.4-4.2 GHz", 0.8, 0.15, "center")
     t.result = "I + jQ from two DACs on 0.4-4.2 GHz, about -3 dBm, image-free (-42 dBc untrimmed)"
-    t.notes = ["TRF3722 (PLL, VCO, I/Q modulator) on SPI from the Pmod (LE IO6, readback IO5); reference from r10's REF IN.  Each DAC:",
-               "56 ohm at the jack, 270 ohm to a node held at 0.25 V (+-0.25 V for +-1 V).  DC on I alone is a CW carrier."]
+    t.notes = ["TRF3722 (PLL, VCO, I/Q modulator) on SPI from the Pmod (LE IO6, readback IO5); reference from r10's REF IN, ended here in",
+               "51 ohm.  Each DAC: 56 ohm at the jack, 270 ohm to a node held at 0.25 V (+-0.25 V for +-1 V).  DC on I alone is a CW",
+               "carrier.  Its LDO drops 5 V to 3.3 V at 330 mA, 0.55 W: that corner of the tile runs warm."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -927,7 +999,7 @@ _R10, _R13 = G.cell_origin(0, 3), G.cell_origin(2, 3)
 # the 25 MHz from a via on r10's REF IN trace down r10's middle gutter and along the bottom margin to r13; r13's serial lines
 # share r10's (scripts/lanes.py)
 BACK_WIRES = [
-              ("/REF25", [(_R10[0] + 20.75, _R10[1] + 11.3), (_R10[0] + 20.75, 93.25), (_R13[0] + 3.0, 93.25), (_R13[0] + 3.0, _R13[1] + 20.6)])]
+              ("/REF25", [(_R10[0] + 21.4, _R10[1] + 9.37), (_R10[0] + 20.75, _R10[1] + 10.02), (_R10[0] + 20.75, 93.25), (_R13[0] + 3.0, 93.25), (_R13[0] + 3.0, _R13[1] + 20.6)])]
 FRONT_WIRES = []
 FRONT_TEXT = []
 BACK_TEXT_X = 50.0
@@ -941,11 +1013,11 @@ BACK_TEXT = ["RF-MOD: 915 MHz and 2.4 GHz.  IN is each tile's top-left",
 # The back panels (gen_pcb.back_panels, Prompt 18): under each tile, what a user must know while cabling it.
 BACK = {
     "r1": ["LO +4 dBm", "RF below -5 dBm", "IF DC-800 MHz", "50 ohm on every port", "10-1000 MHz"],
-    "r2": ["2.4-2.5 GHz", "loss 1.7 dB", "50 ohm"],
+    "r2": ["2.4-2.5 GHz", "loss 1.2 dB", "50 ohm"],
     "r4": ["902-928 MHz", "loss 1.1 dB", "IN max +10 dBm"],
     "r5": ["IN < -20 dBm", "+22 dBm BURNS", "30 dB pad", "from a TX"],
     "r12": ["slide up: on", "IN max 0 dBm", "+20 dB, OUT", "max +20 dBm"],
-    "r9": ["USB-C 5 V only", "REF OUT 25 MHz, 1.6 V p-p", "into 50 ohm, to r10 REF IN"],
+    "r9": ["USB-C 5 V only", "REF OUT 25 MHz, 1.5 V p-p", "into 50 ohm, to r10 REF IN"],
     "r7": ["LO 0 to +6 dBm (+4 best)", "RF, IF max +10 dBm", "IF DC-200 MHz", "image: filter with r2, r4"],
     "r8": ["LO 0 to +6 dBm (+4 best)", "RF, IF max +10 dBm", "IF DC-200 MHz", "image: filter with r2, r4"],
     "r10": ["OUT A+, A-: -4 to +5 dBm,", "180 degrees apart", "50 ohm on an unused one", "harmonics below 3 GHz"],
