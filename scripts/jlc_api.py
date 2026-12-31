@@ -40,7 +40,7 @@ def _load():
 
 
 def _save(c):
-    tmp = CACHE + ".tmp"
+    tmp = "%s.%d.tmp" % (CACHE, os.getpid())
     json.dump(c, open(tmp, "w", encoding="utf-8"), indent=1, sort_keys=True)
     os.replace(tmp, CACHE)
 

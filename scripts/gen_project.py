@@ -139,8 +139,10 @@ def main():
         json.dump(project(stem, B["layers"], POWER_NETS[stem], rf_nets, fine_nets, fine_refs), fh, indent=2)
         fh.write("\n")
     for name, body in (("sym-lib-table", SYM_LIB_TABLE), ("fp-lib-table", FP_LIB_TABLE)):
-        with open(os.path.join(HW, name), "w") as fh:
+        tmp = os.path.join(HW, "%s.%d.tmp" % (name, os.getpid()))      # whole-file replacement: boards building side by side read it
+        with open(tmp, "w") as fh:
             fh.write(body)
+        os.replace(tmp, os.path.join(HW, name))
     print("  wrote %s and the library tables" % os.path.relpath(path))
 
 

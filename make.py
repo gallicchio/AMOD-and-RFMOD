@@ -6,6 +6,9 @@ documents.  Stops at the first gate that fails.
     ./make.py                         all boards, every stage
     ./make.py --board amod_p          one board
     ./make.py --stage sch --board amod_p
+    ./make.py --jobs 4                the boards side by side, four at a time: every stage and every gate still runs for
+                                      every board; the shared library is made once first and the documents (which share the
+                                      README) last, one board after the other.  Logs: build/log_<board>.txt
     ./make.py --clean                 delete everything the build generates
 """
 import argparse, os, shutil, subprocess, sys
@@ -136,8 +139,47 @@ def clean():
 STAGES = [("libs", stage_libs), ("sch", stage_sch), ("pcb", stage_pcb), ("out", stage_out), ("docs", stage_docs)]
 
 
+def parallel(boards, stages, jobs):
+    """The boards side by side.  What they share is not raced: the footprints, symbols and models are made once before,
+    the README, MANUFACTURING.md and DESIGN_NOTES.md after, one board at a time.  Returns the boards that failed."""
+    from concurrent.futures import ThreadPoolExecutor
+    if "libs" in stages:
+        stage_libs(boards[0])
+        for stem in boards[1:]:
+            sys_py("gen_project.py", stem)
+    middle = [s for s in stages if s in ("sch", "pcb", "out")]
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    failed = []
+
+    def one(stem):
+        log = os.path.join(ROOT, "build", "log_%s.txt" % stem)
+        cmd = [sys.executable, os.path.join(ROOT, "make.py"), "--board", stem]
+        for s in middle:
+            cmd += ["--stage", s]
+        with open(log, "w") as fh:
+            rc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=ROOT).returncode
+        return stem, rc, log
+
+    if middle:
+        banner("%s: %d boards, %d at a time" % (", ".join(middle), len(boards), jobs))
+        with ThreadPoolExecutor(jobs) as pool:
+            for stem, rc, log in pool.map(one, boards):
+                text = open(log).read()
+                print("  %-7s %s" % (stem, "ok" if rc == 0 else "FAILED, " + os.path.relpath(log, ROOT)), flush=True)
+                if rc:
+                    failed.append(stem)
+                    print("".join("          " + ln + "\n" for ln in text.splitlines()
+                                  if "FAIL" in ln or "Error" in ln or "violation" in ln or "PROBLEM" in ln), end="", flush=True)
+    if "docs" in stages:
+        for stem in boards:
+            if stem not in failed:
+                stage_docs(stem)
+    return failed
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--clean", action="store_true")
     ap.add_argument("--stage", action="append")
     ap.add_argument("--board", action="append")
@@ -146,6 +188,13 @@ def main():
         clean(); return 0
     print(kienv.describe())
     boards = a.board or list(parts.BOARDS)
+    if a.jobs > 1 and len(boards) > 1:
+        try:
+            failed = parallel(boards, [n for n, _ in STAGES if not a.stage or n in a.stage], a.jobs)
+        except Fail as e:
+            failed = [str(e)]
+        print("\nBUILD FAILED: %s" % ", ".join(failed) if failed else "\nBUILD OK")
+        return 1 if failed else 0
     try:
         for stem in boards:
             for name, fn in STAGES:

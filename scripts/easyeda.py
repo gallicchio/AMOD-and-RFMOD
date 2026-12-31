@@ -32,7 +32,7 @@ _cache = _load()
 
 
 def _save():
-    tmp = CACHE + ".tmp"
+    tmp = "%s.%d.tmp" % (CACHE, os.getpid())
     json.dump(_cache, open(tmp, "w", encoding="utf-8"), indent=1, sort_keys=True)
     os.replace(tmp, CACHE)
 

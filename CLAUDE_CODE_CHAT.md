@@ -1089,3 +1089,18 @@ Nothing to change.  The host visits keep waiting for that word.
 
 `BRINGUP.md` (item 3 and the HOST row), the HOST card line and pmodbench's README now name the labelled USB-A-to-C
 cable as rev A's fix, not a stopgap.  The board stays untouched and `host.port` empty until the ECP5 session's word.
+
+## Prompt 25 (2026-12-30, about 19:30): rev B
+
+> Make sure that the pins of these comply with the PMOD spec. They, and revA of the ~/pcbs/ECP5-2ADC-2DAC had some flipped
+> pins. I want the revB (the current versions in the repo) all to fit together and fit on regular PMOD boards. There are also
+> some measurements of some of these boards, which should be recorded either in ~/mudd/133electronics/icepi-zero-dac-adc/ or
+> here or in ~/pcbs/ECP5-2ADC-2DAC that should inform you as to whether the component selection was appropriate or not. Change
+> anything that can be more appropriate for the intended educational purpose. Then make proper blender renderings of all of the
+> boards for the README.md page, which needs to be updated for maximal clarity. Make the very top of README.md a panel that
+> contains nice renderings of all of the boards so that this is the first things that people see. Feel free to use (and even
+> modify where appropriate) ~/pcbs/ai-pcb-design. For all of these repos, you should commit to main eventually, and I'll push to
+> github. Be sure to record this as the latest prompt in CLAUDE_CODE_CHAT.md and record your response there too. Keep recording
+> my prompts and your responses there.
+
+### Response (2026-12-30, 19:30 - in progress)
