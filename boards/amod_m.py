@@ -905,7 +905,7 @@ PMOD_NAMES = {"/PMOD1": "m3's IN2 (the DC motor's second input)", "/PMOD2": "m4'
               "/PMOD5": "m3's encoder A (3.3 V logic)", "/PMOD6": "m3's encoder B (3.3 V logic)",
               "/PMOD7": "m3's IN1 (the DC motor's first input)", "/PMOD8": "m4's coil B IN2"}
 HANDBOOK_INTRO = [
-    "Eleven tiles on sixteen 20 mm cells, four layers.  m1 takes 5 V from its USB-C and makes -5 V (40 mA) and 3.3 V, as",
+    "Eleven tiles on sixteen 20 mm cells, four layers.  m1 takes 5 V from its USB-C and makes -5 V (200 mA) and 3.3 V, as",
     "AMOD-A's a1 does; m2 takes the motor supply, 5-16 V on a 5.5 / 2.1 mm barrel jack (centre positive), and joins the",
     "USB's 5 V to it through Schottky diodes, so small motors run with no supply at about 4.6 V.  That rail, VMOT, runs",
     "on a wide track down the back and is not switched.  The DC motor and the stepper take their commands from the FPGA",
@@ -932,7 +932,7 @@ HANDBOOK_SECTIONS = [
 
 # The back panels (gen_pcb.back_panels): under each tile, what a user must know while cabling it.
 BACK = {
-    "m1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 40 mA", "+3.3 V 300 mA"],
+    "m1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "m2": ["5-16 V, centre +", "or USB 5 V alone", "VMOT = in - 0.4 V", "not switched"],
     "m3": ["IN1 IO7, IN2 IO1", "2 A limit", "I 0.98 V/A", "V = motor / 13", "PH: M1 G A B 3V3 M2"],
     "m4": ["A: IN1 IO2, IN2 IO3", "B: IN1 IO4, IN2 IO8", "1 A per coil", "XH: A+ A- B+ B-"],

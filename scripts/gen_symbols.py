@@ -66,10 +66,10 @@ SYMBOLS = [
     # TMP235 (TI TMP235A4DBZR, SOT-23-3; datasheet pin functions): 1 VDD, 2 VOUT, 3 GND
     box("TMP235", "U", [("1", "VDD", "power_in"), ("3", "GND", "power_in")], [("2", "VOUT", "output")],
         "Package_TO_SOT_SMD:SOT-23", "analog temperature sensor, 10 mV/K + 500 mV", width=10.16),
-    # LM2664 (TI LM2664M6X, SOT-23-6; datasheet section 5): 1 GND, 2 OUT, 3 CAP-, 4 SD, 5 V+, 6 CAP+
-    box("LM2664", "U", [("5", "V+", "power_in"), ("4", "SD", "input"), ("6", "CAP+", "passive"), ("3", "CAP-", "passive")],
-        [("2", "OUT", "power_out"), ("1", "GND", "power_in")],
-        "Package_TO_SOT_SMD:SOT-23-6", "switched-capacitor voltage inverter, 40 mA"),
+    # LM2776 (TI LM2776DBVR, SOT-23-6; SNVSA56B pin functions): 1 VOUT, 2 GND, 3 VIN, 4 EN, 5 C1+, 6 C1-
+    box("LM2776", "U", [("3", "VIN", "power_in"), ("4", "EN", "input"), ("5", "C1+", "passive"), ("6", "C1-", "passive")],
+        [("1", "VOUT", "power_out"), ("2", "GND", "power_in")],
+        "Package_TO_SOT_SMD:SOT-23-6", "switched-capacitor voltage inverter, 200 mA, 2 MHz"),
     # LM2663M (TI, SOIC-8; datasheet section 5): 1 SD (ground to run), 2 CAP+, 3 GND, 4 CAP-, 5 OUT, 6 LV, 7 OSC, 8 V+
     box("LM2663", "U", [("8", "V+", "power_in"), ("1", "SD", "input"), ("7", "OSC", "input"), ("6", "LV", "input"), ("2", "CAP+", "passive"), ("4", "CAP-", "passive")],
         [("5", "OUT", "power_out"), ("3", "GND", "power_in")],

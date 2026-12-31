@@ -4444,11 +4444,11 @@
    "y0": 29.25,
    "w": 41.5,
    "h": 20.0,
-   "result": "+5 V from the USB-C (up to 2 A), -5 V at 40 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: 5 V in, red: -5 V up, yellow: +15 V up",
+   "result": "+5 V from the USB-C (up to 2 A), -5 V at 200 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: 5 V in, red: -5 V up, yellow: +15 V up",
    "notes": [
     "USB-C power only (5.1 k on each CC).  The TPS65131 runs both converters at 1.25 MHz with power-save off (quieter);",
     "+15 V = 1.213 V x (1 + 1 M / 88.7 k) = 14.9 V, -15 V = -1.213 V x 1.3 M / 105 k = -15.0 V.  Only h2 draws them, through",
-    "two back-side tracks; everything else runs from +5 V and the LM2664's -5 V (40 mA: h3, h7 and h9 draw about 30)."
+    "two back-side tracks; everything else runs from +5 V and the LM2776's -5 V (200 mA: h3, h7 and h9 draw about 30)."
    ],
    "top_pour": false,
    "fine": false,
@@ -4933,26 +4933,26 @@
     },
     {
      "ref": "U102",
-     "key": "LM2664",
-     "value": "LM2664",
+     "key": "LM2776",
+     "value": "LM2776",
      "x": 27.5,
      "y": 12.6,
      "rot": 0,
      "pins": {
-      "1": "GND",
-      "2": "-5V",
-      "3": "/h1_CAPN",
+      "1": "-5V",
+      "2": "GND",
+      "3": "+5V",
       "4": "+5V",
-      "5": "+5V",
-      "6": "/h1_CAPP"
+      "5": "/h1_CAPP",
+      "6": "/h1_CAPN"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "C116",
-     "key": "C0805 10uF",
-     "value": "10u",
+     "key": "C0805 1uF",
+     "value": "1u",
      "x": 27.5,
      "y": 15.4,
      "rot": 0,
@@ -6151,32 +6151,15 @@
      false
     ],
     [
-     "+5V",
-     [
-      [
-       "U102",
-       "4"
-      ],
-      [
-       "U102",
-       "5"
-      ]
-     ],
-     0.35,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
      "-5V",
      [
       [
        "U102",
-       "2"
+       "1"
       ],
       [
        25.0,
-       12.6
+       11.65
       ],
       [
        25.0,
@@ -6397,25 +6380,11 @@
      [
       [
        "U102",
-       "5"
-      ],
-      [
-       "C115",
-       "1"
-      ]
-     ],
-     0.35
-    ],
-    [
-     "/h1_CAPN",
-     [
-      [
-       "U102",
        "3"
       ],
       [
-       "C116",
-       "1"
+       "U102",
+       "4"
       ]
      ],
      0.35
@@ -6425,11 +6394,39 @@
      [
       [
        "U102",
-       "6"
+       "5"
       ],
       [
        "C116",
        "2"
+      ]
+     ],
+     0.35
+    ],
+    [
+     "/h1_CAPN",
+     [
+      [
+       "U102",
+       "6"
+      ],
+      [
+       "C116",
+       "1"
+      ]
+     ],
+     0.35
+    ],
+    [
+     "+5V",
+     [
+      [
+       "U102",
+       "4"
+      ],
+      [
+       "C115",
+       "1"
       ]
      ],
      0.35
@@ -6807,12 +6804,12 @@
     ],
     [
      [
-      "C117",
+      "U102",
       "2"
      ],
      [
-      32.9,
-      15.4
+      27.38,
+      12.6
      ],
      [
       0,
@@ -6823,12 +6820,12 @@
     ],
     [
      [
-      "U102",
-      "1"
+      "C117",
+      "2"
      ],
      [
-      26.36,
-      10.2
+      32.9,
+      15.4
      ],
      [
       0,
@@ -6899,7 +6896,7 @@
    "back": [
     "USB-C 5 V only",
     "+-15 V reach h2 only",
-    "-5 V 40 mA"
+    "-5 V 200 mA"
    ],
    "back_plot": null
   },

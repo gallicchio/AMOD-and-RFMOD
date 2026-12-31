@@ -1031,7 +1031,7 @@ PMOD_NAMES = {"/PMOD1": "c6's clock (about 1 MHz, to the register)", "/PMOD2": "
               "/PMOD5": "c7's LOGIC (high: track, low: hold)", "/PMOD6": "c3's clock (the pump runs at half of it)",
               "/PMOD7": "c6's bit (the modulator's output)", "/PMOD8": "c5's phi2 (the capacitor into the summing node)"}
 HANDBOOK_INTRO = [
-    "Twelve tiles on sixteen 20 mm cells, four layers.  c1 takes 5 V from its USB-C and makes -5 V (40 mA) and 3.3 V, as",
+    "Twelve tiles on sixteen 20 mm cells, four layers.  c1 takes 5 V from its USB-C and makes -5 V (200 mA) and 3.3 V, as",
     "AMOD-A's a1 does; every other tile has a slide switch along its left edge (slider up: on).  Seven tiles take a clock,",
     "a phase or a control from the FPGA, or hand it a bit, on the Pmod plug in the bottom margin under c9, so plug in both",
     "the USB-C and the host's Pmod (rev A: ECP5-2ADC-2DAC rev A only, its sockets non-standard as this plug is).  A tile's input is its top-left jack and its output its bottom-right jack.  A port's",
@@ -1042,7 +1042,7 @@ HANDBOOK_SECTIONS = [
     ["## The tiles together", "",
      "1. **Power** (Regulators).  c2's buck makes 3.6 V at 1.5 MHz and its LDO 3.3 V from it; c2's own electronic load",
      "   draws 100 mA per volt on LOAD, so a DAC step is a load step.  TRIM moves the buck from 2.2 to 5 V and pushes the",
-     "   LDO into dropout.  c3's charge pump makes -5 V the way c1's LM2664 does, but at the FPGA's clock.",
+     "   LDO into dropout.  c3's charge pump makes -5 V the way c1's LM2776 does, but at the FPGA's clock.",
      "2. **Switched capacitors.**  One law three times: c5's capacitor is a resistor of 1 / (f C), c4's filter is a ladder",
      "   of such resistors whose corner follows the clock, and c3's output resistance is 1 / (f C) again.",
      "3. **Trading speed for bits.**  c7 samples, c8 compares against the host's DAC (a successive-approximation ADC in",
@@ -1051,13 +1051,13 @@ HANDBOOK_SECTIONS = [
      "4. **Transistors.**  c9's differential pair (tanh, and a triangle into a sine), c10's common emitter against its",
      "   cascode (the Miller effect, on a jumper), c12's precision rectifier (an op amp hiding two diode drops).",
      "",
-     "The -5 V rail is c1's 40 mA: the five tiles on +-5 V (c5, c6, c7, c9, c12) draw about 25 mA together."]]
+     "The -5 V rail is c1's 200 mA: the five tiles on +-5 V (c5, c6, c7, c9, c12) draw about 25 mA together."]]
 
 import math
 import backplots as BP
 # The back panels (gen_pcb.back_panels): under each tile, what a user must know while cabling it.
 BACK = {
-    "c1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 40 mA", "+3.3 V 300 mA"],
+    "c1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "c4": ["CLK on IO3", "fc = fCLK / 100", "to 15 kHz", "IN +-1 V"],
     "c5": ["phases IO4, IO8", "R = 1 / f C", "C = 1 nF", "IN +-1 V"],
     "c6": ["IN +-1.5 V max", "CLK IO1, BIT IO7", "needs gateware", "INT1, INT2 / 4"],

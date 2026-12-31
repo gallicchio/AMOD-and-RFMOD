@@ -791,7 +791,7 @@ FRONT_TEXT = []
 PMOD_HOST = "the bottom margin under b4"
 HANDBOOK_INTRO = [
     "Twelve tiles on sixteen 20 mm cells (the gimbal takes four), four layers.  b1 takes 5 V from its USB-C and makes -5 V",
-    "(40 mA) and 3.3 V, as AMOD-A's a1 does; b2 takes the motor supply, 5-12 V on a 5.5 / 2.1 mm barrel jack (centre",
+    "(200 mA) and 3.3 V, as AMOD-A's a1 does; b2 takes the motor supply, 5-12 V on a 5.5 / 2.1 mm barrel jack (centre",
     "positive), and joins the USB's 5 V to it through Schottky diodes, so the gimbal motor turns, weakly, with no supply.",
     "That rail, VMOT, runs down the back to b12's shunt and on from it (as VMB) to the driver; it is not switched.  The",
     "driver's three phases and the two SPI sensors take their commands from the FPGA on the Pmod plug in the bottom margin",
@@ -822,7 +822,7 @@ PMOD_NAMES = {"/PMOD1": "b3's INHB (phase B high or low)", "/PMOD2": "b3's INHC 
 
 # The back panels (gen_pcb.back_panels): under each tile, what a user must know while cabling it.
 BACK = {
-    "b1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 40 mA", "+3.3 V 300 mA"],
+    "b1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "b2": ["5-12 V, centre +", "or USB 5 V alone", "VMOT = in - 0.4 V", "not switched"],
     "b3": ["INHA IO5, INHB IO1", "INHC IO2", "COAST high: all float", "IA, IB 0.75 V/A", "terminal: C B A"],
     "b4": ["phase / 14 vs neutral", "COAST high, spin it"],

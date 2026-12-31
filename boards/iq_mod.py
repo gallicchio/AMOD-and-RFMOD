@@ -657,7 +657,7 @@ def tile_q5():
 # ----------------------------------------------------------------------------------------------------------- q10 --
 def tile_q10():
     """Power: AMOD-A's a1 without its 3.3 V regulator and rails socket.  USB-C on the right edge (5.1 k CC pull-downs), a
-    2 A PTC, a 5 V TVS, 2 x 10 uF; the LM2664 inverts +5 to -5 V (40 mA) for the demodulator's difference amplifiers and the
+    2 A PTC, a 5 V TVS, 2 x 10 uF; the LM2776 inverts +5 to -5 V (200 mA) for the demodulator's difference amplifiers and the
     noise source's junction.  +5 V leaves through a via into the pour that covers L3; -5 V through vias into the island
     under this tile's bottom half and the gutter strip below row 1.  A green LED on +5 V, a red one on -5 V."""
     t = Tile("q10", "power", [(3, 1)], subtitle="USB-C 5 V in: +5, -5 out", sections=[])
@@ -687,17 +687,17 @@ def tile_q10():
     t.gnd_stub(d, "2", (10.6, 11.3), sym=(0, 0))
     t.gnd_stub(c1, "2", (6.05, 4.7), sym=(0, 0))
     t.gnd_stub(c2, "2", (5.0, 8.8), sym=(0, 0))
-    # -5 V: the LM2664 with its flying and output capacitors; the output into the -5 V island under the tile's bottom half
-    u1 = t.add("U", "LM2664", "LM2664", 6.0, 12.6, 0, {"1": "GND", "2": "-5V", "3": "CAPN", "4": "+5V", "5": "+5V", "6": "CAPP"}, hide_value=False, label=None)
-    cf = t.add("C", "C0805 10uF", "10u", 6.0, 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
+    # -5 V: the LM2776 with its flying and output capacitors; the output into the -5 V island under the tile's bottom half
+    u1 = t.add("U", "LM2776", "LM2776", 6.0, 12.6, 0, {"1": "-5V", "2": "GND", "3": "+5V", "4": "+5V", "5": "CAPP", "6": "CAPN"}, hide_value=False, label=None)
+    cf = t.add("C", "C0805 1uF", "1u", 6.0, 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
     co = t.add("C", "C0805 10uF", "10u", 2.2, 14.6, 270, {"1": "-5V", "2": "GND"}, label=None)
-    t.wire("+5V", [(u1, "4"), (u1, "5")])
-    t.route("+5V", [(u1, "5"), (c2, "1")])
-    t.route("CAPN", [(u1, "3"), (cf, "1")])
-    t.route("CAPP", [(u1, "6"), (cf, "2")])
-    t.route("-5V", [(u1, "2"), (co, "1")])
+    t.gnd_stub(u1, "2", (5.88, 12.6), sym=(0, 0))
+    t.route("-5V", [(u1, "1"), (co, "1")])
+    t.route("+5V", [(u1, "3"), (u1, "4")])
+    t.route("CAPP", [(u1, "5"), (cf, "2")])
+    t.route("CAPN", [(u1, "6"), (cf, "1")])
+    t.route("+5V", [(u1, "4"), (c2, "1")])
     t.gnd_stub(co, "2", (2.2, 17.0))
-    t.gnd_stub(u1, "1", (4.86, 10.2), sym=(0, 0))
     t.via("-5V", 1.1, 13.65)
     t.wire("-5V", [(co, "1"), (1.1, 13.65)])
     # the LEDs along the bottom: red on -5 V, green on +5 V, 1 k each to ground
@@ -715,9 +715,9 @@ def tile_q10():
     t.gnd_stub(rg, "2", (26.6, 0.6), sym=(0, 0))
     t.text(17.4, 1.9, "q10", 1.2, 0.2, "center")
     t.text(18.7, 18.6, "Power", 0.9, 0.17, "right")
-    t.result = "+5 V from the USB-C (up to 1.5 A), -5 V at 40 mA; the green LED says 5 V is in, the red one that -5 V is up"
+    t.result = "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA; the green LED says 5 V is in, the red one that -5 V is up"
     t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
-               "The LM2664 charge pump makes -5 V for q2's difference amplifiers and q7's noise junction (40 mA available, 25 used).",
+               "The LM2776 charge pump makes -5 V for q2's difference amplifiers and q7's noise junction (200 mA available, 25 used).",
                "Every powered tile switches its own +5 V with a slide switch and a P-FET, and regulates its own 3.3 V where it needs one."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
@@ -803,7 +803,7 @@ BACK = {
     "q7": ["IO6 high: on", "calibrate ENR"],
     "q8": ["ANT: 3.3 V on", "the centre pin:", "DC block for a", "passive antenna"],
     "q9": ["50 ohm through", "+20 dBm: 50 uT", "no metal near"],
-    "q10": ["USB-C 5 V; -5 V 40 mA"],
+    "q10": ["USB-C 5 V; -5 V 200 mA"],
     "q11": ["IO5, IO8 opposite", "0.5-6 GHz", "+30 dBm max"],
 }
 BACK_PLOTS = {

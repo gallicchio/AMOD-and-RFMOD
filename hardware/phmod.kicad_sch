@@ -6207,7 +6207,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "amod:LM2664"
+		(symbol "amod:LM2776"
 			(pin_names
 				(offset 1.016)
 			)
@@ -6227,7 +6227,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "LM2664"
+			(property "Value" "LM2776"
 				(at -6.35 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6260,7 +6260,7 @@
 					)
 				)
 			)
-			(property "Description" "switched-capacitor voltage inverter, 40 mA"
+			(property "Description" "switched-capacitor voltage inverter, 200 mA, 2 MHz"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6271,7 +6271,7 @@
 					)
 				)
 			)
-			(symbol "LM2664_0_1"
+			(symbol "LM2776_0_1"
 				(rectangle
 					(start -6.35 6.35)
 					(end 6.35 -6.35)
@@ -6284,11 +6284,11 @@
 					)
 				)
 			)
-			(symbol "LM2664_1_1"
-				(pin power_in line
-					(at 8.89 1.27 180)
+			(symbol "LM2776_1_1"
+				(pin power_out line
+					(at 8.89 3.81 180)
 					(length 2.54)
-					(name "GND"
+					(name "VOUT"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6303,10 +6303,10 @@
 						)
 					)
 				)
-				(pin power_out line
-					(at 8.89 3.81 180)
+				(pin power_in line
+					(at 8.89 1.27 180)
 					(length 2.54)
-					(name "OUT"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6321,10 +6321,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at -8.89 -3.81 0)
+				(pin power_in line
+					(at -8.89 3.81 0)
 					(length 2.54)
-					(name "CAP-"
+					(name "VIN"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6342,7 +6342,7 @@
 				(pin input line
 					(at -8.89 1.27 0)
 					(length 2.54)
-					(name "SD"
+					(name "EN"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6357,10 +6357,10 @@
 						)
 					)
 				)
-				(pin power_in line
-					(at -8.89 3.81 0)
+				(pin passive line
+					(at -8.89 -1.27 0)
 					(length 2.54)
-					(name "V+"
+					(name "C1+"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6376,9 +6376,9 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -1.27 0)
+					(at -8.89 -3.81 0)
 					(length 2.54)
-					(name "CAP+"
+					(name "C1-"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9057,7 +9057,7 @@
 		)
 		(uuid "ed0d7bd5-8afd-526d-9014-53e290083556")
 	)
-	(text "two back-side tracks; everything else runs from +5 V and the LM2664's -5 V (40 mA: h3, h7 and h9 draw about 30)."
+	(text "two back-side tracks; everything else runs from +5 V and the LM2776's -5 V (200 mA: h3, h7 and h9 draw about 30)."
 		(exclude_from_sim no)
 		(at 408.94 276.86 0)
 		(effects
@@ -9168,7 +9168,7 @@
 		)
 		(uuid "fda8faaf-ca5a-5c2c-b516-3528c6a79889")
 	)
-	(text "EXPECT: +5 V from the USB-C (up to 2 A), -5 V at 40 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: 5 V in, red: -5 V up, yellow: +15 V up"
+	(text "EXPECT: +5 V from the USB-C (up to 2 A), -5 V at 200 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: 5 V in, red: -5 V up, yellow: +15 V up"
 		(exclude_from_sim no)
 		(at 408.94 268.94 0)
 		(effects
@@ -28710,7 +28710,7 @@
 		)
 	)
 	(symbol
-		(lib_id "amod:LM2664")
+		(lib_id "amod:LM2776")
 		(at 601.98 190.5 0)
 		(unit 1)
 		(body_style 1)
@@ -28730,7 +28730,7 @@
 				)
 			)
 		)
-		(property "Value" "LM2664"
+		(property "Value" "LM2776"
 			(at 601.98 199.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28773,7 +28773,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C108573"
+		(property "LCSC" "C69527"
 			(at 601.98 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -28784,7 +28784,7 @@
 				)
 			)
 		)
-		(property "MPN" "LM2664M6X/NOPB"
+		(property "MPN" "LM2776DBVR"
 			(at 601.98 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -28794,24 +28794,24 @@
 					(size 1.27 1.27)
 				)
 			)
-		)
-		(pin "5"
-			(uuid "02385272-59c0-5efb-a86b-e0ddc8d72ee5")
-		)
-		(pin "4"
-			(uuid "cb9d6934-2513-54b9-a020-a8f9de1a2a0b")
-		)
-		(pin "6"
-			(uuid "2f077cf5-0cb0-55d9-9662-86406f3a863f")
 		)
 		(pin "3"
 			(uuid "337c3723-a6f0-5e49-9eb7-4658710bdbc3")
 		)
-		(pin "2"
-			(uuid "9b84d10b-1299-5853-90a2-92d334453e36")
+		(pin "4"
+			(uuid "cb9d6934-2513-54b9-a020-a8f9de1a2a0b")
+		)
+		(pin "5"
+			(uuid "02385272-59c0-5efb-a86b-e0ddc8d72ee5")
+		)
+		(pin "6"
+			(uuid "2f077cf5-0cb0-55d9-9662-86406f3a863f")
 		)
 		(pin "1"
 			(uuid "3dfe10c5-26b5-5bbe-a7b2-78472b02e34b")
+		)
+		(pin "2"
+			(uuid "9b84d10b-1299-5853-90a2-92d334453e36")
 		)
 		(instances
 			(project "phmod"
@@ -34436,7 +34436,7 @@
 				)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "1u"
 			(at 623.57 246.38 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34479,7 +34479,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C28323"
 			(at 623.57 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -34490,7 +34490,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL21A106KAYNNNE"
+		(property "MPN" "CL21B105KBFNNNE"
 			(at 623.57 243.84 90)
 			(hide yes)
 			(show_name no)
@@ -57133,7 +57133,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 364.49 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -57144,7 +57144,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 364.49 99.06 90)
 			(hide yes)
 			(show_name no)

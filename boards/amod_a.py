@@ -35,7 +35,7 @@ def tile_a1():
 
 def power_tile(id, sections=("A counter on the LEDs",)):
     """Power: USB-C on the board's right edge (CC pull-downs ask for 5 V), a 2 A PTC, a 5 V TVS, 2 x 10 uF; the
-    LM2664 inverts +5 to -5 V (40 mA) and the TPS7A2033 regulates +3.3 V; a green LED on +5 V and a red one on -5 V;
+    LM2776 inverts +5 to -5 V (200 mA) and the TPS7A2033 regulates +3.3 V; a green LED on +5 V and a red one on -5 V;
     a 1 x 5 socket with every rail along the top edge, its pins named in the gutter above.  The rails leave on the
     inner layer: +5 V through a via into the pour that covers the board, -5 V through vias into the strip in the
     gutter above, +3.3 V through a via into the strip in the gutter below."""
@@ -71,17 +71,17 @@ def power_tile(id, sections=("A counter on the LEDs",)):
     t.gnd_stub(d, "2", (10.6, 11.3), sym=(0, 0))
     t.gnd_stub(c1, "2", (6.05, 4.7), sym=(0, 0))
     t.gnd_stub(c2, "2", (5.0, 8.8), sym=(0, 0))
-    # -5 V: the LM2664 with its flying and output capacitors; the output to the strip in the gutter above, on the back
-    u1 = t.add("U", "LM2664", "LM2664", 6.0, 12.6, 0, {"1": "GND", "2": "-5V", "3": "CAPN", "4": "+5V", "5": "+5V", "6": "CAPP"}, hide_value=False, label=None)
-    cf = t.add("C", "C0805 10uF", "10u", 6.0, 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
+    # -5 V: the LM2776 with its flying and output capacitors; the output to the strip in the gutter above, on the back
+    u1 = t.add("U", "LM2776", "LM2776", 6.0, 12.6, 0, {"1": "-5V", "2": "GND", "3": "+5V", "4": "+5V", "5": "CAPP", "6": "CAPN"}, hide_value=False, label=None)
+    cf = t.add("C", "C0805 1uF", "1u", 6.0, 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
     co = t.add("C", "C0805 10uF", "10u", 2.2, 14.6, 270, {"1": "-5V", "2": "GND"}, label=None)
-    t.wire("+5V", [(u1, "4"), (u1, "5")])
-    t.route("+5V", [(u1, "5"), (c2, "1")])
-    t.route("CAPN", [(u1, "3"), (cf, "1")])
-    t.route("CAPP", [(u1, "6"), (cf, "2")])
-    t.route("-5V", [(u1, "2"), (co, "1")])
+    t.gnd_stub(u1, "2", (5.88, 12.6), sym=(0, 0))
+    t.route("-5V", [(u1, "1"), (co, "1")])
+    t.route("+5V", [(u1, "3"), (u1, "4")])
+    t.route("CAPP", [(u1, "5"), (cf, "2")])
+    t.route("CAPN", [(u1, "6"), (cf, "1")])
+    t.route("+5V", [(u1, "4"), (c2, "1")])
     t.gnd_stub(co, "2", (2.2, 17.0))
-    t.gnd_stub(u1, "1", (4.86, 10.2), sym=(0, 0))
     t.via("-5V", 1.1, -0.75)
     t.wire("-5V", [(co, "1"), (1.1, 13.65)])
     t.wire("-5V", [(1.1, 13.65), (1.1, -0.75)], layer="B.Cu")
@@ -123,9 +123,9 @@ def power_tile(id, sections=("A counter on the LEDs",)):
     t.gnd_stub(rg, "2", (26.6, 0.6), sym=(0, 0))
     t.text(17.4, 1.9, id, 1.5, 0.3, "center")
     t.text(18.7, 18.6, "Power", 0.9, 0.17, "right")
-    t.result = "+5 V from the USB-C (up to 1.5 A), -5 V at 40 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up"
+    t.result = "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up"
     t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
-               "The LM2664 charge pump makes -5 V for the op-amp tiles (40 mA: four tiles at 10 mA); it is not switched per tile, an op",
+               "The LM2776 charge pump makes -5 V for the op-amp tiles (200 mA, all of them at once); it is not switched per tile, an op",
                "amp with its +5 V removed draws nothing.  The TPS7A2033 makes 3.3 V for the comparator and the lines that meet the FPGA.",
                "The socket along the top carries +5, ground, -5, ground, +3.3: the bench's rails for a breadboard experiment."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
@@ -829,7 +829,7 @@ BACK_TEXT = ["AMOD-A: active blocks on USB-C power.  Each tile",
 import backplots as BP
 # The back panels (gen_pcb.back_panels, Prompt 18): under each tile, what a user must know while cabling it.
 BACK = {
-    "a1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 40 mA", "+3.3 V 300 mA"],
+    "a1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "a2": ["slide up: on", "IN max +-0.4 V", "x10 high-Z", "x5 into 50 ohm"],
     "a3": ["slide up: on", "IN max +-40 mV", "1.4 MHz wide"],
     "a4": ["slide up: on", "IN < +-30 mV", "x101, 1-30 M", "keep gain > 12"],

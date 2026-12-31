@@ -11430,10 +11430,10 @@
    "y0": 29.25,
    "w": 20.0,
    "h": 20.0,
-   "result": "+5 V from the USB-C (up to 1.5 A), -5 V at 40 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up",
+   "result": "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up",
    "notes": [
     "USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
-    "The LM2664 charge pump makes -5 V for the op-amp tiles (40 mA: four tiles at 10 mA); it is not switched per tile, an op",
+    "The LM2776 charge pump makes -5 V for the op-amp tiles (200 mA, all of them at once); it is not switched per tile, an op",
     "amp with its +5 V removed draws nothing.  The TPS7A2033 makes 3.3 V for the comparator and the lines that meet the FPGA.",
     "The socket along the top carries +5, ground, -5, ground, +3.3: the bench's rails for a breadboard experiment."
    ],
@@ -11550,26 +11550,26 @@
     },
     {
      "ref": "U101",
-     "key": "LM2664",
-     "value": "LM2664",
+     "key": "LM2776",
+     "value": "LM2776",
      "x": 6.0,
      "y": 12.6,
      "rot": 0,
      "pins": {
-      "1": "GND",
-      "2": "-5V",
-      "3": "/a1_CAPN",
+      "1": "-5V",
+      "2": "GND",
+      "3": "+5V",
       "4": "+5V",
-      "5": "+5V",
-      "6": "/a1_CAPP"
+      "5": "/a1_CAPP",
+      "6": "/a1_CAPN"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "C103",
-     "key": "C0805 10uF",
-     "value": "10u",
+     "key": "C0805 1uF",
+     "value": "1u",
      "x": 6.0,
      "y": 15.4,
      "rot": 0,
@@ -11904,23 +11904,6 @@
      false
     ],
     [
-     "+5V",
-     [
-      [
-       "U101",
-       "4"
-      ],
-      [
-       "U101",
-       "5"
-      ]
-     ],
-     0.35,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
      "-5V",
      [
       [
@@ -12162,29 +12145,29 @@
    ],
    "routes": [
     [
-     "+5V",
+     "-5V",
      [
       [
        "U101",
-       "5"
+       "1"
       ],
       [
-       "C102",
+       "C104",
        "1"
       ]
      ],
      0.35
     ],
     [
-     "/a1_CAPN",
+     "+5V",
      [
       [
        "U101",
        "3"
       ],
       [
-       "C103",
-       "1"
+       "U101",
+       "4"
       ]
      ],
      0.35
@@ -12194,7 +12177,7 @@
      [
       [
        "U101",
-       "6"
+       "5"
       ],
       [
        "C103",
@@ -12204,14 +12187,28 @@
      0.35
     ],
     [
-     "-5V",
+     "/a1_CAPN",
      [
       [
        "U101",
-       "2"
+       "6"
       ],
       [
-       "C104",
+       "C103",
+       "1"
+      ]
+     ],
+     0.35
+    ],
+    [
+     "+5V",
+     [
+      [
+       "U101",
+       "4"
+      ],
+      [
+       "C102",
        "1"
       ]
      ],
@@ -12344,6 +12341,22 @@
     ],
     [
      [
+      "U101",
+      "2"
+     ],
+     [
+      5.88,
+      12.6
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
+    ],
+    [
+     [
       "C104",
       "2"
      ],
@@ -12352,22 +12365,6 @@
       17.0
      ],
      null,
-     null,
-     false
-    ],
-    [
-     [
-      "U101",
-      "1"
-     ],
-     [
-      4.86,
-      10.2
-     ],
-     [
-      0,
-      0
-     ],
      null,
      false
     ],
@@ -12526,7 +12523,7 @@
    "back": [
     "USB-C 5 V only",
     "+5 V 1.5 A",
-    "-5 V 40 mA",
+    "-5 V 200 mA",
     "+3.3 V 300 mA"
    ],
    "back_plot": null

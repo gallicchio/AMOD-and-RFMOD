@@ -739,7 +739,7 @@ def tile_h4():
 def tile_h1():
     """Power, two cells, no jacks.  Left: the TPS65131 boost and inverter make +15 and -15 V from the 5 V (1 M / 88.7 k and
     1.3 M / 105 k, TI's 4.7 uH and Schottky rectifiers, 3 x 10 uF on each output), carried up the back to h2's pulse amplifier
-    only.  Right: AMOD-A's USB-C input (5.1 k CC pull-downs, 2 A PTC, 5 V TVS, 2 x 10 uF) and the LM2664 that makes -5 V into the
+    only.  Right: AMOD-A's USB-C input (5.1 k CC pull-downs, 2 A PTC, 5 V TVS, 2 x 10 uF) and the LM2776 that makes -5 V into the
     strip in the gutter above; a green LED on +5 V, a red one on -5 V, a yellow one on +15 V."""
     t = Tile("h1", "power", [(2, 1), (3, 1)], subtitle="USB-C 5 V in: +5, -5, +15, -15 out", sections=[])
     t.pwr_flags = ["+5V", "+15V", "-15V", "VINF"]
@@ -843,7 +843,7 @@ def tile_h1():
     t.wire("+15V", [(20.05, 13.6), (20.05, 15.6), (ry, "1")], width=0.25)
     t.wire("LEDY", [(ry, "2"), (22.6, 15.6), (22.6, 17.8), (dy, "2")], width=0.25)
     gnd(t, dy, "1", (20.06, 18.9))
-    # ---- the USB-C input and the LM2664, in the right cell (AMOD-A's a1 moved right by 21.5)
+    # ---- the USB-C input and the LM2776, in the right cell (AMOD-A's a1 moved right by 21.5)
     X = lambda x: x + 21.5
     ux = USB_X - t.x0
     j = t.add("J", "USBC", "USB-C", ux, 10.0, 90, {"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A5": "CC1", "B5": "CC2",
@@ -870,17 +870,17 @@ def tile_h1():
     t.gnd_stub(d, "2", (X(10.6), 11.3), sym=(0, 0))
     t.gnd_stub(c1, "2", (X(6.05), 4.7), sym=(0, 0))
     t.gnd_stub(c2, "2", (X(5.0), 8.8), sym=(0, 0))
-    u2 = t.add("U", "LM2664", "LM2664", X(6.0), 12.6, 0, {"1": "GND", "2": "-5V", "3": "CAPN", "4": "+5V", "5": "+5V", "6": "CAPP"}, hide_value=False, label=None)
-    cf = t.add("C", "C0805 10uF", "10u", X(6.0), 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
+    u2 = t.add("U", "LM2776", "LM2776", X(6.0), 12.6, 0, {"1": "-5V", "2": "GND", "3": "+5V", "4": "+5V", "5": "CAPP", "6": "CAPN"}, hide_value=False, label=None)
+    cf = t.add("C", "C0805 1uF", "1u", X(6.0), 15.4, 0, {"1": "CAPN", "2": "CAPP"}, label=None)
     co = t.add("C", "C0805 10uF", "10u", X(9.6), 15.4, 0, {"1": "-5V", "2": "GND"}, label=None)
-    t.wire("+5V", [(u2, "4"), (u2, "5")])
-    t.route("+5V", [(u2, "5"), (c2, "1")])
-    t.route("CAPN", [(u2, "3"), (cf, "1")])
-    t.route("CAPP", [(u2, "6"), (cf, "2")])
-    t.wire("-5V", [(u2, "2"), (25.0, 12.6), (25.0, 17.6)], width=0.35)
+    t.gnd_stub(u2, "2", (X(5.88), 12.6), sym=(0, 0))
+    t.wire("-5V", [(u2, "1"), (25.0, 11.65), (25.0, 17.6)], width=0.35)
+    t.route("+5V", [(u2, "3"), (u2, "4")])
+    t.route("CAPP", [(u2, "5"), (cf, "2")])
+    t.route("CAPN", [(u2, "6"), (cf, "1")])
+    t.route("+5V", [(u2, "4"), (c2, "1")])
     t.wire("-5V", [(X(2.6), 17.6), (25.0, 17.6), (X(8.65), 17.6), (co, "1")], width=0.35)
     t.gnd_stub(co, "2", (X(11.4), 15.4), sym=(0, 0))
-    t.gnd_stub(u2, "1", (X(4.86), 10.2), sym=(0, 0))
     t.via("-5V", X(2.6), 17.6)
     t.wire("-5V", [(X(2.6), 17.6), (X(2.6), -0.75)], width=0.35, layer="B.Cu", silk=False)
     dr = t.add("LED", "LED_R", "-5V", X(20.6), 2.6, 270, {"1": "-5V", "2": "LEDR"}, label=None)
@@ -897,11 +897,11 @@ def tile_h1():
     t.gnd_stub(rg, "2", (X(26.6), 0.6), sym=(0, 0))
     t.text(X(13.0), 18.6, "h1 power", 0.9, 0.17, "center")
     t.text(1.2, 18.6, "+-15 V", 0.8, 0.15, "left")
-    t.result = ("+5 V from the USB-C (up to 2 A), -5 V at 40 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: "
+    t.result = ("+5 V from the USB-C (up to 2 A), -5 V at 200 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: "
                 "5 V in, red: -5 V up, yellow: +15 V up")
     t.notes = ["USB-C power only (5.1 k on each CC).  The TPS65131 runs both converters at 1.25 MHz with power-save off (quieter);",
                "+15 V = 1.213 V x (1 + 1 M / 88.7 k) = 14.9 V, -15 V = -1.213 V x 1.3 M / 105 k = -15.0 V.  Only h2 draws them, through",
-               "two back-side tracks; everything else runs from +5 V and the LM2664's -5 V (40 mA: h3, h7 and h9 draw about 30)."]
+               "two back-side tracks; everything else runs from +5 V and the LM2776's -5 V (200 mA: h3, h7 and h9 draw about 30)."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -919,7 +919,7 @@ HANDBOOK_INTRO = [
     "Ten tiles on sixteen 20 mm cells, four layers, USB-C power on h1, built for the ECP5-2ADC-2DAC board, whose converters sample",
     "DC to 30 MHz directly: two DACs and two ADCs, so most tiles take one or two DAC channels and give one or two ADC channels.",
     "Every tile's input is its top-left jack and its output its bottom-right jack; a two-cell tile has two of each.  The powered",
-    "tiles have the AMOD-A slide switch (up: on).  +5 V is everywhere on L3; -5 V (40 mA, the LM2664) reaches the tiles above and",
+    "tiles have the AMOD-A slide switch (up: on).  +5 V is everywhere on L3; -5 V (200 mA, the LM2776) reaches the tiles above and",
     "below the gutter under row 0 (h3, h7, h9); +-15 V from the TPS65131 reach only h2, on two tracks on the back.  Nothing here",
     "needs more than USB's 5 V except h4's coil, which may have 12-18 V of its own on its upper terminal."]
 HANDBOOK_SECTIONS = [
@@ -991,7 +991,7 @@ BACK_TEXT = ["PhMOD: magnetic resonance, the ionosphere and light.",
 import backplots as BP
 # The back panels (gen_pcb.back_panels, Prompt 18): under each tile, what a user must know while cabling it.
 BACK = {
-    "h1": ["USB-C 5 V only", "+-15 V reach h2 only", "-5 V 40 mA"],
+    "h1": ["USB-C 5 V only", "+-15 V reach h2 only", "-5 V 200 mA"],
     "h2": ["PULSES ONLY", "duty < 10 %", "+-10 V, 50 ohm", "never open", "or shorted", "IO1 high: on"],
     "h3": ["TX IN: from h2", "LINE: lambda/4", "cable to probe", "RX OUT x12"],
     "h4": ["VM: 18 V max,", "else USB 4.6 V", "1.3 A limit", "MON 1.5 V/A"],

@@ -16,7 +16,7 @@ CHIP_URL = {
     "TMP235": "https://www.ti.com/product/TMP235",
     "DRV8837": "https://www.ti.com/product/DRV8837",
     "DRV8876": "https://www.ti.com/product/DRV8876",
-    "LM2664": "https://www.ti.com/product/LM2664",
+    "LM2776": "https://www.ti.com/product/LM2776",
     "TPS7A20": "https://www.ti.com/product/TPS7A20",
     "TPS65131": "https://www.ti.com/product/TPS65131",
     "TPS22917": "https://www.ti.com/product/TPS22917",
@@ -183,8 +183,8 @@ DOCS["amod_p"] = {
 DOCS["amod_a"] = {
     "a1": dict(
         does="Power: 5 V from USB-C, and -5 V and 3.3 V made from it; a socket carries the rails to a breadboard.",
-        chips=["LM2664", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 40 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
-        limits="-5 V is 40 mA: about four op-amp tiles at once.  The board negotiates nothing: use a plain 5 V supply.",
+        chips=["LM2776", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 200 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
+        limits="-5 V is 200 mA: every op-amp tile at once (rev A's 40 mA was four).  The board negotiates nothing: use a plain 5 V supply.",
         experiments="-", use="Plug in the USB-C; then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "a2": dict(
@@ -392,7 +392,7 @@ DOCS["iq_mod"] = {
         needs="An NV diamond (kit: Thorlabs DNVB14 or DNVB1, per lab), a 532 nm laser (CPS532), a 600 nm long-pass filter, a 0.7-3.5 GHz amplifier (ZRL-3500+), a 1 W 50 ohm load, a magnet, laser goggles."),
     "q10": dict(
         does="Power: 5 V from USB-C and -5 V made from it.",
-        chips=["LM2664"], specs="+5 V up to 1.5 A; -5 V at 40 mA (25 used).", limits="-", experiments="-",
+        chips=["LM2776"], specs="+5 V up to 1.5 A; -5 V at 200 mA (25 used).", limits="-", experiments="-",
         use="Plug in the USB-C; switch on each tile you use.", needs="A 5 V USB-C supply (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "q11": dict(
         does="An RF switch (single pole, double throw): connects RFC to RF1 or to RF2 under FPGA control; the unused throw is terminated in 50 ohm.",
@@ -406,7 +406,7 @@ DOCS["iq_mod"] = {
 DOCS["phmod"] = {
     "h1": dict(
         does="Power: 5 V from USB-C, and -5 V and +-15 V made from it (the +-15 V for the pulse amplifier).",
-        chips=["TPS65131", "LM2664"], specs="+5 V up to 2 A; -5 V at 40 mA; +15 V and -15 V at about 150 mA each; LEDs: green 5 V, red -5 V, yellow +15 V.",
+        chips=["TPS65131", "LM2776"], specs="+5 V up to 2 A; -5 V at 200 mA; +15 V and -15 V at about 150 mA each; LEDs: green 5 V, red -5 V, yellow +15 V.",
         limits="+-15 V reaches only h2.", experiments="-",
         use="Plug in the USB-C; switch on each tile you use.", needs="A 5 V USB-C supply, 2 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "h2": dict(
@@ -560,8 +560,8 @@ GATEWARE = "Gateware on the host (the tutorial's)."
 DOCS["amod_c"] = {
     "c1": dict(
         does="Power: 5 V from USB-C, and -5 V and 3.3 V made from it; a socket carries the rails to a breadboard (AMOD-A's a1).",
-        chips=["LM2664", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 40 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
-        limits="-5 V is 40 mA: the five tiles on +-5 V draw about 25 mA together.  The board negotiates nothing: use a plain 5 V supply.",
+        chips=["LM2776", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 200 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
+        limits="-5 V is 200 mA: the five tiles on +-5 V draw about 25 mA together.  The board negotiates nothing: use a plain 5 V supply.",
         experiments="-", use="Plug in the USB-C and the host's Pmod (rev A boards: ECP5-2ADC-2DAC rev A only, its sockets are non-standard as this plug is); then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "c2": dict(
@@ -650,8 +650,8 @@ MOTOR_KIT = "From the kit (docs/KIT.md, Motors and actuators): "
 DOCS["amod_m"] = {
     "m1": dict(
         does="Power: 5 V from USB-C, and -5 V and 3.3 V made from it; a socket carries the rails to a breadboard (AMOD-A's a1).",
-        chips=["LM2664", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 40 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
-        limits="-5 V is 40 mA: the op amps on +-5 V (m3, m7, m9, m10, m11) draw about 15 mA together.  The board negotiates nothing: use a plain 5 V supply.",
+        chips=["LM2776", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 200 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
+        limits="-5 V is 200 mA: the op amps on +-5 V (m3, m7, m9, m10, m11) draw about 15 mA together.  The board negotiates nothing: use a plain 5 V supply.",
         experiments="-", use="Plug in the USB-C (and the host's Pmod (rev A boards: ECP5-2ADC-2DAC rev A only, its sockets are non-standard as this plug is) for m3 and m4); then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "m2": dict(
@@ -737,8 +737,8 @@ GIMBAL = MOTOR_KIT + "the GBM2804H-100T gimbal motor on b5"
 DOCS["amod_b"] = {
     "b1": dict(
         does="Power: 5 V from USB-C, and -5 V and 3.3 V made from it; a socket carries the rails to a breadboard (AMOD-A's a1).",
-        chips=["LM2664", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 40 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
-        limits="-5 V is 40 mA: the seven OPA810s, the OPA2171, b3's level shifts and b9's sensor draw about 30 mA together.  The board negotiates nothing: use a plain 5 V supply.",
+        chips=["LM2776", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 200 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
+        limits="-5 V is 200 mA: the seven OPA810s, the OPA2171, b3's level shifts and b9's sensor draw about 30 mA together.  The board negotiates nothing: use a plain 5 V supply.",
         experiments="-", use="Plug in the USB-C (and the host's Pmod (rev A boards: ECP5-2ADC-2DAC rev A only, its sockets are non-standard as this plug is) for b3, b5 and b6); then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "b2": dict(
