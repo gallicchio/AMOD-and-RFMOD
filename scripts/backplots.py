@@ -49,9 +49,10 @@ def open_stub(f0, f1=0.1e9, f2=6e9, loss_db_per_wave=0.3):
     return dict(x=f, y=y, xlog=False, xlim=(f1, f2), ylim=(-40.0, 0.0), xt=("0.1G", "6G"), yt=("0", "-40 dB"), name="")
 
 
-def clapp(L=10e-6, C1=220e-12, C2=220e-12, Cb=1e-9):
+def clapp(L=10e-6, C1=220e-12, C2=220e-12, Cb=1e-9, Ci=2.2e-12, Cl=2e-12):
     """n9's frequency against TUNE: the varactor's cathode at (3.3 V + TUNE) / 2, its capacitance off the BB133's typical
-    curve (digitised: 40 pF at 0.5 V, 35 at 1, 27 at 2, 22 at 3, 15.5 at 5 V), in series with the feedback pair."""
+    curve (digitised: 40 pF at 0.5 V, 35 at 1, 27 at 2, 22 at 3, 15.5 at 5 V) with the 2.2 pF from TUNE across it, in series
+    with the feedback pair; the inductor's own capacitance across it (10 uH self-resonant at 30 MHz or above: at most 2.8 pF)."""
     cv = [(0.5, 40e-12), (1.0, 35e-12), (2.0, 27e-12), (3.0, 22e-12), (5.0, 15.5e-12)]
 
     def C(v):
@@ -62,9 +63,9 @@ def clapp(L=10e-6, C1=220e-12, C2=220e-12, Cb=1e-9):
     xs = linspace(-2.0, 2.0, 41)
     ys = []
     for vt in xs:
-        c = 1 / (1 / C1 + 1 / C2 + 1 / C((3.3 + vt) / 2) + 1 / Cb)
+        c = 1 / (1 / C1 + 1 / C2 + 1 / (C((3.3 + vt) / 2) + Ci) + 1 / Cb) + Cl
         ys.append(1 / (2 * math.pi * math.sqrt(L * c)) / 1e6)
-    return dict(x=xs, y=ys, xlog=False, xlim=(-2.0, 2.0), ylim=(9.0, 12.0), xt=("-2V", "+2V"), yt=("12", "9 MHz"), name="")
+    return dict(x=xs, y=ys, xlog=False, xlim=(-2.0, 2.0), ylim=(9.0, 11.0), xt=("-2V", "+2V"), yt=("11", "9 MHz"), name="")
 
 
 def clipper(R=1000.0, Is=2.52e-9, n=1.752, vmax=4.0):

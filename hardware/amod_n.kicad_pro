@@ -299,6 +299,9 @@
       "/n3_P2": [
         "RF"
       ],
+      "/n3_TIE": [
+        "RF"
+      ],
       "/n4_L": [
         "RF"
       ],
@@ -446,6 +449,14 @@
       {
         "netclass": "Fine",
         "pattern": "unconnected-(R809-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R810-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R811-*"
       }
     ]
   },

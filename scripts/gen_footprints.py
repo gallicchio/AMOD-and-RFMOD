@@ -514,21 +514,22 @@ def hhm22137():
     return name, f
 
 
-def adp2_1():
-    """Mini-Circuits ADP-2-1+ 2-way splitter (LCSC C2683460), case CD636, 7.87 x 5.59 x 4.11 mm: the CD542's land (JLCPCB's
-    drawing XFMR-SMD_6P-L7.9-W5.6, pin 1 bottom-left, 1-3 along the bottom, 4-6 along the top from the right).  Pinout: 1 SUM,
-    3 port 1, 4 port 2, 6 ground; 2 and 5 joined outside and kept off ground (Mini-Circuits' PL-116 joins them under the body)."""
-    name = "MiniCircuits_CD636_ADP-2-1"
-    f = fp_header(name, "ADP-2-1+ 2-way splitter, Mini-Circuits case CD636: JLCPCB's land pattern for C2683460", "splitter transformer", "smd", 4.6)
-    for i, x in enumerate((-2.54, 0.0, 2.54)):
-        f.add(smd_pad(str(i + 1), x, 2.539, 1.65, 2.54, f"{name}/p{i + 1}", shape="rect"))
-        f.add(smd_pad(str(6 - i), x, -2.539, 1.65, 2.54, f"{name}/p{6 - i}", shape="rect"))
-    rect_lines(f, -3.94, -2.80, 3.94, 2.80, "F.Fab", FAB_W, f"{name}/fab")
-    rect_lines(f, -4.2, -4.1, 4.2, 4.1, "F.CrtYd", CRT_W, f"{name}/crt")
+def tcp2_10():
+    """Mini-Circuits TCP-2-10+ 2-way splitter (LCSC C879853), case DB714, 4.06 x 3.81 x 4.06 mm: JLCPCB's drawing of it, pads
+    0.80 x 1.65 on a 1.27 mm pitch, 4.83 mm over all (the datasheet's land, page 2, is the same with 0.76 wide pads).  Seen
+    from above pin 1 is top-left, 1-3 along the top, 4-6 along the bottom from the right.  Pinout: 6 SUM, 3 port 1, 4 port 2,
+    1 ground; 2 and 5 joined outside (the demo board TB-232 joins them under the body)."""
+    name = "MiniCircuits_DB714_TCP-2-10"
+    f = fp_header(name, "TCP-2-10+ 2-way splitter, Mini-Circuits case DB714: JLCPCB's land pattern for C879853", "splitter transformer", "smd", 3.4)
+    for i, x in enumerate((-1.27, 0.0, 1.27)):
+        f.add(smd_pad(str(i + 1), x, -1.59, 0.80, 1.65, f"{name}/p{i + 1}", shape="rect"))
+        f.add(smd_pad(str(6 - i), x, 1.59, 0.80, 1.65, f"{name}/p{6 - i}", shape="rect"))
+    rect_lines(f, -1.905, -2.03, 1.905, 2.03, "F.Fab", FAB_W, f"{name}/fab")
+    rect_lines(f, -2.15, -2.65, 2.15, 2.65, "F.CrtYd", CRT_W, f"{name}/crt")
     for sx in (-1, 1):
-        f.add(line(sx * 3.94, -1.0, sx * 3.94, 1.0, "F.SilkS", SILK_W, f"{name}/silk/{sx}"))
-    f.add(circle(-3.95, 2.0, 0.1, "F.SilkS", SILK_W, f"{name}/silk/p1", fill=True))
-    model(f, "MiniCircuits_CD636.wrl")
+        f.add(line(sx * 2.0, -2.0, sx * 2.0, 2.0, "F.SilkS", SILK_W, f"{name}/silk/{sx}"))
+    f.add(circle(-2.0, -2.35, 0.1, "F.SilkS", SILK_W, f"{name}/silk/p1", fill=True))
+    model(f, "MiniCircuits_DB714.wrl")
     return name, f
 
 
@@ -562,7 +563,7 @@ def lfcn():
     return name, f
 
 
-MAKERS = [adp2_1, at224, lfcn, sma_vertical, testloop, lambda: dip(2), lambda: dip(4), lambda: dip(6), lambda: dip(8), lambda: kf301(2), lambda: kf301(3),
+MAKERS = [tcp2_10, at224, lfcn, sma_vertical, testloop, lambda: dip(2), lambda: dip(4), lambda: dip(6), lambda: dip(8), lambda: kf301(2), lambda: kf301(3),
           pmod_plug, kcr455, hc49s_smd, pd70, led_side, led_0805, pj320a, saw_1411, lfb212, l_4x4, adl5350, slot,
           max2659, saw_1109, sky13370, adex10l, hhm22137, barrel_dc005, l_6x6, slot_motor]
 

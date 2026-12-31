@@ -569,7 +569,7 @@
    "notes": [
     "Three 16.9 ohm (50 / 3) from a star to the three ports: each port sees 16.9 + (16.9 + 50) / 2 = 50 ohm, and each",
     "output gets half the input's voltage.  Symmetric, so any port is IN.  Compare n3's transformer splitter (3 dB, 25 dB",
-    "of isolation, 0.5-400 MHz)."
+    "of isolation, 5 MHz-1 GHz)."
    ],
    "top_pour": true,
    "fine": false,
@@ -871,11 +871,12 @@
    "y0": 29.25,
    "w": 41.5,
    "h": 20.0,
-   "result": "-3.1 to -3.4 dB from SUM to each port, 0.5-400 MHz; 25-34 dB between port 1 and port 2 (the datasheet)",
+   "result": "-3.1 to -3.7 dB from SUM to each port, 5 MHz-1 GHz; 21-32 dB between port 1 and port 2 (the datasheet's typical data)",
    "notes": [
-    "Mini-Circuits ADP-2-1+: a transformer splitter (a centre-tapped winding with a resistor across its ends), so the two",
-    "ports are isolated from each other: a combiner for two generators (the two DACs into one amplifier, for a two-tone",
-    "intermodulation test) as well as a splitter.  Pins 2 and 5 are joined and must not be grounded."
+    "Mini-Circuits TCP-2-10+: a transformer splitter, so the two ports are isolated from each other: a combiner for two",
+    "generators (the two DACs into one amplifier, for a two-tone intermodulation test) as well as a splitter.  The",
+    "100 ohm across the ports is what isolates them: two equal signals put no voltage on it, the difference is burnt in",
+    "it.  Pins 2 and 5 are joined, with 1.5 pF each to ground (Mini-Circuits' demo board).  Below 5 MHz use n2."
    ],
    "top_pour": true,
    "fine": false,
@@ -965,21 +966,63 @@
     },
     {
      "ref": "U301",
-     "key": "ADP2_1",
-     "value": "ADP-2-1+",
-     "x": 26.0,
-     "y": 12.71,
+     "key": "TCP2_10",
+     "value": "TCP-2-10+",
+     "x": 26.25,
+     "y": 13.98,
      "rot": 270,
      "pins": {
-      "1": "/n3_S",
-      "3": "/n3_P1",
-      "4": "/n3_P2",
-      "6": "GND",
+      "6": "/n3_S",
+      "4": "/n3_P1",
+      "3": "/n3_P2",
+      "1": "GND",
       "2": "/n3_TIE",
       "5": "/n3_TIE"
      },
      "label": null,
      "hide_value": true
+    },
+    {
+     "ref": "R301",
+     "key": "R0402 100R",
+     "value": "100",
+     "x": 26.25,
+     "y": 17.3,
+     "rot": 0,
+     "pins": {
+      "1": "/n3_P1",
+      "2": "/n3_P2"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C301",
+     "key": "C0402 1.5pF",
+     "value": "1.5p",
+     "x": 22.55,
+     "y": 13.98,
+     "rot": 180,
+     "pins": {
+      "1": "/n3_TIE",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C302",
+     "key": "C0402 1.5pF",
+     "value": "1.5p",
+     "x": 29.95,
+     "y": 13.98,
+     "rot": 0,
+     "pins": {
+      "1": "/n3_TIE",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
     }
    ],
    "wires": [
@@ -992,15 +1035,15 @@
       ],
       [
        26.25,
-       8.85
+       9.6
       ],
       [
-       23.461,
-       8.85
+       24.66,
+       11.2
       ],
       [
        "U301",
-       "1"
+       "6"
       ]
      ],
      0.29,
@@ -1013,7 +1056,7 @@
      [
       [
        "U301",
-       "3"
+       "4"
       ],
       [
        "J302",
@@ -1030,11 +1073,53 @@
      [
       [
        "U301",
-       "4"
+       "3"
       ],
       [
        "J303",
        "1"
+      ]
+     ],
+     0.29,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/n3_P1",
+     [
+      [
+       "U301",
+       "4"
+      ],
+      [
+       24.66,
+       16.6
+      ],
+      [
+       "R301",
+       "1"
+      ]
+     ],
+     0.29,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/n3_P2",
+     [
+      [
+       "U301",
+       "3"
+      ],
+      [
+       27.84,
+       16.6
+      ],
+      [
+       "R301",
+       "2"
       ]
      ],
      0.29,
@@ -1054,9 +1139,43 @@
        "5"
       ]
      ],
-     0.6,
+     0.5,
      "F.Cu",
      false,
+     false
+    ],
+    [
+     "/n3_TIE",
+     [
+      [
+       "U301",
+       "5"
+      ],
+      [
+       "C301",
+       "1"
+      ]
+     ],
+     0.29,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/n3_TIE",
+     [
+      [
+       "U301",
+       "2"
+      ],
+      [
+       "C302",
+       "1"
+      ]
+     ],
+     0.29,
+     "F.Cu",
+     true,
      false
     ]
    ],
@@ -1066,12 +1185,44 @@
    "gnd_stubs": [
     [
      [
-      "U301",
-      "6"
+      "C301",
+      "2"
      ],
      [
-      30.6,
-      10.17
+      21.0,
+      13.98
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
+    ],
+    [
+     [
+      "C302",
+      "2"
+     ],
+     [
+      31.5,
+      13.98
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
+    ],
+    [
+     [
+      "U301",
+      "1"
+     ],
+     [
+      29.6,
+      12.3
      ],
      [
       0,
@@ -1095,9 +1246,9 @@
    "infos": [
     {
      "lines": [
-      "ADP-2-1+",
-      "0.5-400 MHz",
-      "-3.2 dB each",
+      "TCP-2-10+",
+      "5 MHz-1 GHz",
+      "-3.3 dB each",
       "isolation 25 dB"
      ],
      "near": [
@@ -1107,6 +1258,19 @@
      "size": 0.8,
      "justify": "left",
      "reach": 30.0
+    },
+    {
+     "lines": [
+      "100 ohm takes",
+      "the difference"
+     ],
+     "near": [
+      31.0,
+      5.0
+     ],
+     "size": 0.8,
+     "justify": "left",
+     "reach": 6.0
     }
    ],
    "titles": [
@@ -1117,38 +1281,46 @@
    "slots": [],
    "voids": [],
    "back": [
-    "0.5-400 MHz",
-    "-3.2 dB each way",
+    "5 MHz-1 GHz",
+    "-3.3 dB each way",
     "isolation 25 dB",
     "a combiner too"
    ],
    "back_plot": {
     "x": [
-     500000.0,
+     5000000.0,
      10000000.0,
+     40000000.0,
      120000000.0,
      200000000.0,
-     400000000.0
+     400000000.0,
+     600000000.0,
+     800000000.0,
+     1000000000.0
     ],
     "y": [
-     -30.1,
-     -34.5,
-     -28.2,
-     -25.6,
-     -25.4
+     -32.4,
+     -32.9,
+     -31.8,
+     -29.5,
+     -27.5,
+     -23.8,
+     -21.8,
+     -21.0,
+     -21.7
     ],
     "xlog": true,
     "xlim": [
-     500000.0,
-     400000000.0
+     5000000.0,
+     1000000000.0
     ],
     "ylim": [
      -40.0,
      0.0
     ],
     "xt": [
-     "500k",
-     "400M"
+     "5M",
+     "1G"
     ],
     "yt": [
      "0",
@@ -2133,11 +2305,12 @@
    "y0": 50.75,
    "w": 20.0,
    "h": 20.0,
-   "result": "about 1 mV out for -30 dBm in and 0.1 V for -10 dBm (square law, then linear toward 1 V at +10 dBm), 10 MHz to 6 GHz",
+   "result": "1.7 mV out for -30 dBm in, 15 mV for -20 dBm (square law), 0.11 V for -10 dBm and 0.5 V for 0 dBm (toward linear), 10 MHz to 6 GHz, OUT at high impedance",
    "notes": [
     "A voltage doubler of two zero-bias Schottky diodes (SMS7630: Is 5 uA, so about 5 k of video resistance each with",
     "no bias).  Below about -20 dBm the output voltage is proportional to the RF power; above it, to the amplitude.",
-    "Read OUT with the ADC at high impedance: 50 ohm would short it.  Compare the AD8318's log output on IQ-MOD."
+    "Read OUT with the ADC at high impedance: 50 ohm would short it.  Above about +4 dBm the diodes may break down in",
+    "reverse (1 V at least each), which holds the output back.  Compare the AD8318's log output on IQ-MOD."
    ],
    "top_pour": true,
    "fine": false,
@@ -2165,7 +2338,7 @@
      "x": 15.25,
      "y": 15.25,
      "label_at": null,
-     "silk": "OUT",
+     "silk": "OUT HIGH-Z",
      "launch": true
     }
    ],
@@ -2235,8 +2408,8 @@
      "rot": 180,
      "pins": {
       "3": "/n6_X",
-      "2": "GND",
-      "1": "/n6_V"
+      "1": "GND",
+      "2": "/n6_V"
      },
      "label": null,
      "hide_value": true
@@ -2246,7 +2419,7 @@
      "key": "C0402 100pF",
      "value": "100p",
      "x": 13.4,
-     "y": 9.3,
+     "y": 7.4,
      "rot": 90,
      "pins": {
       "1": "/n6_V",
@@ -2260,7 +2433,7 @@
      "key": "R0402 100k",
      "value": "100k",
      "x": 14.6,
-     "y": 9.3,
+     "y": 7.4,
      "rot": 90,
      "pins": {
       "1": "/n6_V",
@@ -2331,15 +2504,11 @@
      [
       [
        "D601",
-       "1"
-      ],
-      [
-       11.54,
-       10.75
+       "2"
       ],
       [
        15.25,
-       10.75
+       8.85
       ],
       [
        "J602",
@@ -2356,7 +2525,7 @@
      [
       [
        13.4,
-       10.75
+       8.85
       ],
       [
        "C602",
@@ -2373,7 +2542,7 @@
      [
       [
        14.6,
-       10.75
+       8.85
       ],
       [
        "R602",
@@ -2409,11 +2578,11 @@
     [
      [
       "D601",
-      "2"
+      "1"
      ],
      [
-      11.54,
-      7.4
+      11.0,
+      12.1
      ],
      [
       0,
@@ -2429,7 +2598,7 @@
      ],
      [
       13.4,
-      7.6
+      5.7
      ],
      [
       0,
@@ -2445,7 +2614,7 @@
      ],
      [
       14.6,
-      7.6
+      5.7
      ],
      [
       0,
@@ -2471,8 +2640,8 @@
      "lines": [
       "SMS7630 x 2",
       "zero bias",
-      "OUT to a",
-      "high-Z ADC"
+      "-10 dBm:",
+      "0.1 V"
      ],
      "near": [
       1.2,
@@ -3257,6 +3426,34 @@
      },
      "label": null,
      "hide_value": false
+    },
+    {
+     "ref": "R810",
+     "key": "R0402 100k",
+     "value": "100k",
+     "x": 26.05,
+     "y": 13.6,
+     "rot": 90,
+     "pins": {
+      "1": "/PMOD2",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R811",
+     "key": "R0402 100k",
+     "value": "100k",
+     "x": 27.35,
+     "y": 13.6,
+     "rot": 90,
+     "pins": {
+      "1": "/PMOD3",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
     }
    ],
    "wires": [
@@ -4007,6 +4204,56 @@
      "F.Cu",
      true,
      false
+    ],
+    [
+     "/PMOD2",
+     [
+      [
+       25.3,
+       15.25
+      ],
+      [
+       26.05,
+       14.5
+      ],
+      [
+       "R810",
+       "1"
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/PMOD3",
+     [
+      [
+       24.6,
+       15.75
+      ],
+      [
+       25.65,
+       15.75
+      ],
+      [
+       26.9,
+       14.5
+      ],
+      [
+       27.35,
+       14.11
+      ],
+      [
+       "R811",
+       "1"
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
     ]
    ],
    "vias": [
@@ -4269,6 +4516,38 @@
      ],
      null,
      true
+    ],
+    [
+     [
+      "R810",
+      "2"
+     ],
+     [
+      26.7,
+      12.7
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     true
+    ],
+    [
+     [
+      "R811",
+      "2"
+     ],
+     [
+      26.7,
+      12.7
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     true
     ]
    ],
    "texts": [
@@ -4358,11 +4637,11 @@
    "y0": 7.75,
    "w": 20.0,
    "h": 20.0,
-   "result": "about 10.5 MHz with TUNE at 0 V, 9.6 MHz at -2 V and 11.5 MHz at +2 V; about -22 dBm into 50 ohm; locks to a tone on TUNE within a few kHz of it",
+   "result": "about 9.8 MHz with TUNE open or at 0 V, 9.1 MHz at -2 V and 10.6 MHz at +2 V (calculated, within 10 %); about -22 dBm into 50 ohm; locks to a tone on TUNE within a few kHz of it",
    "notes": [
     "A Clapp oscillator: the emitter follower's 220 pF / 220 pF divider feeds back what the series LC (10 uH and the",
     "BB133) passes at its resonance, f = 1 / (2 pi sqrt(L C)) with C the three capacitors in series.  The varactor's",
-    "cathode is at (3.3 V + TUNE) / 2, so TUNE tunes it (an FM transmitter from a DAC, or the control of a PLL closed in",
+    "cathode is at (3.3 V + TUNE) / 2 (an open TUNE is 0 V: 1 k to ground), so TUNE tunes it (an FM transmitter from a DAC, or the control of a PLL closed in",
     "the FPGA); a tone on TUNE near f also couples through 2.2 pF and the oscillator locks to it over a range that grows",
     "with the tone's amplitude (Adler's equation).  Compare its phase noise with the MAX2871's.  The switch turns it off."
    ],
@@ -4379,7 +4658,7 @@
      "x": 4.75,
      "y": 4.75,
      "label_at": null,
-     "silk": "TUNE",
+     "silk": "TUNE 1K",
      "launch": true
     },
     {
@@ -4633,6 +4912,20 @@
      "rot": 270,
      "pins": {
       "1": "/n9_VS",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R905",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 11.6,
+     "y": 3.4,
+     "rot": 270,
+     "pins": {
+      "1": "/n9_TUNE",
       "2": "GND"
      },
      "label": null,
@@ -5019,6 +5312,23 @@
      false
     ],
     [
+     "/n9_TUNE",
+     [
+      [
+       11.6,
+       2.0
+      ],
+      [
+       "R905",
+       "1"
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
      "/n9_VS",
      [
       [
@@ -5262,6 +5572,22 @@
      ],
      null,
      false
+    ],
+    [
+     [
+      "R905",
+      "2"
+     ],
+     [
+      11.6,
+      5.2
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
     ]
    ],
    "texts": [
@@ -5286,7 +5612,8 @@
    "back": [
     "Pmod 3.3 V",
     "slide up: on",
-    "TUNE +-2 V",
+    "TUNE +-2 V,",
+    "open: 0 V",
     "OUT -22 dBm"
    ],
    "back_plot": {
@@ -5334,47 +5661,47 @@
      2.0
     ],
     "y": [
-     9.557904985878537,
-     9.603085169718106,
-     9.649250079125936,
-     9.696433908698042,
-     9.744672509420518,
-     9.794003492592301,
-     9.844466341806031,
-     9.89610253373492,
-     9.938285518458683,
-     9.981270663044887,
-     10.02508230417198,
-     10.069745808166186,
-     10.115287627362354,
-     10.161735360271894,
-     10.20911781586517,
-     10.257465082304542,
-     10.306808600496417,
-     10.357181242866256,
-     10.408617397800004,
-     10.4611530602394,
-     10.514825928967715,
-     10.56967551117696,
-     10.625743234968834,
-     10.683072570509857,
-     10.741709160637706,
-     10.801700961801581,
-     10.86309839631597,
-     10.925954517015699,
-     10.966005030127993,
-     11.006661329942228,
-     11.047938119921218,
-     11.089850601728719,
-     11.132414497048993,
-     11.175646070583625,
-     11.219562154301226,
-     11.264180173021522,
-     11.309518171421306,
-     11.355594842556597,
-     11.402429558002488,
-     11.450042399720125,
-     11.498454193768989
+     9.061206672993855,
+     9.098464435552481,
+     9.136459071076388,
+     9.175213678103216,
+     9.214752361941633,
+     9.255100291375921,
+     9.296283759310242,
+     9.338330247679608,
+     9.372608082541282,
+     9.407471944634413,
+     9.442937731708353,
+     9.479021940993402,
+     9.515741698382444,
+     9.553114789362354,
+     9.591159691820462,
+     9.629895610861558,
+     9.66934251578261,
+     9.709521179364678,
+     9.750453219655418,
+     9.792161144430652,
+     9.834668398540076,
+     9.877999414360565,
+     9.922179665600668,
+     9.967235724722224,
+     10.01319532426962,
+     10.060087422424466,
+     10.107942273133624,
+     10.15679150119205,
+     10.187841859856118,
+     10.219301913888847,
+     10.25118028337077,
+     10.283485840719905,
+     10.316227720218668,
+     10.34941532798311,
+     10.38305835239886,
+     10.417166775049926,
+     10.451750882167868,
+     10.486821276631062,
+     10.522388890545361,
+     10.558464998439781,
+     10.595061231113041
     ],
     "xlog": false,
     "xlim": [
@@ -5383,14 +5710,14 @@
     ],
     "ylim": [
      9.0,
-     12.0
+     11.0
     ],
     "xt": [
      "-2V",
      "+2V"
     ],
     "yt": [
-     "12",
+     "11",
      "9 MHz"
     ],
     "name": ""

@@ -271,16 +271,17 @@ SYMBOLS = [
          ("9", "GND", "power_in", "stack"), ("10", "GND", "power_in", "stack"), ("11", "GND", "power_in", "stack"), ("12", "GND", "power_in", "stack"),
          ("13", "GND", "power_in", "stack"), ("15", "GND", "power_in", "stack"), ("25", "GND", "power_in", "stack")],
         "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm", "PE43711 7-bit RF digital step attenuator, 9 kHz-6 GHz, 31.75 dB in 0.25 dB", width=12.7),
-    # ADP-2-1+ (Mini-Circuits, case CD636; "Pin Connections"): 1 SUM, 3 port 1, 4 port 2, 6 ground; 2 and 5 joined outside, not grounded
-    box("ADP2_1", "U", [("1", "S", "passive"), ("2", "TIE", "passive"), ("6", "GND", "power_in")],
+    # TCP-2-10+ (Mini-Circuits, case DB714; "Pin Connections", page 2): 6 SUM, 3 port 1, 4 port 2, 1 ground; 2 and 5 joined outside
+    box("TCP2_10", "U", [("6", "S", "passive"), ("2", "TIE", "passive"), ("1", "GND", "power_in")],
         [("3", "1", "passive"), ("4", "2", "passive"), ("5", "TIE", "passive")],
-        "amod:MiniCircuits_CD636_ADP-2-1", "ADP-2-1+ 2-way 0 degree splitter, 0.5-400 MHz", width=10.16),
+        "amod:MiniCircuits_DB714_TCP-2-10", "TCP-2-10+ 2-way 0 degree splitter, 5-1000 MHz", width=10.16),
     # Mini-Circuits AT224 transformers (TC1-1TG2+, TC4-1W+; "Pin Connections"): 6 primary dot, 4 primary, 1 secondary dot, 3 secondary, 2 centre tap
     box("XFMR_CT", "T", [("6", "P.", "passive"), ("4", "P", "passive")], [("1", "S.", "passive"), ("2", "CT", "passive"), ("3", "S", "passive")],
         "amod:MiniCircuits_AT224_5P", "RF transformer with a centre-tapped secondary, Mini-Circuits case AT224", width=7.62),
-    # SMS7630-006LF (Skyworks, SOT-23 "reverse series pair"): pin 2 anode -> pin 3 (the joint) -> pin 1 cathode
-    box("SMS7630_006", "D", [("2", "A", "passive"), ("3", "AK", "passive")], [("1", "K", "passive")],
-        "Package_TO_SOT_SMD:SOT-23", "SMS7630-006LF zero-bias Schottky pair in series: 2 A, 3 the joint, 1 K", width=7.62),
+    # SMS7630-005LF (Skyworks 200041W, Table 1, SOT-23 "series pair"): pin 1 anode -> pin 3 (the joint) -> pin 2 cathode
+    # (the -006LF of rev A, "reverse series pair", has pins 1 and 2 the other way round)
+    box("SMS7630_005", "D", [("1", "A", "passive"), ("3", "AK", "passive")], [("2", "K", "passive")],
+        "Package_TO_SOT_SMD:SOT-23", "SMS7630-005LF zero-bias Schottky pair in series: 1 A, 3 the joint, 2 K", width=7.62),
     # LFCN-1000+ (Mini-Circuits, FV1206): 1 RF in, 3 RF out, 2 and 4 ground
     box("LFCN", "FL", [("1", "IN", "passive"), ("2", "GND", "power_in")], [("3", "OUT", "passive"), ("4", "GND", "power_in")],
         "amod:Filter_LTCC_1206_LFCN", "LFCN-series LTCC low-pass filter, 1206", width=10.16),
