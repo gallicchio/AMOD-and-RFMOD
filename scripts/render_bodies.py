@@ -443,6 +443,20 @@ def quad(w, d, h, nx, ny, pitch):
     return make
 
 
+def so8():
+    """An SO-8 (the PowerPAD kind looks the same from above): the body, eight bent leads, a dot at pin 1 (top left)."""
+    b = Body()
+    b["epoxy"].box(-1.95, 1.95, -2.45, 2.45, 0.1, 1.55, 0.06)
+    for k in range(4):
+        y = 1.905 - 1.27 * k
+        for s in (-1, 1):
+            b["tin"].box(min(s * 1.9, s * 2.4), max(s * 1.9, s * 2.4), y - 0.21, y + 0.21, 0.72, 0.92, 0.03)
+            b["tin"].box(min(s * 2.25, s * 2.45), max(s * 2.25, s * 2.45), y - 0.21, y + 0.21, 0.02, 0.92, 0.04)
+            b["tin"].box(min(s * 2.25, s * 3.05), max(s * 2.25, s * 3.05), y - 0.21, y + 0.21, 0.02, 0.22, 0.03)
+    b["ink"].lathe([(0, 1.545), (0.22, 1.545), (0.22, 1.556), (0, 1.556)], -1.4, 1.9, seg=20)
+    return b
+
+
 def power_coil(w, h):
     """A shielded power inductor: a ferrite drum in a square, notched ferrite frame."""
     def make():
@@ -470,12 +484,14 @@ P_1206 = [(-1.5, 0, 0.5, 1.6), (1.5, 0, 0.5, 1.6), (0, 0.75, 0.6, 0.35), (0, -0.
 KINDS = {
     "SMA_Vertical": sma, "SW_MSK12C02": slide, "TestLoop_RH-5019": loop, "PinHeader_2x06_RightAngle": plug,
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": usb_c, "BarrelJack_DC005": barrel, "Crystal_HC49S_SMD": crystal, "Resonator_KCR455": resonator,
+    "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm": so8,
     "Fuse_1812_4532Metric": fuse, "L_4x4": power_coil(4.0, 2.8), "L_6x6": power_coil(6.0, 4.5),
     "MiniCircuits_AT224": transformer_case(3.81, 3.0, 3.8, (-1.27, 0, 1.27), 2.2),
     "MiniCircuits_CD542": transformer_case(7.87, 5.0, 2.84, (-2.54, 0, 2.54), 3.6),
-    "MiniCircuits_CD636": transformer_case(7.87, 5.0, 4.11, (-2.54, 0, 2.54), 3.6),
+    "MiniCircuits_DB714": transformer_case(3.81, 3.3, 4.06, (-1.27, 0, 1.27), 2.2),
     "Filter_1206": ceramic_case(3.2, 1.6, 0.94, P_1206, gold="tin"),
     "Filter_2012": ceramic_case(2.0, 1.25, 0.9, [(0, 0.55, 1.2, 0.3), (0, -0.55, 1.2, 0.3), (0.95, 0, 0.25, 0.4), (-0.95, 0, 0.25, 0.4)], body="ltcc", gold="tin"),
+    "Filter_2520": ceramic_case(2.5, 2.0, 0.9, [(0, 0.95, 2.1, 0.2), (0, -0.95, 2.1, 0.2), (1.2, 0, 0.2, 0.6), (-1.2, 0, 0.2, 0.6)], body="ltcc", gold="tin"),
     "Filter_1411": ceramic_case(1.4, 1.1, 0.5, [], body="nickel"), "Filter_1109": ceramic_case(1.1, 0.9, 0.45, [], body="nickel"),
     "Coupler_1608": ceramic_case(1.6, 0.8, 0.6, [(x, s * 0.35, 0.25, 0.2) for x in (-0.5, 0, 0.5) for s in (-1, 1)], body="ltcc", gold="tin"),
     "LFCSP-8_2x3": quad(3.0, 2.0, 0.8, 4, 0, 0.5), "DFN-6_1.5x1.5": quad(1.5, 1.5, 0.45, 3, 0, 0.5), "UDFN-6_1.5x1.0": quad(1.5, 1.0, 0.55, 3, 0, 0.5),
@@ -513,8 +529,8 @@ def vrml(path, scale, turn, shift):
         else:
             rgb = colours.get(name.group(2) if name else "", (0.5, 0.5, 0.5))
         pt, ix = re.search(r"point\s*\[(.*?)\]", shape, re.S), re.search(r"coordIndex\s*\[(.*?)\]", shape, re.S)
-        if not pt or not ix:
-            continue
+        if not pt or not ix:                                    # a Box or a Cylinder: this reader would leave it out without a word
+            raise ValueError("%s has a shape that is not a face set: draw the part in KINDS" % path)
         v = [float(x) for x in re.findall(r"-?[\d.]+(?:[eE][-+]?\d+)?", pt.group(1))]
         r, g, bl = rgb
         mat = "goldpin" if r > 0.55 and bl < 0.45 and r > bl + 0.2 and g > 0.45 else "steel" if min(rgb) > 0.45 and max(rgb) - min(rgb) < 0.1 and max(rgb) < 0.86 else paint(rgb)

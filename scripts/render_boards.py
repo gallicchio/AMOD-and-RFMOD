@@ -32,7 +32,7 @@ SIZE, DOTS = 100.0, 42                                                          
 WIDTH = {"iso": 1500, "top": 1600, "bottom": 1600}                                              # px in docs/images
 TOP_SIZE = (1908, 2016)                                                                         # render_blender's top view, px
 TOP_MM, TOP_DOWN = 106.0, 3.5                                                                   # what render_blender's top view sees: its width, and how far its middle is below the board's
-TILE_MARGIN, TILE_SCALE = 0.9, 15.0                                                             # as scripts/tile_thumbs.py had: mm round each tile, px a mm
+TILE_MARGIN, TILE_SCALE = 0.9, 15.0   # mm round each tile, px a mm
 
 INSIDE = r"""
 import json, os, sys, pcbnew

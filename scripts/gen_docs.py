@@ -84,7 +84,7 @@ CARDS = {
     "amod_b": ("A brushless motor with its encoder, currents and an IMU", "field-oriented control, one measurement at a time", "USB-C, 5 V, and a 5-12 V motor supply"),
     "rf_mod": ("Mixers, an LNA, filters and synthesizers, 915 MHz and 2.4 GHz", "radio links and radar at 915 MHz and 2.4 GHz", "USB-C, 5 V"),
     "phmod": ("Magnetic resonance, the ionosphere, coupled resonators, light", "physics experiments at 1-30 MHz, VLF and with a laser diode", "USB-C, 5 V"),
-    "iq_mod": ("An I/Q modulator and demodulator, 0.4-6 GHz, GNSS, ODMR", "coherent I/Q radio and microwave physics", "USB-C, 5 V"),
+    "iq_mod": ("An I/Q modulator and demodulator, 0.4-6 GHz, GNSS, ODMR", "coherent I/Q radio and microwave physics", "USB-C, 5.1 V (a Raspberry Pi supply)"),
 }
 ORDER = ["amod_p", "amod_n", "amod_a", "amod_c", "amod_m", "amod_b", "rf_mod", "phmod", "iq_mod"]
 
@@ -115,7 +115,7 @@ def readme_chooser():
         n = len(meta["tiles"])
         plug = "no plug" if not any(p["key"] == "PMOD" for t in meta["tiles"] for p in t["parts"]) else "%d: %s" % (len(used), ", ".join(used)) if used else "none"
         total = sum(float(r.get("Ext $", 0) or 0) for r in bom(stem))
-        out.append("| [**%s**](#%s) | %s | %d | %s | %s | %s |" % (BOARDS[stem][0], anchor(stem), CARDS[stem][1], n, CARDS[stem][2], plug, "$%.0f" % total if total else "-"))
+        out.append("| [**%s**](#%s) | %s | %d | %s | %s | %s |" % (BOARDS[stem][0].replace("-", "&#8209;"), anchor(stem), CARDS[stem][1], n, CARDS[stem][2], plug, "$%.0f" % total if total else "-"))
     return out
 
 
@@ -160,7 +160,7 @@ def readme(stems):
 # Rev A's plugs were mirrored against the Pmod specification (Jason, 2026-11-16; bringup/REVB.md 1.15).
 PMOD_NOTE = ("**The plug follows the Pmod specification** (rev B): it goes component side up into any standard 12-pin Pmod host, such as "
              "ECP5-2ADC-2DAC rev B (J303, J304) or the Icepi Zero's Pmod adapter.  Never plug it into ECP5-2ADC-2DAC **rev A**, whose sockets are "
-             "mirrored; and never plug a **rev A** tile board into a standard host: 3.3 V and ground would land on signal lines (`revA/README.md`).")
+             "mirrored: 3.3 V and ground would land on signal lines.")
 
 
 def handbook(stem, meta, mod):
@@ -257,12 +257,14 @@ def handbook(stem, meta, mod):
 
 
 def new_parts(stem):
-    """The parts with a direction that rev A's order of this board did not have: [(references, value, LCSC code, turned by, how the
-    turn is known)].  Nobody has seen these in JLCPCB's placement preview, let alone soldered."""
+    """The parts with a direction that the two boards made as rev A (AMOD-P and AMOD-A) did not have: [(references, value, LCSC code,
+    turned by, how the turn is known)].  No board of ours has shown yet that these land the right way round."""
     def codes(path):
         with open(path) as fh:
             return {r["LCSC Part #"]: r for r in csv.DictReader(fh)}
-    old, new = (codes(os.path.join(ROOT, *f)) for f in (("revA", stem, stem + "_bom_jlcpcb_upload.csv"), ("out", stem, stem + "_bom_jlcpcb_upload.csv")))
+    made = ("amod_p", "amod_a")
+    old = {c for s in made for c in codes(os.path.join(ROOT, "revA", s, s + "_bom_jlcpcb_upload.csv"))}
+    new = codes(os.path.join(ROOT, "out", stem, stem + "_bom_jlcpcb_upload.csv"))
     rows = []
     for code, r in new.items():
         if code not in old and not re.fullmatch(r"(R|C|L|F|FB|TP)\d+", r["Designator"].split(",")[0]):
@@ -297,8 +299,8 @@ def manufacturing(stems):
                   "- Parts per board: $%.2f.  Read `out/%s/%s-assembly-notes.txt` before confirming the order." % (total, stem, stem), ""]
         fresh = new_parts(stem)
         if fresh:
-            lines += ["**New in rev B: check each in the placement preview** (pin 1, or the cathode, at its mark on the board).  Rev A's order did not",
-                      "have them.  \"Turn\" is what the placement file adds to KiCad's angle; \"predicted\" means worked out from the drawings, never seen.", "",
+            lines += ["**Check each of these in the placement preview** (pin 1, or the cathode, at its mark on the board): neither board made so far",
+                      "has them.  \"Turn\" is what the placement file adds to KiCad's angle; \"predicted\" means worked out from the drawings, never seen.", "",
                       "| parts | what | LCSC | turn | known how |", "|---|---|---|---|---|"] + ["| %s | %s | %s | %s | %s |" % tuple(esc(c) for c in f) for f in fresh] + [""]
         lines += ["### Order steps", "",
                   "1. Order now > PCB: upload the gerber zip; 100 x 100 mm, %d layers, 1.6 mm, any colour, HASL or ENIG, 5 pieces." % layers,

@@ -1103,4 +1103,56 @@ cable as rev A's fix, not a stopgap.  The board stays untouched and `host.port` 
 > github. Be sure to record this as the latest prompt in CLAUDE_CODE_CHAT.md and record your response there too. Keep recording
 > my prompts and your responses there.
 
-### Response (2026-12-30, 19:30 - in progress)
+Three more messages while the work was going on:
+
+> I don't think I ever had PhMOD made, so there is no need to support rev A.
+
+> Only AMOD-A and AMOD-P were manufactured. I only tested the passive one without the PMOD connector.
+
+> All of the others don't need any older version supported.
+
+### Response (2026-12-30)
+
+All nine boards are redrawn as rev B, with standard Pmod plugs, and the README opens with their pictures.  Nothing of rev B is built or measured.
+Everything is committed to `main` here and in `ai-pcb-design`; nothing is pushed.
+
+**The Pmod plugs.**  All eight plugs were mirrored end to end.  They now follow Digilent's specification pin by pin, at the same place on every
+board.  `scripts/check_pmod.py` checks each plug against the specification, and `scripts/check_mating.py` puts each into the real sockets:
+
+| host | rev B tile boards | rev A AMOD-A |
+|---|---|---|
+| a standard Pmod host; ECP5-2ADC-2DAC rev B (J303, J304); the Icepi adapter | fit, 8 of 8 | never |
+| ECP5-2ADC-2DAC rev A | never | fits |
+
+**What the measurements changed** (AMOD-P, 2026-11-17 and -18, on ECP5-2ADC-2DAC and an Icepi Zero):
+- p7, the band-pass, lost 5 to 7 dB.  It has new coils: 1.3 dB calculated.
+- p12 has a resistor for each LED, so one ramp lights all four in order.
+- p4, p5, p6, p8, p9 and p11 work, but not at the printed numbers.  The parts stay and the board prints what was measured.
+
+**What the netlists and data sheets changed.**  The full table is section 0 of `bringup/REVB.md`.  The faults that mattered:
+- AMOD-A a9, the mixer, had no bias current and could not mix.  Simulated (`sim/a9_mixer.py`): 0 mA in rev A, 0.95 mA in rev B.
+- AMOD-A a12's microphone amplifier had nothing holding its input at 0 V.  Found today; it has 100 k to ground now.
+- PhMOD's laser was on whenever no host was plugged in.  Now it is lit only while IO5 is high.
+- The motor and coil drivers were under their minimum supply on USB alone.  Ideal diodes now leave 4.50 V at 2 A (AMOD-M) and 4.53 V (PhMOD).
+- The -5 V supplies gave 40 mA where up to 54 is wanted; they give 200 now.
+- Parts that had sold out are replaced: PhMOD's pulse amplifier and +-15 V converter, RF-MOD's 2.4 GHz filter, AMOD-N's splitter, AMOD-M's load-cell
+  amplifier.
+
+**Which boards exist.**  Corrected everywhere: AMOD-P and AMOD-A, rev A.  `revA/` keeps only those two.  The bring-up plans of the seven others
+describe rev B.
+
+**Checks, all nine boards:** ERC 0, DRC 0, layout checks passed; the fab checks passed (stock, rotations, every part's drawing on our pads);
+534 supply and ground pins against the data sheets (`scripts/check_pins.py`, new, part of the build); 44 bring-up tests and the 8 host
+co-simulations passed; no broken links.
+
+**Pictures:** 27 Blender renders, the tiles' pictures and AMOD-A plugged into ECP5-2ADC-2DAC rev B (`scripts/render_boards.py`).
+
+**For Jason, before anything is ordered or plugged in:**
+1. The rev A AMOD-A fits only the ECP5 rev A board.  Its a9 needs R904 moved to ground and a new bias (REVB 1.4), a12's microphone 100 k (1.16).
+2. IQ-MOD's ADL5380 has 1 left at JLCPCB and no substitute: pre-order it.  RF-MOD's filter is end of life.  Thin: OPA847 45, TC1-1TG2+ 74,
+   SMS7630 74.
+3. IQ-MOD needs a 5.1 V, 3 A supply.  From a 4.75 V USB port three of its chips are up to 0.13 V under their minimum.
+4. The rotations of the parts new in rev B are predictions: check them in JLCPCB's placement preview (`docs/MANUFACTURING.md` lists them).
+
+**Not done:** the FPGA design `pmodbench` is built only for ECP5 rev A's pins, and rev B boards need it built for rev B's; the DOA checklists have not
+been gone through again for rev B; from section 2 of REVB.md, no bench power entry, no per-tile current and no looped Pmod line.
