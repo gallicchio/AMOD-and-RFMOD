@@ -129,7 +129,7 @@ PARTS = {
                       footprint="Package_TO_SOT_SMD:SOT-23-5", symbol="Regulator_Linear:TPS7A20xxxDBV", match=["TPS7A2033"], desc="3.3 V 300 mA LDO, 10 uVrms"),
     "OPA2810": dict(value="OPA2810", mpn="OPA2810IDR", lcsc="C1849413", jlc_type="extended", process="SMT", stock=3707, price=2.5350,
                     footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", symbol="Amplifier_Operational:OPA2156xD", match=["OPA2810IDR"],
-                    desc="dual FET-input op amp, 140 MHz GBW, 27 V: the gain blocks, the photodiode, the ultrasound receiver (drawn with the OPA2156's symbol: the same pinout)"),
+                    desc="dual FET-input op amp, 70 MHz GBW (140 MHz only at gain 1), 27 V: the gain blocks, the photodiode, the ultrasound receiver (drawn with the OPA2156's symbol: the same pinout)"),
     "OPA2197": dict(value="OPA2197", mpn="OPA2197IDGKR", lcsc="C2867268", jlc_type="extended", process="SMT", stock=3136, price=1.8703,
                     footprint="Package_SO:MSOP-8_3x3mm_P0.65mm", symbol="Amplifier_Operational:OPA2156xD", match=["OPA2197IDGKR"],
                     desc="dual op amp, 10 MHz, 20 V/us, rail-to-rail in and out, 36 V, VSSOP-8: c12's precision rectifier (drawn with the OPA2156's symbol: the same pinout)"),
