@@ -280,30 +280,31 @@ def opa_tile_br(t, rg_key, rg_label, chip="OPA810", rf_key="R0603 10k", jack_in=
 
 
 def tile_a2():
-    """Gain x10: an OPA810 (140 MHz GBW) non-inverting, 1.1 k and 10 k, 50 ohm in, 49.9 ohm out (x10 into a high impedance,
-    x5 into 50 ohm); 14 MHz."""
-    t = Tile("a2", "x10", [(0, 0)], supply="+-5 V", subtitle="14 MHz", sections=["The speed of sound at 40 kHz", "Warming a crystal"])
+    """Gain x10: an OPA810 (70 MHz GBW) non-inverting, 1.1 k and 10 k, 50 ohm in, 49.9 ohm out (x10 into a high impedance,
+    x5 into 50 ohm); 7 MHz.  (Rev A printed 14 MHz here and 1.4 on a3: 140 MHz is the chip's bandwidth at gain 1, which
+    follows no gain-bandwidth product.  OPA2810 data sheet, small-signal bandwidth: 7 MHz at G = 10, 0.7 MHz at G = 100.)"""
+    t = Tile("a2", "x10", [(0, 0)], supply="+-5 V", subtitle="7 MHz", sections=["The speed of sound at 40 kHz", "Warming a crystal"])
     t.jack("TL", "IN", "IN", "in", "±0.4 V", silk="IN 50R"); t.jack("BR", "OUT", "OUT", "out", "")
     power_header(t)
-    t.title_lines = ["GAIN x10", "14 MHz"]
+    t.title_lines = ["GAIN x10", "7 MHz"]
     opa_tile_br(t, "R0603 1.1k", "1.1k")
-    t.result = "x10 (20 dB) into a high impedance, x5 into 50 ohm, -3 dB near 14 MHz; clips at about +-4 V"
-    t.notes = ["Non-inverting OPA810: gain 1 + 10 k / 1.1 k = 10.1, bandwidth 140 MHz / 10 = 14 MHz.  50 ohm at the input, 49.9 ohm",
+    t.result = "x10 (20 dB) into a high impedance, x5 into 50 ohm, -3 dB near 7 MHz; clips at about +-4 V"
+    t.notes = ["Non-inverting OPA810: gain 1 + 10 k / 1.1 k = 10.1, bandwidth 70 MHz / 10.1 = 7 MHz.  50 ohm at the input, 49.9 ohm",
                "in series with the output (a 50 ohm load halves it: x5).  Keep the input under 0.4 V peak: the output clips at 4 V."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
 
 def tile_a3():
-    """Gain x100 in one OPA810 stage (100 ohm and 10 k): 1.4 MHz, x100 into a high impedance.  The plan's two stages of
+    """Gain x100 in one OPA810 stage (100 ohm and 10 k): 0.7 MHz, x100 into a high impedance.  The plan's two stages of
     x10 (9 MHz) did not fit a 20 mm cell beside the switch with 0.2 mm clearances; a4 covers the HF case at x100."""
-    t = Tile("a3", "x100", [(1, 0)], supply="+-5 V", subtitle="1.4MHz", sections=["The speed of sound at 40 kHz", "Warming a crystal"])
+    t = Tile("a3", "x100", [(1, 0)], supply="+-5 V", subtitle="0.7MHz", sections=["The speed of sound at 40 kHz", "Warming a crystal"])
     t.jack("TL", "IN", "IN", "in", "±40 mV", silk="IN 50R"); t.jack("BR", "OUT", "OUT", "out", "")
     power_header(t)
-    t.title_lines = ["GAIN x100", "1.4 MHz"]
+    t.title_lines = ["GAIN x100", "0.7 MHz"]
     opa_tile_br(t, "R0603 100R", "100R")
-    t.result = "x100 (40 dB) into a high impedance, -3 dB near 1.4 MHz; keep the input under 40 mV peak"
-    t.notes = ["Non-inverting OPA810: gain 1 + 10 k / 100 = 101, bandwidth 140 MHz / 100 = 1.4 MHz.  50 ohm at the input, 49.9 ohm",
+    t.result = "x100 (40 dB) into a high impedance, -3 dB near 0.7 MHz; keep the input under 40 mV peak"
+    t.notes = ["Non-inverting OPA810: gain 1 + 10 k / 100 = 101, bandwidth 70 MHz / 101 = 0.7 MHz.  50 ohm at the input, 49.9 ohm",
                "in series with the output.  For 40 dB out to 30 MHz use a4 (the OPA847 LNA); this tile is the FET-input, high-impedance",
                "friendly x100 for everything slower.  (The plan's two stages of x10 did not fit the cell.)"]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
@@ -451,9 +452,10 @@ def tile_a8():
     t.text(7.8, 10.9, "a8", 1.5, 0.3, "center")
     t.text(19.0, 4.5, "Heat", 0.8, 0.15, "right")
     t.text(19.0, 5.85, "0.8 W", 0.8, 0.15, "right")
+    t.text(18.4, 9.0, "HIGH-Z", 0.8, 0.15, "center", 90)                          # standing over TEMP OUT: its name fills the frame
     t.result = "0.83 W into the board when Pmod IO6 is high (the FET's drain), 10 mV/K + 500 mV on OUT"
     t.notes = ["Two 15 ohm in series: 30 ohm, 170 mA, 0.83 W from the switched 5 V when Pmod IO6 is high (10 k keeps it off otherwise).",
-               "The TMP235 reads 750 mV at 25 C and climbs 10 mV per kelvin.  A feedback-control experiment: hold the TMP235 at a",
+               "The TMP235 reads 750 mV at 25 C and climbs 10 mV per kelvin; it gives 0.5 mA, so TEMP OUT needs a high impedance.  A feedback-control experiment: hold the TMP235 at a",
                "set point with the FPGA's PWM.  (The plan's NTC divider did not fit the cell beside the two 2512s.)"]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
@@ -461,7 +463,7 @@ def tile_a8():
 
 # ----------------------------------------------------------------------------------------------------------- a11 --
 def tile_a11():
-    """40 kHz ultrasound, two cells.  Left: the DRV8837 H-bridge (IN1, IN2 from Pmod IO4 and IO3) drives a transducer in
+    """40 kHz ultrasound, two cells.  Left: the DRV8837 H-bridge (IN1, pin 6, from Pmod IO3; IN2, pin 5, from IO4) drives a transducer in
     pins 1 and 5 of a 1 x 5 socket along the top edge; the Pmod plug hangs off the bottom edge below this cell, and
     the board's Pmod lines come down the back of this cell's right third to it.  Right: the second transducer in its
     socket, 10 nF into the a2 geometry at x100 (100 ohm / 10 k, 3.9 k to ground at +IN) and out to RX OUT at the
@@ -517,9 +519,9 @@ def tile_a11():
     # the plug two columns left of where the feeds were first laid, so they meet pads 5-11 (the IO columns) and ground and
     # 3.3 V sit on pads 1-4 at the left: JLCPCB's numbering of this part runs the other way from KiCad's (see pmod_plug)
     pmod_plug(t, (2, 3, 4, 6, 7, 8))
-    t.result = "a 40 kHz burst from Pmod IO4/IO3 leaves the TX transducer; its echo arrives x100 on RX OUT (hold a reflector over the board)"
-    t.notes = ["Drive IN1/IN2 (Pmod IO4, IO3) in antiphase at 40 kHz for 8-20 cycles: the bridge puts 10 V peak to peak across the TX",
-               "transducer.  The RX transducer's 10 nF / 3.9 k high-pass (4 kHz) feeds an OPA810 at x100 (1.4 MHz: the transducer's",
+    t.result = "a 40 kHz burst from Pmod IO3/IO4 leaves the TX transducer; its echo arrives x100 on RX OUT (hold a reflector over the board)"
+    t.notes = ["Drive IN1/IN2 (Pmod IO3, IO4) in antiphase at 40 kHz for 8-20 cycles: the bridge puts 10 V peak to peak across the TX",
+               "transducer.  The RX transducer's 10 nF / 3.9 k high-pass (4 kHz) feeds an OPA810 at x100 (0.7 MHz: the transducer's",
                "own resonance sets the band).  Time of flight at 343 m/s: 5.8 us per mm there and back.  Put the two transducers",
                "in pins 1 and 5 (10.16 mm; their leads are 10 mm apart).  The slide switch's 5 V powers the bridge and the op amp's + rail."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
@@ -536,7 +538,7 @@ def tile_a7():
     the demodulated FM) and pin 13."""
     t = Tile("a7", "PLL 4046", [(1, 1)], supply="+5 V", sections=["A faster DAC: PLLs"])
     idx = t.idx
-    t.jack("TL", "IN", "IN", "in", "±1 V", silk="IN 1K"); t.jack("BR", "OUT", "OUT", "out", "", silk="VCO OUT")
+    t.jack("TL", "IN", "IN", "in", "±1 V", silk="IN HIGH-Z"); t.jack("BR", "OUT", "OUT", "out", "", silk="VCO OUT")
     power_header(t)
     # left column x 10.738: 9 VCOin 4.725, 10 DEM 5.375, 11 R1 6.025, 12 R2 6.675, 13 PC2 7.325, 14 SIG 7.975, 15 PC3 8.625, 16 VCC 9.275
     # right column x 16.462: 8 GND 4.725, 7 C1B 5.375, 6 C1A 6.025, 5 INH 6.675, 4 VCOout 7.325, 3 COMP 7.975, 2 PC1 8.625, 1 PCP 9.275
@@ -574,7 +576,7 @@ def tile_a7():
     t.result = "VCO OUT locks to a 50-200 kHz square or sine on IN; pin 9 is the demodulated FM, pin 13 the phase detector"
     t.notes = ["74HC4046A: R1 10 k, C1 1 nF put the VCO near 100 kHz (R2 open: it can go down to 0).  PC2 (the edge-triggered",
                "tri-state detector) through 10 k / 100 n into VCOin: a lag filter, so expect ringing on lock.  IN self-biases",
-               "through 100 n / 1 k (any level above 0.4 V peak).  VCO OUT is 5 V CMOS through 470 ohm.  Probe pins 9 and 13."]
+               "through 100 n / 1 k (any level above 0.4 V peak; about 200 k at the pin, so terminate a cable yourself).  VCO OUT is 5 V CMOS through 470 ohm.  Probe pins 9 and 13."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -583,10 +585,18 @@ def tile_a7():
 def tile_a9():
     """Mixer: the MC1496 (SOIC-14 across the cell, rot 90: SIG+, GAIN, GAIN, SIG-, BIAS, OUT+, NC along the bottom;
     VEE, NC, OUT-, NC, CAR-, NC, CAR+ along the top) on +-5 V.  RF IN through 100 n into SIG+, 51 ohm from each signal
-    input to ground; LO IN through 100 n into CAR+, 51 ohm from each carrier input to a 2.5 V bias (10 k / 10 k /
-    100 n); 1 k between the gain pins, 3.9 k from BIAS to -5 V (1 mA), 1.5 k loads to the switched 5 V; OUT+ through
-    100 n to IF OUT (high impedance: 1.5 k source).  The board's Pmod lines pass down the back of this tile's middle
-    x 14 ... 16.5, which the layout keeps free there.  No carrier-null trimmer."""
+    input to a -0.9 V bias (1 k / 4.7 k / 1 u, from -5 V); LO IN through 100 n into CAR+, 51 ohm from each carrier input
+    to a +1.8 V bias (3.3 k / 2 k / 100 n); 1 k between the gain pins, 3.9 k from BIAS to ground (1 mA), 1 k loads to the
+    switched 5 V; OUT+ through 100 n to IF OUT (high impedance: a 1 k source).  scripts/lanes.py takes the board's Pmod
+    lines past it on the back.  No carrier-null trimmer.
+
+    The bias, from onsemi's data sheet (MC1496/D, page 4, "Operating Current" and "Biasing"): the bias resistor R5 stands
+    between pin 5 and GROUND, I5 = (|VEE| - 0.75) / (R5 + 500) = 0.97 mA with 3.9 k (1.0 recommended); and three
+    differences must hold, V(6,12) - V(8,10) >= 2 V, V(8,10) - V(1,4) >= 2.7 V, V(1,4) - V(5) >= 2.7 V: 7.4 V from pin 5,
+    at VEE + 1.23, to the outputs.  Here, at +-5.0 V, with 12 uA into each base: outputs 4.03, carriers 1.86, signals
+    -0.90, pin 5 -3.77 V: 2.2, 2.8 and 2.9 V.  (At 4.8 and -4.85 V: 2.1, 2.65, 2.8.)
+    Rev A returned R904 to -5 V, which left pin 5 at VEE and no current in the chip: it could not mix.  With only that
+    mended, its signal pair at ground, carriers at 2.4 V and 1.5 k loads gave 1.2, 2.4 and 3.8 V."""
     t = Tile("a9", "mixer", [(0, 2), (1, 2)], supply="+-5 V", subtitle="MC1496", sections=["An AM radio", "PSK and QPSK"])
     idx = t.idx
     t.jack("TL", "RF", "RF", "in", "±0.3 V", silk="RF IN"); t.jack("TM", "LO", "LO", "in", "±0.3 V", silk="LO IN")
@@ -596,17 +606,21 @@ def tile_a9():
                                                         "8": "CARA", "10": "CARB", "12": "OUTB", "14": "-5V"}, hide_value=False, label=None)
     cs = t.add("C", "C0603 100nF", "100n", 9.0, 13.5, 0, {"1": "RF", "2": "SIGA"}, label=None)
     cl = t.add("C", "C0603 100nF", "100n", 26.5, 7.0, 270, {"1": "LO", "2": "CARA"}, label=None)             # pad 1 up
-    rs1 = t.add("R", "R0402 51R", "51", 16.94, 16.9, 270, {"1": "SIGA", "2": "GND"}, label=None)              # the bottom column: pad 1 up
+    rs1 = t.add("R", "R0402 51R", "51", 16.94, 16.9, 270, {"1": "SIGA", "2": "SB"}, label=None)              # the bottom column: pad 1 up
     rg = t.add("R", "R0402 1k", "1k", 18.21, 16.9, 270, {"1": "GAIN2", "2": "GAIN3"}, label=None)
-    rs2 = t.add("R", "R0402 51R", "51", 20.75, 16.9, 270, {"1": "SIGB", "2": "GND"}, label=None)
-    rb = t.add("R", "R0402 3.9k", "3.9k", 22.02, 16.9, 270, {"1": "BIAS", "2": "-5V"}, label=None)
-    rl1 = t.add("R", "R0402 1.5k", "1.5k", 23.29, 16.9, 270, {"1": "OUTA", "2": "VS"}, label=None)
-    rl2 = t.add("R", "R0805 1.5k", "1.5k", 14.5, 12.5, 270, {"1": "OUTB", "2": "VS"}, label=None)             # pad 1 up
+    rs2 = t.add("R", "R0402 51R", "51", 20.75, 16.9, 270, {"1": "SIGB", "2": "SB"}, label=None)
+    rb = t.add("R", "R0402 3.9k", "3.9k", 22.02, 16.9, 270, {"1": "BIAS", "2": "GND"}, label=None)
+    rl1 = t.add("R", "R0402 1k", "1k", 23.29, 16.9, 270, {"1": "OUTA", "2": "VS"}, label=None)
+    rl2 = t.add("R", "R0805 1k", "1k", 14.5, 12.5, 270, {"1": "OUTB", "2": "VS"}, label=None)             # pad 1 up
     rc2 = t.add("R", "R0402 51R", "51", 26.2, 12.5, 270, {"1": "CARB", "2": "CB"}, label=None)
     rc1 = t.add("R", "R0402 51R", "51", 29.0, 11.0, 270, {"1": "CARA", "2": "CB"}, label=None)
     cb = t.add("C", "C0603 100nF", "100n", 30.8, 13.0, 270, {"1": "CB", "2": "GND"}, label=None)
-    rb1 = t.add("R", "R0603 10k", "10k", 32.4, 10.3, 270, {"1": "VS", "2": "CB"}, label=None)
-    rb2 = t.add("R", "R0603 10k", "10k", 32.4, 13.4, 270, {"1": "CB", "2": "GND"}, label=None)
+    rb1 = t.add("R", "R0402 3.3k", "3.3k", 32.4, 10.3, 270, {"1": "VS", "2": "CB"}, label=None)
+    rb2 = t.add("R", "R0402 2k", "2k", 32.4, 13.4, 270, {"1": "CB", "2": "GND"}, label=None)
+    # the signal pair's bias, left of its two 51 ohm: 4.7 k to -5 V, 1 k and 1 u to ground
+    rsn = t.add("R", "R0402 4.7k", "4.7k", 13.95, 16.3, 0, {"1": "-5V", "2": "SB"}, label=None)
+    rsg = t.add("R", "R0402 1k", "1k", 13.95, 17.385, 0, {"1": "GND", "2": "SB"}, label=None)
+    csb = t.add("C", "C0603 1uF", "1u", 15.62, 16.5, 90, {"1": "SB", "2": "GND"}, label=None)                 # pad 1 down
     cp = t.add("C", "C0603 100nF", "100n", 26.0, 17.0, 0, {"1": "VS", "2": "GND"}, label=None)
     co = t.add("C", "C0603 100nF", "100n", 27.4, 15.25, 0, {"1": "OUTA", "2": "IF"}, label=None)
     # inputs
@@ -632,15 +646,18 @@ def tile_a9():
     t.wire("OUTA", [(u, "6"), (u, "7"), (25.3, 14.575), (25.3, 15.25), (co, "1")])
     t.wire("IF", [(co, "2"), ("J%d03" % idx, "1")])
     t.wire("OUTB", [(u, "12"), (19.48, 11.4), (14.5, 11.4), (rl2, "1")])
-    # rails: -5 V from the gutter below on the back (VEE and the bias resistor); VS along the bottom on the front
+    # rails: -5 V from the gutter below on the back (VEE and the signal bias); VS along the bottom on the front
     t.wire("-5V", [(u, "14"), (12.9, 9.625)])
     t.via("-5V", 12.9, 20.5)
     t.wire("-5V", [(12.9, 9.625), (12.9, 20.5)], layer="B.Cu", silk=False)
-    t.wire("-5V", [(rb, "2"), (22.5, 18.0)])
-    t.via("-5V", 22.5, 20.5)
-    t.wire("-5V", [(22.5, 18.0), (22.5, 20.5)], layer="B.Cu", silk=False)
-    t.gnd_stub(rs1, "2", (17.3, 18.1), sym=(0, 0))
-    t.gnd_stub(rs2, "2", (20.75, 18.15), sym=(0, 0))
+    t.gnd_stub(rb, "2", (22.02, 18.15), sym=(0, 0))
+    # SB: the divider's column into rs1's foot, and under the gain resistor to rs2's
+    t.wire("SB", [(rsn, "2"), (rsg, "2"), (rs1, "2")])                             # through the capacitor's pad
+    t.wire("SB", [(rs1, "2"), (16.94, 18.15), (20.75, 18.15), (rs2, "2")])
+    t.via("-5V", 12.9, 16.3)
+    t.wire("-5V", [(rsn, "1"), (12.9, 16.3)])
+    t.gnd_stub(rsg, "1", (13.65, 18.15), sym=(0, 0))
+    t.gnd_stub(csb, "2", (14.6, 15.3), sym=(0, 0))
     t.gnd_stub(cp, "2", (27.5, 17.0), sym=(0, 0))
     t.wire("VS", [HDR_VS, (8.54, 18.95), (32.4, 18.95)], silk=False)
     t.wire("VS", [(rl1, "2"), (23.29, 18.95)])
@@ -653,11 +670,13 @@ def tile_a9():
     t.text(12.75, 2.4, "a9", 1.5, 0.3, "center")
     t.text(t.w - 1.1, 2.2, "Gilbert mixer MC1496", 0.8, 0.15, "right")
     t.info(["RF, LO < 0.3 V peak"], near=(22.0, 4.0))
-    t.result = "IF OUT = RF x LO (sum and difference frequencies, about 0.3 V peak per volt of RF at 0.3 V of LO); a balanced mixer, the carrier mostly cancels"
-    t.notes = ["Gilbert cell on +-5 V: signal pair at ground (51 ohm), carrier pair at 2.5 V (51 ohm to the 10 k / 10 k bias), 1 mA",
-               "per side (3.9 k), 1.5 k loads.  Keep RF under 0.3 V and LO near 0.3 V peak (above that the carrier pair just switches,",
-               "which is fine for a product detector).  IF OUT is single-ended from pin 6 through 100 n: a 1.5 k source, so read it",
-               "with a high-impedance input, not 50 ohm.  No carrier-null trimmer: expect -40 dB of LO feedthrough."]
+    t.text(40.4, 10.7, "HIGH-Z", 0.8, 0.15, "right")                              # beside IF OUT
+    t.result = "IF OUT = RF x LO: the sum and the difference frequency, each 0.6 of RF's voltage with 0.3 V peak of LO; a balanced mixer, the carrier mostly cancels"
+    # the gain (data sheet, Table 1, high-level ac carrier): 0.637 RL / (Re + 2 re) = 0.637 x 1 k / 1.054 k = 0.60 in each sideband
+    t.notes = ["Gilbert cell on +-5 V: signal pair at -0.9 V, carrier pair at +1.8 V (51 ohm to each bias), 1 mA a side (3.9 k from pin 5 to ground),",
+               "1 k loads: the data sheet's three bias rules hold.  Keep RF under 0.3 V and LO near 0.3 V peak (above that the carrier pair just",
+               "switches, which is fine for a product detector).  IF OUT is single-ended from pin 6 through 100 n: a 1 k source, so read it",
+               "with a high-impedance input, not 50 ohm.  No carrier-null trimmer: some 5 mV rms of LO leaks through, up to 50 (data sheet, unadjusted)."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -730,7 +749,8 @@ def tile_a12():
     """Audio, two cells.  Left: a PAM8302A class-D amplifier (MSOP-8, rot 270: IN-, IN+, NC, SD along the top; VO+,
     VDD, GND, VO- along the bottom; JLCPCB stocks only the MSOP-8, PAM8302AASCR: the SOIC-8 first drawn here did not fit it,
     which JLCPCB's placement preview showed, Prompt 22) driving a speaker on the screw terminal in the right cell's top-left; its input
-    is SPEAKER IN through 1 u and the one-bit stream from Pmod IO2 through 10 k into 10 n.  Right: an electret in the
+    is SPEAKER IN through 1 u and the one-bit stream from Pmod IO2 through 10 k into 10 n and another 1 u (rev A had no
+    capacitor there: a line held high or low put DC into an input that biases itself at VDD / 2).  Right: an electret in the
     1 x 2 socket (2.2 k bias from VS), 1 u into the a2 geometry at x100 and out to MIC OUT.  +-5 V (the op amp; the
     class-D runs on the switched +5 V).  No 3.5 mm jack: the one-bit stream is heard on the speaker."""
     t = Tile("a12", "audio", [(2, 3), (3, 3)], supply="+-5 V", sections=["ADC samples to Python", "MSK and GMSK"])
@@ -742,15 +762,17 @@ def tile_a12():
     pa = t.add("U", "PAM8302", "PAM8302A", 10.3, 12.6, 270, {"1": "VS", "3": "NODE", "4": "INM", "5": "VOP", "6": "VS", "7": "GND", "8": "VOM"},
                hide_value=False, label=None)
     cin = t.add("C", "C0805 1uF", "1u", 9.665, 5.0, 270, {"1": "AIN", "2": "NODE"}, label=None)             # pad 1 up
-    rdac = t.add("R", "R0603 10k", "10k", 18.0, 5.0, 0, {"1": "NODE", "2": "/PMOD2"}, label=None)
-    cdac = t.add("C", "C0805 10nF", "10n", 15.2, 6.5, 270, {"1": "NODE", "2": "GND"}, label=None)          # pad 1 up
+    rdac = t.add("R", "R0603 10k", "10k", 18.0, 5.0, 0, {"1": "DAC", "2": "/PMOD2"}, label=None)
+    cdac = t.add("C", "C0805 10nF", "10n", 15.2, 6.5, 270, {"1": "DAC", "2": "GND"}, label=None)           # pad 1 up
+    cdc = t.add("C", "C0603 1uF", "1u", 12.3, 6.0, 0, {"1": "NODE", "2": "DAC"}, label=None)               # IO2's DC stops here
     cm = t.add("C", "C0603 1uF", "1u", 6.6, 11.5, 270, {"1": "INM", "2": "GND"}, label=None)
     c100 = t.add("C", "C0603 100nF", "100n", 11.4, 17.5, 0, {"1": "VS", "2": "GND"}, label=None)
     cvdd = t.add("C", "C0805 10uF", "10u", 14.9, 17.3, 0, {"1": "VS", "2": "GND"}, label=None)
     spk = t.add("J", "TERM2", "SPK", 25.6, 6.6, 90, {"1": "VOP", "2": "VOM"}, hide_value=True)            # pads at (25.6, 9.1) and (25.6, 4.1)
     t.wire("AIN", [("J%d01" % idx, "1"), (8.6, 4.75), (8.6, 4.05), (cin, "1")])
     t.wire("NODE", [(cin, "2"), (9.665, 9.0), (9.975, 9.31), (pa, "3")])
-    t.wire("NODE", [(9.665, 6.0), (15.2, 6.0), (17.225, 6.0), (rdac, "1")])
+    t.wire("NODE", [(9.665, 6.0), (cdc, "1")])
+    t.wire("DAC", [(cdc, "2"), (15.2, 6.0), (17.225, 6.0), (rdac, "1")])
     t.gnd_stub(cdac, "2", (16.1, 7.45), sym=(0, 0))
     t.via("/PMOD2", 18.775, 3.9)
     t.wire("/PMOD2", [(rdac, "2"), (18.775, 3.9)])
@@ -774,6 +796,7 @@ def tile_a12():
     t.wire("VOM", [(pa, "8"), (14.6, 14.712), (14.6, 8.75), (20.4, 8.75), (20.4, 4.1), (spk, "2")])
     t.text(16.7, 2.4, "a12", 0.9, 0.17, "center")
     t.info(["MIC x100"], near=(33.0, 9.0))
+    t.text(8.7, 2.3, "5K", 0.8, 0.15, "left")                                     # beside SPEAKER IN: the PAM8302's 10 k and IO2's 10 k
     t.text(26.5, 13.0, "SPK", 0.8, 0.15, "center")
     # --- the microphone amplifier (right cell): the electret's socket at the bottom, 2.2 k from VS beside it, the signal up
     # the back past the speaker terminal to 1 uF above it, into the a2 geometry at x100 and down to MIC OUT
@@ -792,7 +815,7 @@ def tile_a12():
     t.text(22.2, 14.0, "MIC", 0.8, 0.15, "left")
     t.result = "a speaker on SPK follows SPEAKER IN (2.5 W into 4 ohm) or the one-bit stream on Pmod IO2 (10 k / 10 n); MIC OUT is the electret x100"
     t.notes = ["PAM8302A: 1 u couples SPEAKER IN to IN+ (IN- grounded through 1 u), the one-bit DAC on Pmod IO2 arrives through 10 k",
-               "into 10 n (1.6 kHz) at the same node, so both play.  SD high: on with the tile (pin 2 is NC).  The electret (pin 1 is the",
+               "into 10 n (1.6 kHz) and 1 u at the same node.  A 50 ohm source on SPEAKER IN shorts it: leave the jack open for IO2.  SD high: on with the tile (pin 2 is NC).  The electret (pin 1 is the",
                "+ side, 2.2 k from VS) through 1 u into an OPA810 at x100: a few hundred millivolts for speech."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
@@ -831,20 +854,20 @@ import backplots as BP
 BACK = {
     "a1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "a2": ["slide up: on", "IN max +-0.4 V", "x10 high-Z", "x5 into 50 ohm"],
-    "a3": ["slide up: on", "IN max +-40 mV", "1.4 MHz wide"],
+    "a3": ["slide up: on", "IN max +-40 mV", "0.7 MHz wide"],
     "a4": ["slide up: on", "IN < +-30 mV", "x101, 1-30 M", "keep gain > 12"],
     "a5": ["HB100 in socket", "70 Hz per m/s", "x101 audio"],
     "a6": ["IN 0-3.3 V", "needs gateware", "clock 1-10 MHz"],
     "a7": ["VCO ~100 kHz", "locks at x1", "probe pins 9, 13"],
     "a8": ["IO6 high: 0.8 W", "HOT to touch", "TEMP 10 mV/K", "750 mV at 25 C"],
-    "a9": ["RF, LO +-0.3 V", "IF OUT is 1.5 k:", "high-Z ADC,", "short cable"],
+    "a9": ["RF, LO +-0.3 V", "IF OUT is 1 k:", "high-Z ADC,", "short cable"],
     "a10": ["Z = R X/(S-X)", "DIP R: 47, 470,", "4.7 k, 47 k", "DRIVE +-4 V,", "40 mA max", "calibrate open", "and short"],
     "a11": ["40 kHz only", "TX 10 V p-p", "from IO3, IO4", "RX x100,", "4 kHz high-pass", "5.8 us per mm", "there and back"],
     "a12": ["SPEAKER IN +-1 V", "2.5 W into 4 ohm", "MIC OUT x100", "one-bit DAC on IO2"],
 }
 BACK_PLOTS = {
-    "a2": BP.amplifier(20.0, 14e6, name="x10"),
-    "a3": BP.amplifier(40.0, 1.4e6, name="x100"),
+    "a2": BP.amplifier(20.0, 70e6 / 10.1, name="x10"),
+    "a3": BP.amplifier(40.0, 70e6 / 101, name="x100"),
     "a4": BP.amplifier(40.0, 39e6, f1=1e6, f2=1e8, name="x101"),
 }
 

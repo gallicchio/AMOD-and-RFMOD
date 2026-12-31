@@ -188,15 +188,15 @@ DOCS["amod_a"] = {
         experiments="-", use="Plug in the USB-C; then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "a2": dict(
-        does="An op-amp gain block: x10 (20 dB) to 14 MHz, with a 50 ohm input.",
-        chips=["OPA810"], specs="x10 into a high impedance (x5 into 50 ohm); -3 dB at 14 MHz; IN up to +-0.4 V for +-4 V out.",
-        limits="140 MHz gain-bandwidth sets the bandwidth; clips at +-4 V.",
+        does="An op-amp gain block: x10 (20 dB) to 7 MHz, with a 50 ohm input.",
+        chips=["OPA810"], specs="x10 into a high impedance (x5 into 50 ohm); -3 dB at 7 MHz; IN up to +-0.4 V for +-4 V out.",
+        limits="70 MHz of gain-bandwidth sets the bandwidth; clips at +-4 V.",
         experiments="The gain-bandwidth trade (compare a3); slew rate and clipping; amplifying a photodiode, a noise source or a weak tone.",
         use="Signal to IN, OUT to the ADC (high impedance for the full x10).", needs=NOTHING),
     "a3": dict(
-        does="The same op-amp stage at x100 (40 dB), to 1.4 MHz.",
-        chips=["OPA810"], specs="x100; -3 dB at 1.4 MHz; IN up to +-40 mV.",
-        limits="Only 1.4 MHz wide (gain-bandwidth); for 40 dB at HF use a4.",
+        does="The same op-amp stage at x100 (40 dB), to 0.7 MHz.",
+        chips=["OPA810"], specs="x100; -3 dB at 0.7 MHz; IN up to +-40 mV.",
+        limits="Only 0.7 MHz wide (gain-bandwidth); for 40 dB at HF use a4.",
         experiments="Gain-bandwidth against a2 and a4; small audio and ultrasonic signals.",
         use="Signal to IN, OUT to the ADC.", needs=NOTHING),
     "a4": dict(
@@ -222,7 +222,7 @@ DOCS["amod_a"] = {
         needs="Nothing (the gateware)."),
     "a7": dict(
         does="A 74HC4046 phase-locked loop: its VCO locks to a 50-200 kHz signal on IN.",
-        chips=["74HC4046A"], specs="VCO near 100 kHz (10 k, 1 nF); phase comparator 2 with a 10 k / 100 nF lag filter; VCO OUT 5 V CMOS through 470 ohm.",
+        chips=["74HC4046A"], specs="VCO near 100 kHz (10 k, 1 nF); phase comparator 2 with a 10 k / 100 nF lag filter; VCO OUT 5 V CMOS through 470 ohm; IN is about 200 k behind 100 nF.",
         limits="Fixed loop filter and VCO range (no switches); locks at x1 (no divider); no test loops: probe pins 9 and 13.",
         experiments="Lock and capture range; FM demodulation (pin 9 is the VCO's control voltage); loop dynamics and ringing; an analog PLL against the FPGA's.",
         use="DAC sine or square (more than 0.4 V peak) to IN, VCO OUT to an ADC; sweep or frequency-modulate the DAC.",
@@ -230,13 +230,13 @@ DOCS["amod_a"] = {
     "a8": dict(
         does="A 0.83 W heater (two 15 ohm resistors) switched from a Pmod line, with a temperature sensor beside it: a thermal plant to control.",
         chips=["TMP235"], specs="30 ohm, 170 mA, 0.83 W while Pmod IO6 is high; TEMP OUT 10 mV/K + 500 mV (750 mV at 25 C).",
-        limits="On or off from IO6 (PWM it for proportional power); it heats a few square centimetres, with a time constant of tens of seconds.  The heater has no jack: DRIVE IN beside it belongs to a10.",
+        limits="On or off from IO6 (PWM it for proportional power); it heats a few square centimetres, with a time constant of tens of seconds.  TEMP OUT gives 0.5 mA: read it on high impedance.  The heater has no jack: DRIVE IN beside it belongs to a10.",
         experiments="A thermal time constant; bang-bang against PID control; warming a part taped to the heater.",
         use="PWM from the FPGA on Pmod IO6; TEMP OUT to an ADC.", needs="Nothing (Kapton tape to hold a part on the heater, if you like)."),
     "a9": dict(
         does="A Gilbert-cell double-balanced mixer (MC1496): IF OUT is RF times LO, the sum and difference frequencies.",
-        chips=["MC1496"], specs="RF and LO +-0.3 V into 51 ohm; 1 k emitter degeneration, 1 mA a side; IF OUT single-ended from a 1.5 k load; about 0.3 V of IF per volt of RF at 0.3 V of LO.",
-        limits="IF OUT is a 1.5 k source: a metre of coax (100 pF) rolls it off near 1 MHz, so keep the IF low or the cable short and use high impedance.  LO feedthrough about -40 dB (no null trimmer).  RF and LO are good to a few tens of MHz.",
+        chips=["MC1496"], specs="RF and LO +-0.3 V into 51 ohm; 1 k emitter degeneration, 1 mA a side; IF OUT single-ended from a 1 k load; each sideband 0.6 of RF's voltage at 0.3 V of LO (calculated).",
+        limits="IF OUT is a 1 k source: a metre of coax (100 pF) rolls it off near 1.6 MHz, so keep the IF low or the cable short and use high impedance.  Some 5 mV rms of LO leaks through, up to 50 (no null trimmer).  RF and LO are good to a few tens of MHz.",
         experiments="Mixing and images; AM demodulation as a product detector; the AM radio; PSK demodulation with a recovered carrier.",
         use="RF and LO from the two DACs (or an antenna through a4 on RF); IF OUT to an ADC on high impedance.", needs=NOTHING),
     "a10": dict(
@@ -248,17 +248,17 @@ DOCS["amod_a"] = {
         needs="A way to put a part on the DUT jack: an SMA-to-minigrabber lead or a part soldered to an SMA plug."),
     "a11": dict(
         does="40 kHz ultrasound: an H-bridge drives the transmitter from two Pmod lines, and the receiver's signal comes out x100.",
-        chips=["DRV8837", "OPA810"], specs="TX gets 10 V p-p from Pmod IO4 / IO3 in antiphase; RX x100 behind a 4 kHz high-pass; 5.8 us per mm there and back.  The slide switch's 5 V powers the two amplifiers: the TX H-bridge (each end of the transducer swings 0-5 V, in antiphase) and the RX op amp's positive rail (its negative rail is the board's -5 V).",
+        chips=["DRV8837", "OPA810"], specs="TX gets 10 V p-p from Pmod IO3 (the bridge's IN1) and IO4 (IN2) in antiphase; RX x100 behind a 4 kHz high-pass; 5.8 us per mm there and back.  The slide switch's 5 V powers the two amplifiers: the TX H-bridge (each end of the transducer swings 0-5 V, in antiphase) and the RX op amp's positive rail (its negative rail is the board's -5 V).",
         limits="Only at the transducers' 40 kHz resonance; the receiver hears the transmitter directly for the first few hundred microseconds.",
         experiments="The speed of sound, echo ranging (sonar), Doppler, beam patterns, an ultrasonic data link.",
-        use="Transmitter in the TX socket, receiver in the RX socket (pins 1 and 5 of each); the gateware sends 8-20 cycles of 40 kHz on IO4 and IO3 in antiphase; RX OUT to an ADC; hold a reflector above the board.",
+        use="Transmitter in the TX socket, receiver in the RX socket (pins 1 and 5 of each); the gateware sends 8-20 cycles of 40 kHz on IO3 and IO4 in antiphase; RX OUT to an ADC; hold a reflector above the board.",
         needs="A pair of 40 kHz transducers (kit: PUI UT-1640K-TT-2-R and UR-1640K-TT-2-R)."),
     "a12": dict(
         does="Audio: a 2.5 W class-D amplifier into a speaker, fed from a DAC or a one-bit Pmod stream, and an electret microphone amplified x100.",
-        chips=["PAM8302A", "OPA810"], specs="Up to 2.5 W into 4 ohm (about 1.5 W into 8); SPEAKER IN +-1 V; the one-bit stream on Pmod IO2 through 10 k / 10 nF; MIC OUT x100.",
+        chips=["PAM8302A", "OPA810"], specs="Up to 2.5 W into 4 ohm (about 1.5 W into 8); SPEAKER IN +-1 V, AC-coupled, about 5 k; the one-bit stream on Pmod IO2 through 10 k / 10 nF and 1 uF; MIC OUT x100.",
         limits="Mono; the class-D output is unfiltered (the speaker is the filter); the microphone hears the speaker.",
         experiments="An acoustic modem (FSK, MSK through the air); the speed of sound in air; a room's echoes and impulse response; one-bit (PDM) audio.",
-        use="Speaker wires in the SPK terminal, the electret in the MIC socket (+ to pin 1); DAC to SPEAKER IN or a one-bit stream on IO2; MIC OUT to an ADC.",
+        use="Speaker wires in the SPK terminal, the electret in the MIC socket (+ to pin 1); DAC to SPEAKER IN, or a one-bit stream on IO2 with SPEAKER IN open (a 50 ohm source there shorts it); MIC OUT to an ADC.",
         needs="A small speaker and an electret capsule (kit: Adafruit 6486 36 mm 8 ohm speaker, SparkFun COM-08635 electret)."),
 }
 

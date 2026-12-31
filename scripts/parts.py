@@ -135,7 +135,7 @@ PARTS = {
                     desc="dual op amp, 10 MHz, 20 V/us, rail-to-rail in and out, 36 V, VSSOP-8: c12's precision rectifier (drawn with the OPA2156's symbol: the same pinout)"),
     "OPA810": dict(value="OPA810", mpn="OPA810IDBVR", lcsc="C2833513", jlc_type="extended", process="SMT", stock=2286, price=3.0996,
                    footprint="Package_TO_SOT_SMD:SOT-23-5", symbol="amod:OPA_SOT23-5", match=["OPA810IDBVR"],
-                   desc="single FET-input op amp, 140 MHz GBW, 27 V, SOT-23-5: the gain blocks (x10 in one stage: 14 MHz)"),
+                   desc="single FET-input op amp, 70 MHz GBW, 27 V, SOT-23-5: the gain blocks (x10 in one stage: 7 MHz)"),
     "OPA1612": dict(value="OPA1612", mpn="OPA1612AIDR", lcsc="C94590", jlc_type="extended", process="SMT", stock=26345, price=1.3403,
                     footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", symbol="Amplifier_Operational:OPA1612AxD", match=["OPA1612AIDR"],
                     desc="dual op amp, 1.1 nV/rtHz: Johnson noise and the microphone"),
