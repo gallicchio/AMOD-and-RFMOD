@@ -11,14 +11,16 @@ CHIP_URL = {
     "OPA810": "https://www.ti.com/product/OPA810",
     "OPA847": "https://www.ti.com/product/OPA847",
     "LMH6629": "https://www.ti.com/product/LMH6629",
-    "THS3491": "https://www.ti.com/product/THS3491",
+    "THS3095": "https://www.ti.com/product/THS3095",
+    "OPA365": "https://www.ti.com/product/OPA365",
+    "LM74700": "https://www.ti.com/product/LM74700-Q1",
     "TLV3501": "https://www.ti.com/product/TLV3501",
     "TMP235": "https://www.ti.com/product/TMP235",
     "DRV8837": "https://www.ti.com/product/DRV8837",
     "DRV8876": "https://www.ti.com/product/DRV8876",
     "LM2776": "https://www.ti.com/product/LM2776",
     "TPS7A20": "https://www.ti.com/product/TPS7A20",
-    "TPS65131": "https://www.ti.com/product/TPS65131",
+    "TPS65130": "https://www.ti.com/product/TPS65130",
     "TPS22917": "https://www.ti.com/product/TPS22917",
     "TRF3722": "https://www.ti.com/product/TRF3722",
     "SN74LVC2G17": "https://www.ti.com/product/SN74LVC2G17",
@@ -407,16 +409,16 @@ DOCS["iq_mod"] = {
 # ------------------------------------------------------------------------------------------------------------- PhMOD --
 DOCS["phmod"] = {
     "h1": dict(
-        does="Power: 5 V from USB-C, and -5 V and +-15 V made from it (the +-15 V for the pulse amplifier).",
-        chips=["TPS65131", "LM2776"], specs="+5 V up to 2 A; -5 V at 200 mA; +15 V and -15 V at about 150 mA each; LEDs: green 5 V, red -5 V, yellow +15 V.",
-        limits="+-15 V reaches only h2.", experiments="-",
+        does="Power: 5 V from USB-C, and -5 V and +-14 V made from it (the +-14 V for the pulse amplifier).",
+        chips=["TPS65130", "LM2776"], specs="+5 V up to 2 A; -5 V at 200 mA; +13.9 V and -14.0 V at about 100 mA each; every rail on a 1 x 5 socket (+14, +5, ground, -5, -14); LEDs: green 5 V, red -5 V, yellow +14 V.",
+        limits="+-14 V reaches only h2.  The set points are 13.4 to 14.5 V and -13.2 to -14.8 V over the parts' tolerances.", experiments="-",
         use="Plug in the USB-C; switch on each tile you use.", needs="A 5 V USB-C supply, 2 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "h2": dict(
         does="A pulse amplifier: a DAC's +-1 V becomes +-10 V into 50 ohm (1 W), for NMR and ESR transmit pulses.  Pmod IO1 turns it on.",
-        chips=["THS3491"], specs="Gain 10.3, DC to 30 MHz (a 900 MHz part); +-10 V into 50 ohm; IO1 high: on.",
-        limits="Pulses only: keep the duty cycle under 10 % (1 W continuous overheats it); never into an open or a short for long.",
+        chips=["THS3095"], specs="Gain 10.1, DC to 30 MHz (190 MHz of small-signal bandwidth); +-10 V into 50 ohm; IO1 high: on, in about 0.1 ms; off with IO1 low, released or no host.",
+        limits="Pulses only: keep the duty cycle under 10 % (1 W continuous takes the chip to about 90 C) and a DC level under 0.1 ms (the +-14 V give 100 mA, a held 10 V takes 210); never into an open or a short.  Off, it still lets an input above 0.7 V through: hold the DAC at zero between pulses.",
         experiments="NMR and ESR excitation pulses; a 1 W HF source for antenna and coil experiments.",
-        use="DAC 1 to IN; IO1 high only during the pulse; OUT to h3's TX IN (or a 50 ohm load).",
+        use="DAC 1 to IN; IO1 high from 0.1 ms before the pulse to its end; OUT to h3's TX IN (or a 50 ohm load).",
         needs="A 2 W 50 ohm termination for tests (kit: TERM-2W-183S+)."),
     "h3": dict(
         does="The pulsed-NMR duplexer and preamplifier: the transmitter reaches the probe through crossed diodes, and the echo, through a quarter-wave cable, reaches a x12 low-noise amplifier.",
@@ -427,10 +429,10 @@ DOCS["phmod"] = {
         needs="An NMR probe (a coil and trimmer capacitors: kit's magnet wire and BFC280811229 trimmers), a quarter-wave of coax and an SMA tee, a magnet (kit: N52 cubes for a Halbach ring)."),
     "h4": dict(
         does="A coil driver (H-bridge): up to about 1.3 A either way into a coil, PWM from Pmod IO6, direction from IO7, current measured on MON.",
-        chips=["DRV8876", "OPA810"], specs="About 1.3 A (cycle-by-cycle limit); MON about 1.5 V per amp; VM from USB (4.6 V) or 12-18 V on the upper terminal; the coil on the lower terminal.",
-        limits="Keep the outside supply at 18 V or less (the 25 V capacitor); USB's 4.6 V is just above the DRV8876's minimum.",
+        chips=["DRV8876", "LM74700", "OPA365"], specs="About 1.3 A (cycle-by-cycle limit); MON 1.5 V per amp (0.75 V into 50 ohm); VM from USB (4.5-5 V, through an ideal diode) or 6-18 V on the upper terminal; the coil on the lower terminal.",
+        limits="Keep the outside supply at 18 V or less (the 25 V capacitor).  USB alone drives a coil of up to about 3 ohm at the full 1.3 A; MON is specified from 5.5 V, so read it with an outside supply when the number matters.",
         experiments="Gradient coils for imaging, a Helmholtz sweep for ESR, the Earth's-field NMR polarizing pulse, magnetic field mapping.",
-        use="The coil in the lower terminal; optionally 12-18 V in the upper; PWM on IO6 and the direction on IO7; MON to an ADC.",
+        use="The coil in the lower terminal; optionally 6-18 V in the upper; PWM on IO6 and the direction on IO7; MON to an ADC.",
         needs="The coil (kit's magnet wire); a 12 V supply for more current (kit: Adafruit 4880 and 368)."),
     "h5": dict(
         does="A two-channel HF preamplifier: x9.9 (20 dB) on each channel with 0.7 nV/rtHz input noise, 50 ohm in and out.",
@@ -441,7 +443,7 @@ DOCS["phmod"] = {
         needs="HF antennas (kit: HAON MLA-30 active loop) and 30 MHz low-pass filters (kit: SLP-30+)."),
     "h6": dict(
         does="A VLF loop amplifier: x101 from 1.6 to 160 kHz for a loop antenna.",
-        chips=["OPA810"], specs="Gain 101; 1.6-160 kHz.",
+        chips=["OPA365"], specs="Gain 101; 1.6-160 kHz; LOOP is 50 k, not 50 ohm.",
         limits="Mains hum and its harmonics: work outdoors, away from wiring; the loop sets the sensitivity.",
         experiments="Sferics from lightning thousands of kilometres away; the Navy's MSK stations near 24 kHz and their phase at sunrise; WWVB's 60 kHz time code; solar-flare ionospheric disturbances.",
         use="The loop to LOOP; OUT to an ADC.",
@@ -449,7 +451,7 @@ DOCS["phmod"] = {
     "h7": dict(
         does="A reflection bridge: REFL / INC is the reflection coefficient (S11) of whatever is on the DUT jack, magnitude and phase, DC to 30 MHz.",
         chips=["OPA810"], specs="REFL / INC = Gamma: 0 for 50 ohm, +1 open, -1 short; better than -35 dB after open-short-load calibration.",
-        limits="DC to about 30 MHz; calibrate at each frequency (three complex numbers).",
+        limits="DC to about 30 MHz; calibrate at each frequency (three complex numbers).  DRIVE's input resistance follows the DUT: 100 ohm open, 50 matched, 33 shorted; INC follows it, so the ratio stays right.",
         experiments="Impedance and the Smith chart; matching an NMR probe or an antenna; a crystal's motional arm; a cable's length by time-domain reflectometry; ESR as a dip in a loop's S11.",
         use="DAC 1 to DRIVE; INC to ADC 1, REFL to ADC 2; the device on DUT.",
         needs="An SMA open, short and 50 ohm load for calibration (kit: ANNE-50+ and a short)."),
@@ -467,11 +469,11 @@ DOCS["phmod"] = {
         experiments="Y-factor noise figure of h5 or h3's preamp; a transfer function from the cross-spectrum of a filter's input and output.",
         use="OUT to the amplifier or filter under test; toggle IO8.", needs=NOTHING),
     "h10": dict(
-        does="A laser-diode driver: 0-100 mA set by a voltage, with an RF input (bias-T) to modulate the current at 20 MHz-3 GHz and a Pmod line to blank it.",
-        chips=["OPA810"], specs="100 mA per volt on SET (0-1 V); about 10 kHz loop bandwidth; RF IN 20 MHz-3 GHz, +10 dBm max; IO5 high blanks it in about 1 us; MON = the diode's voltage / 200.",
+        does="A laser-diode driver: 0-100 mA set by a voltage, with an RF input (bias-T) to modulate the current at 20 MHz-3 GHz and a Pmod line that must be high for any light.",
+        chips=["OPA365"], specs="Lit only while Pmod IO5 is high: low, released or no host is dark (about 1 us either way); 100 mA per volt on SET (0-1 V); about 10 kHz loop bandwidth; RF IN 20 MHz-3 GHz, +10 dBm max; MON = the diode's voltage / 200 into 50 ohm.",
         limits="No current limit beyond SET: a VCSEL (about 1.5 mA) needs 30 dB of attenuation on SET; start every laser at a few millivolts.",
         experiments="L-I-V curves and threshold; coherent population trapping in rubidium (3.417 GHz on a 795 nm VCSEL: an atomic clock); pulsed ODMR with IQ-MOD's q9.",
-        use="DAC 1 to SET (through 30 dB for a VCSEL); the laser on LD; RF IN from a synthesizer; MON to an ADC.",
+        use="Goggles on; the laser on LD; DAC 1 to SET (through 30 dB for a VCSEL) at zero, then IO5 high; RF IN from a synthesizer; MON to an ADC.",
         needs="A laser diode or VCSEL (kit: Thorlabs L650P007, L795VH1) with a socket (S7060R) or soldered to an SMA plug; 10 and 20 dB SMA attenuators; laser goggles."),
 }
 

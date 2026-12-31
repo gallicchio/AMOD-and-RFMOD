@@ -1164,7 +1164,7 @@
    "id": "h2",
    "idx": 2,
    "name": "pulse amplifier",
-   "subtitle": "THS3491",
+   "subtitle": "THS3095",
    "sections": [],
    "cells": [
     [
@@ -1172,16 +1172,16 @@
      0
     ]
    ],
-   "supply": "+-15 V",
+   "supply": "+-14 V",
    "x0": 50.75,
    "y0": 7.75,
    "w": 20.0,
    "h": 20.0,
-   "result": "gain 10.3 to 30 MHz: a DAC's +-1 V to +-10 V into 50 ohm (1 W); off (PD low) unless Pmod IO1 is high",
+   "result": "gain 10.1 to 30 MHz: a DAC's +-1 V to +-10 V into 50 ohm (1 W); off (PD low) unless Pmod IO1 is high",
    "notes": [
-    "TI THS3491, current feedback, 900 MHz and 420 mA from +-15 V.  698 ohm from the FB pin (the output, inside) to -IN and",
-    "75 ohm to ground set gain 10.3.  The 49.9 ohm input termination makes the DAC's +-1 V into 50 ohm the full +-10 V output.",
-    "PD from Pmod IO1 (4.7 k, 10 k to ground): high = on.  Pulse it: 1 W continuous heats the 3 x 3 mm package past its limit."
+    "TI THS3095, current feedback: 190 MHz at gain 10, 200 mA at least into 40 ohm, from +-14 V (it swings to about 3 V from its",
+    "rails: +-11 V).  866 ohm from OUT to -IN and 95.3 ohm to ground set gain 10.1.  The 49.9 ohm input termination makes the DAC's",
+    "+-1 V into 50 ohm the full +-10 V output.  PD from Pmod IO1 (1 k, 3.3 k to ground): high = on, in about 0.1 ms.  Pulse it."
    ],
    "top_pour": false,
    "fine": false,
@@ -1244,52 +1244,48 @@
     },
     {
      "ref": "U201",
-     "key": "THS3491",
-     "value": "THS3491",
-     "x": 12.0,
-     "y": 8.5,
+     "key": "THS3095",
+     "value": "THS3095",
+     "x": 14.15,
+     "y": 6.9,
      "rot": 0,
      "pins": {
-      "1": "/h2_FBO",
-      "3": "/h2_INN",
-      "4": "/h2_IN",
-      "5": "GND",
-      "7": "-15V",
-      "8": "-15V",
-      "10": "/h2_OUT",
-      "11": "/h2_OUT",
-      "13": "+15V",
-      "14": "+15V",
-      "16": "/h2_PD",
-      "17": "GND"
+      "1": "GND",
+      "2": "/h2_INN",
+      "3": "/h2_IN",
+      "4": "-14V",
+      "6": "/h2_OUT",
+      "7": "+14V",
+      "8": "/h2_PD",
+      "9": "GND"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "R201",
-     "key": "R0402 698R",
-     "value": "698",
-     "x": 9.3,
-     "y": 8.25,
+     "key": "R0402 866R",
+     "value": "866",
+     "x": 8.9,
+     "y": 5.35,
      "rot": 90,
      "pins": {
       "1": "/h2_INN",
-      "2": "/h2_FBO"
+      "2": "/h2_OUT"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "R202",
-     "key": "R0402 75R",
-     "value": "75",
-     "x": 7.8,
-     "y": 8.9,
-     "rot": 0,
+     "key": "R0402 95.3R",
+     "value": "95.3",
+     "x": 9.95,
+     "y": 5.35,
+     "rot": 90,
      "pins": {
-      "1": "GND",
-      "2": "/h2_INN"
+      "1": "/h2_INN",
+      "2": "GND"
      },
      "label": null,
      "hide_value": false
@@ -1299,7 +1295,7 @@
      "key": "R0402 49.9R",
      "value": "49.9",
      "x": 6.0,
-     "y": 11.3,
+     "y": 10.4,
      "rot": 90,
      "pins": {
       "1": "GND",
@@ -1312,12 +1308,12 @@
      "ref": "C201",
      "key": "C0402 100nF",
      "value": "100n",
-     "x": 13.6,
-     "y": 5.0,
+     "x": 18.36,
+     "y": 5.1,
      "rot": 270,
      "pins": {
       "1": "GND",
-      "2": "+15V"
+      "2": "+14V"
      },
      "label": null,
      "hide_value": false
@@ -1326,12 +1322,12 @@
      "ref": "C202",
      "key": "C0805 10uF",
      "value": "10u",
-     "x": 16.0,
-     "y": 4.9,
-     "rot": 270,
+     "x": 17.7,
+     "y": 2.35,
+     "rot": 0,
      "pins": {
       "1": "GND",
-      "2": "+15V"
+      "2": "+14V"
      },
      "label": null,
      "hide_value": false
@@ -1340,12 +1336,12 @@
      "ref": "C203",
      "key": "C0402 100nF",
      "value": "100n",
-     "x": 11.2,
-     "y": 11.6,
-     "rot": 90,
+     "x": 10.7,
+     "y": 10.4,
+     "rot": 0,
      "pins": {
       "1": "GND",
-      "2": "-15V"
+      "2": "-14V"
      },
      "label": null,
      "hide_value": false
@@ -1359,17 +1355,17 @@
      "rot": 0,
      "pins": {
       "1": "GND",
-      "2": "-15V"
+      "2": "-14V"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "R204",
-     "key": "R0402 10k",
-     "value": "10k",
-     "x": 9.7,
-     "y": 5.6,
+     "key": "R0402 3.3k",
+     "value": "3.3k",
+     "x": 14.4,
+     "y": 3.5,
      "rot": 0,
      "pins": {
       "1": "GND",
@@ -1380,14 +1376,14 @@
     },
     {
      "ref": "R205",
-     "key": "R0402 4.7k",
-     "value": "4.7k",
-     "x": 11.25,
-     "y": 4.3,
-     "rot": 90,
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 13.0,
+     "y": 2.2,
+     "rot": 0,
      "pins": {
-      "1": "/h2_PD",
-      "2": "/PMOD1"
+      "1": "/PMOD1",
+      "2": "/h2_PD"
      },
      "label": null,
      "hide_value": false
@@ -1395,32 +1391,19 @@
    ],
    "wires": [
     [
-     "GND",
+     "/h2_INN",
      [
       [
        "U201",
-       "5"
-      ],
-      [
-       11.25,
-       9.3
-      ]
-     ],
-     0.15,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "/h2_FBO",
-     [
-      [
-       "U201",
-       "1"
-      ],
-      [
-       "R201",
        "2"
+      ],
+      [
+       9.95,
+       6.265
+      ],
+      [
+       8.9,
+       5.835
       ]
      ],
      0.2,
@@ -1432,11 +1415,11 @@
      "/h2_INN",
      [
       [
-       "U201",
-       "3"
+       9.95,
+       6.265
       ],
       [
-       "R201",
+       "R202",
        "1"
       ]
      ],
@@ -1446,21 +1429,63 @@
      false
     ],
     [
-     "/h2_INN",
+     "GND",
      [
       [
        "R202",
        "2"
       ],
       [
-       9.3,
-       8.9
+       "U201",
+       "1"
       ]
      ],
      0.2,
      "F.Cu",
      true,
      false
+    ],
+    [
+     "/h2_OUT",
+     [
+      [
+       "R201",
+       "2"
+      ],
+      [
+       8.9,
+       3.8
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h2_OUT",
+     [
+      [
+       18.1,
+       7.535
+      ],
+      [
+       16.915,
+       6.35
+      ],
+      [
+       11.45,
+       6.35
+      ],
+      [
+       8.9,
+       3.8
+      ]
+     ],
+     0.2,
+     "B.Cu",
+     false,
+     true
     ],
     [
      "/h2_IN",
@@ -1471,19 +1496,23 @@
       ],
       [
        4.75,
-       10.3
+       9.4
       ],
       [
-       9.9,
-       10.3
+       8.3,
+       9.4
       ],
       [
-       10.4,
-       9.8
+       9.5,
+       8.2
+      ],
+      [
+       9.5,
+       7.535
       ],
       [
        "U201",
-       "4"
+       "3"
       ]
      ],
      0.25,
@@ -1496,7 +1525,7 @@
      [
       [
        6.0,
-       10.3
+       9.4
       ],
       [
        "R203",
@@ -1513,40 +1542,19 @@
      [
       [
        "U201",
-       "11"
+       "6"
       ],
       [
-       13.875,
-       8.25
+       18.1,
+       7.535
       ],
       [
-       13.875,
-       8.75
-      ],
-      [
-       "U201",
-       "10"
-      ]
-     ],
-     0.25,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "/h2_OUT",
-     [
-      [
-       13.875,
-       8.5
-      ],
-      [
-       14.6,
-       8.5
+       18.1,
+       9.25
       ],
       [
        15.25,
-       9.15
+       12.1
       ],
       [
        "J202",
@@ -1559,66 +1567,57 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        "U201",
-       "14"
+       "7"
       ],
       [
-       12.25,
-       6.0
+       19.335,
+       6.265
       ],
       [
        19.6,
        6.0
       ]
      ],
-     0.25,
+     0.4,
      "F.Cu",
      true,
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
-       "U201",
-       "13"
-      ],
-      [
-       12.75,
-       6.0
-      ]
-     ],
-     0.25,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "+15V",
-     [
-      [
-       13.6,
-       6.0
+       18.36,
+       6.265
       ],
       [
        "C201",
        "2"
       ]
      ],
-     0.25,
+     0.3,
      "F.Cu",
      true,
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
-       16.0,
+       19.6,
        6.0
+      ],
+      [
+       19.2,
+       5.6
+      ],
+      [
+       19.2,
+       2.9
       ],
       [
        "C202",
@@ -1631,61 +1630,36 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        "U201",
-       "7"
+       "4"
       ],
       [
-       12.25,
-       10.75
-      ],
-      [
-       11.2,
-       10.8
+       11.5875,
+       9.8
       ],
       [
        "C203",
        "2"
       ]
      ],
-     0.25,
+     0.4,
      "F.Cu",
      true,
      false
     ],
     [
-     "-15V",
-     [
-      [
-       "U201",
-       "8"
-      ],
-      [
-       12.75,
-       10.6
-      ],
-      [
-       12.25,
-       10.6
-      ]
-     ],
-     0.25,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "-15V",
+     "-14V",
      [
       [
        "C203",
        "2"
       ],
       [
-       9.55,
-       11.12
+       11.0,
+       11.0
       ],
       [
        "C204",
@@ -1698,7 +1672,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        "C204",
@@ -1719,11 +1693,15 @@
      [
       [
        "U201",
-       "16"
+       "8"
       ],
       [
-       11.25,
-       5.6
+       15.9,
+       4.2
+      ],
+      [
+       15.2,
+       3.5
       ],
       [
        "R204",
@@ -1739,12 +1717,20 @@
      "/h2_PD",
      [
       [
-       11.25,
-       5.6
+       14.885,
+       3.5
+      ],
+      [
+       14.885,
+       2.4
+      ],
+      [
+       14.685,
+       2.2
       ],
       [
        "R205",
-       "1"
+       "2"
       ]
      ],
      0.15,
@@ -1760,8 +1746,16 @@
        0.6
       ],
       [
+       11.25,
+       1.6
+      ],
+      [
+       11.85,
+       2.2
+      ],
+      [
        "R205",
-       "2"
+       "1"
       ]
      ],
      0.15,
@@ -1772,13 +1766,25 @@
    ],
    "vias": [
     [
-     "+15V",
+     "/h2_OUT",
+     8.9,
+     3.8,
+     true
+    ],
+    [
+     "/h2_OUT",
+     18.1,
+     7.535,
+     true
+    ],
+    [
+     "+14V",
      19.6,
      6.0,
      false
     ],
     [
-     "-15V",
+     "-14V",
      9.55,
      13.75,
      false
@@ -1796,27 +1802,11 @@
     [
      [
       "U201",
-      "17"
+      "9"
      ],
      [
-      11.6,
-      8.1
-     ],
-     [
-      0,
-      0
-     ],
-     0.15,
-     true
-    ],
-    [
-     [
-      "U201",
-      "17"
-     ],
-     [
-      12.4,
-      8.1
+      13.15,
+      4.8500000000000005
      ],
      [
       0,
@@ -1828,11 +1818,11 @@
     [
      [
       "U201",
-      "17"
+      "9"
      ],
      [
-      11.6,
-      8.9
+      14.15,
+      4.8500000000000005
      ],
      [
       0,
@@ -1844,11 +1834,139 @@
     [
      [
       "U201",
-      "17"
+      "9"
      ],
      [
-      12.4,
-      8.9
+      15.15,
+      4.8500000000000005
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      14.15,
+      5.800000000000001
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      13.39,
+      6.9
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      14.15,
+      6.9
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      14.91,
+      6.9
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      14.15,
+      7.95
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      13.15,
+      8.95
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      14.15,
+      8.95
+     ],
+     [
+      0,
+      0
+     ],
+     0.15,
+     true
+    ],
+    [
+     [
+      "U201",
+      "9"
+     ],
+     [
+      15.15,
+      8.95
      ],
      [
       0,
@@ -1860,17 +1978,17 @@
     [
      [
       "R202",
-      "1"
+      "2"
      ],
      [
-      6.4,
-      8.9
+      9.95,
+      3.8
      ],
      [
       0,
       0
      ],
-     0.25,
+     0.2,
      true
     ],
     [
@@ -1880,7 +1998,7 @@
      ],
      [
       6.0,
-      12.7
+      11.8
      ],
      [
       0,
@@ -1895,8 +2013,8 @@
       "1"
      ],
      [
-      13.6,
-      3.9
+      18.36,
+      3.8
      ],
      [
       0,
@@ -1911,8 +2029,8 @@
       "1"
      ],
      [
-      16.0,
-      2.6
+      16.75,
+      3.75
      ],
      [
       0,
@@ -1927,14 +2045,14 @@
       "1"
      ],
      [
-      11.2,
-      13.0
+      9.3,
+      10.4
      ],
      [
       0,
       0
      ],
-     0.2,
+     0.25,
      true
     ],
     [
@@ -1959,8 +2077,8 @@
       "1"
      ],
      [
-      8.3,
-      5.6
+      12.8,
+      3.5
      ],
      [
       0,
@@ -2120,6 +2238,20 @@
      "hide_value": false
     },
     {
+     "ref": "R901",
+     "key": "R0402 100k",
+     "value": "100k",
+     "x": 3.0,
+     "y": 5.3,
+     "rot": 0,
+     "pins": {
+      "1": "/PMOD8",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "C901",
      "key": "C0402 1uF",
      "value": "1u",
@@ -2148,7 +2280,7 @@
      "hide_value": false
     },
     {
-     "ref": "R901",
+     "ref": "R902",
      "key": "R0402 680R",
      "value": "680",
      "x": 6.35,
@@ -2235,7 +2367,7 @@
      "hide_value": false
     },
     {
-     "ref": "R902",
+     "ref": "R903",
      "key": "R0402 10k",
      "value": "10k",
      "x": 11.6,
@@ -2249,7 +2381,7 @@
      "hide_value": false
     },
     {
-     "ref": "R903",
+     "ref": "R904",
      "key": "R0402 10k",
      "value": "10k",
      "x": 12.65,
@@ -2263,7 +2395,7 @@
      "hide_value": false
     },
     {
-     "ref": "R904",
+     "ref": "R905",
      "key": "R0402 240R",
      "value": "240",
      "x": 13.6,
@@ -2277,7 +2409,7 @@
      "hide_value": false
     },
     {
-     "ref": "R905",
+     "ref": "R906",
      "key": "R0402 27R",
      "value": "27",
      "x": 11.05,
@@ -2319,7 +2451,7 @@
      "hide_value": false
     },
     {
-     "ref": "R906",
+     "ref": "R907",
      "key": "R0402 49.9R",
      "value": "49.9",
      "x": 16.6,
@@ -2404,6 +2536,27 @@
      false
     ],
     [
+     "/PMOD8",
+     [
+      [
+       "U901",
+       "3"
+      ],
+      [
+       2.0625,
+       4.9
+      ],
+      [
+       "R901",
+       "1"
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
      "/h9_VS",
      [
       [
@@ -2465,7 +2618,7 @@
        4.9
       ],
       [
-       "R901",
+       "R902",
        "1"
       ]
      ],
@@ -2495,7 +2648,7 @@
      "/h9_IN",
      [
       [
-       "R901",
+       "R902",
        "2"
       ],
       [
@@ -2630,7 +2783,7 @@
        4.75
       ],
       [
-       "R902",
+       "R903",
        "1"
       ]
      ],
@@ -2643,7 +2796,7 @@
      "/h9_IN2",
      [
       [
-       "R903",
+       "R904",
        "2"
       ],
       [
@@ -2664,7 +2817,7 @@
      "/h9_VS",
      [
       [
-       "R902",
+       "R903",
        "2"
       ],
       [
@@ -2697,7 +2850,7 @@
        10.2
       ],
       [
-       "R904",
+       "R905",
        "2"
       ]
      ],
@@ -2718,7 +2871,7 @@
        10.2
       ],
       [
-       "R904",
+       "R905",
        "1"
       ]
      ],
@@ -2739,7 +2892,7 @@
        10.2
       ],
       [
-       "R905",
+       "R906",
        "1"
       ]
      ],
@@ -2752,7 +2905,7 @@
      "/h9_CG",
      [
       [
-       "R905",
+       "R906",
        "2"
       ],
       [
@@ -2794,7 +2947,7 @@
        "2"
       ],
       [
-       "R906",
+       "R907",
        "1"
       ]
      ],
@@ -2807,7 +2960,7 @@
      "/h9_OUT",
      [
       [
-       "R906",
+       "R907",
        "2"
       ],
       [
@@ -3005,6 +3158,22 @@
     ],
     [
      [
+      "R901",
+      "2"
+     ],
+     [
+      4.3,
+      5.3
+     ],
+     [
+      0,
+      0
+     ],
+     0.2,
+     true
+    ],
+    [
+     [
       "C901",
       "2"
      ],
@@ -3069,7 +3238,7 @@
     ],
     [
      [
-      "R903",
+      "R904",
       "1"
      ],
      [
@@ -3135,7 +3304,7 @@
    "texts": [
     [
      1.0,
-     6.3,
+     6.95,
      "h9",
      1.2,
      0.2,
@@ -3144,7 +3313,7 @@
     ],
     [
      1.0,
-     7.8,
+     8.4,
      "Noise",
      0.8,
      0.15,
@@ -3191,7 +3360,8 @@
     "A 50 ohm resistive bridge: D from DRIVE, 49.9 ohm to A (the DUT jack) and 49.9 + 49.9 ohm from D to ground with B between.",
     "A - B = B x Gamma.  OPA810 U1 at gain 2 on B gives INC; U2, +IN on A and 499 / 499 ohm from U1's output, gives 2 A - 2 B,",
     "REFL; each leaves through 49.9 ohm, so into the host's 50 ohm inputs REFL / INC = Gamma, magnitude and phase.  Calibrate",
-    "with an open, a short and a 50 ohm load on DUT (three complex numbers per frequency), then match an NMR probe or an antenna."
+    "with an open, a short and a 50 ohm load on DUT (three complex numbers per frequency), then match an NMR probe or an antenna.",
+    "DRIVE is 100 ohm with DUT open, 50 ohm matched, 33 ohm shorted: its level moves with the DUT, and INC with it."
    ],
    "top_pour": false,
    "fine": false,
@@ -3201,7 +3371,7 @@
      "label": "DRIVE",
      "net": "/h7_DRV",
      "role": "in",
-     "limit": "+-1 V into 50 ohm",
+     "limit": "+-1 V from 50 ohm",
      "ref": "J701",
      "x": 4.75,
      "y": 4.75,
@@ -4427,7 +4597,7 @@
    "id": "h1",
    "idx": 1,
    "name": "power",
-   "subtitle": "USB-C 5 V in: +5, -5, +15, -15 out",
+   "subtitle": "USB-C 5 V in: +5, -5, +14, -14 out",
    "sections": [],
    "cells": [
     [
@@ -4444,10 +4614,10 @@
    "y0": 29.25,
    "w": 41.5,
    "h": 20.0,
-   "result": "+5 V from the USB-C (up to 2 A), -5 V at 200 mA, +15 V and -15 V at about 150 mA each for the pulse amplifier; green: 5 V in, red: -5 V up, yellow: +15 V up",
+   "result": "+5 V from the USB-C (up to 2 A), -5 V at 200 mA, +14 V and -14 V at about 100 mA each for the pulse amplifier, all on a socket for a meter; green: 5 V in, red: -5 V up, yellow: +14 V up",
    "notes": [
-    "USB-C power only (5.1 k on each CC).  The TPS65131 runs both converters at 1.25 MHz with power-save off (quieter);",
-    "+15 V = 1.213 V x (1 + 1 M / 88.7 k) = 14.9 V, -15 V = -1.213 V x 1.3 M / 105 k = -15.0 V.  Only h2 draws them, through",
+    "USB-C power only (5.1 k on each CC).  The TPS65130 runs both converters at 1.25 MHz with power-save off (quieter);",
+    "+14 V = 1.213 V x (1 + 1 M / 95.3 k) = 13.9 V, -14 V = -1.213 V x 1 M / 86.6 k = -14.0 V.  Only h2 draws them, through",
     "two back-side tracks; everything else runs from +5 V and the LM2776's -5 V (200 mA: h3, h7 and h9 draw about 30)."
    ],
    "top_pour": false,
@@ -4456,8 +4626,8 @@
    "parts": [
     {
      "ref": "U101",
-     "key": "TPS65131",
-     "value": "TPS65131",
+     "key": "TPS65130",
+     "value": "TPS65130",
      "x": 10.0,
      "y": 9.5,
      "rot": 180,
@@ -4475,14 +4645,14 @@
       "11": "GND",
       "13": "/h1_SWN",
       "14": "/h1_SWN",
-      "15": "-15V",
+      "15": "-14V",
       "16": "/h1_FBN",
       "17": "/h1_VREF",
       "18": "/h1_CN",
       "19": "GND",
       "21": "/h1_CP",
       "22": "/h1_FBP",
-      "23": "+15V",
+      "23": "+14V",
       "25": "GND"
      },
      "label": null,
@@ -4511,7 +4681,7 @@
      "rot": 0,
      "pins": {
       "1": "/h1_SWN",
-      "2": "-15V"
+      "2": "-14V"
      },
      "label": null,
      "hide_value": false
@@ -4524,7 +4694,7 @@
      "y": 3.0,
      "rot": 90,
      "pins": {
-      "1": "-15V",
+      "1": "-14V",
       "2": "GND"
      },
      "label": null,
@@ -4538,7 +4708,7 @@
      "y": 3.0,
      "rot": 90,
      "pins": {
-      "1": "-15V",
+      "1": "-14V",
       "2": "GND"
      },
      "label": null,
@@ -4552,11 +4722,28 @@
      "y": 3.0,
      "rot": 90,
      "pins": {
-      "1": "-15V",
+      "1": "-14V",
       "2": "GND"
      },
      "label": null,
      "hide_value": false
+    },
+    {
+     "ref": "J101",
+     "key": "HDR5",
+     "value": "rails",
+     "x": 20.05,
+     "y": 2.3,
+     "rot": 90,
+     "pins": {
+      "1": "+14V",
+      "2": "+5V",
+      "3": "GND",
+      "4": "-5V",
+      "5": "-14V"
+     },
+     "label": null,
+     "hide_value": true
     },
     {
      "ref": "C104",
@@ -4588,8 +4775,8 @@
     },
     {
      "ref": "R101",
-     "key": "R0402 105k",
-     "value": "105k",
+     "key": "R0402 86.6k",
+     "value": "86.6k",
      "x": 6.3,
      "y": 10.0,
      "rot": 90,
@@ -4602,13 +4789,13 @@
     },
     {
      "ref": "R102",
-     "key": "R0402 1.3M",
-     "value": "1.3M",
+     "key": "R0402 1M",
+     "value": "1M",
      "x": 4.6,
      "y": 8.9,
      "rot": 0,
      "pins": {
-      "1": "-15V",
+      "1": "-14V",
       "2": "/h1_FBN"
      },
      "label": null,
@@ -4622,7 +4809,7 @@
      "y": 7.8,
      "rot": 0,
      "pins": {
-      "1": "-15V",
+      "1": "-14V",
       "2": "/h1_FBN"
      },
      "label": null,
@@ -4692,7 +4879,7 @@
      "y": 8.6,
      "rot": 180,
      "pins": {
-      "1": "+15V",
+      "1": "+14V",
       "2": "/h1_SWP"
      },
      "label": null,
@@ -4706,7 +4893,7 @@
      "y": 8.6,
      "rot": 0,
      "pins": {
-      "1": "+15V",
+      "1": "+14V",
       "2": "GND"
      },
      "label": null,
@@ -4720,7 +4907,7 @@
      "y": 10.6,
      "rot": 0,
      "pins": {
-      "1": "+15V",
+      "1": "+14V",
       "2": "GND"
      },
      "label": null,
@@ -4734,7 +4921,7 @@
      "y": 12.6,
      "rot": 0,
      "pins": {
-      "1": "+15V",
+      "1": "+14V",
       "2": "GND"
      },
      "label": null,
@@ -4756,8 +4943,8 @@
     },
     {
      "ref": "R104",
-     "key": "R0402 88.7k",
-     "value": "88.7k",
+     "key": "R0402 95.3k",
+     "value": "95.3k",
      "x": 9.1,
      "y": 15.9,
      "rot": 0,
@@ -4777,7 +4964,7 @@
      "rot": 0,
      "pins": {
       "1": "/h1_FBP",
-      "2": "+15V"
+      "2": "+14V"
      },
      "label": null,
      "hide_value": false
@@ -4791,7 +4978,7 @@
      "rot": 0,
      "pins": {
       "1": "/h1_FBP",
-      "2": "+15V"
+      "2": "+14V"
      },
      "label": null,
      "hide_value": false
@@ -4804,7 +4991,7 @@
      "y": 15.6,
      "rot": 0,
      "pins": {
-      "1": "+15V",
+      "1": "+14V",
       "2": "/h1_LEDY"
      },
      "label": null,
@@ -4813,7 +5000,7 @@
     {
      "ref": "LED101",
      "key": "LED_Y",
-     "value": "+15V",
+     "value": "+14V",
      "x": 21.0,
      "y": 17.8,
      "rot": 0,
@@ -4825,7 +5012,7 @@
      "hide_value": false
     },
     {
-     "ref": "J101",
+     "ref": "J102",
      "key": "USBC",
      "value": "USB-C",
      "x": 46.8,
@@ -5188,7 +5375,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        "D101",
@@ -5209,7 +5396,53 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
+     [
+      [
+       17.2,
+       4.3
+      ],
+      [
+       17.55,
+       3.95
+      ],
+      [
+       29.6,
+       3.95
+      ],
+      [
+       30.21,
+       3.34
+      ],
+      [
+       "J101",
+       "5"
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "-5V",
+     [
+      [
+       "J101",
+       "4"
+      ],
+      [
+       27.67,
+       -0.75
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "-14V",
      [
       [
        "D101",
@@ -5226,7 +5459,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        "U101",
@@ -5344,7 +5577,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        "R102",
@@ -5369,7 +5602,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        3.4,
@@ -5386,7 +5619,7 @@
      false
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        3.4,
@@ -5415,7 +5648,7 @@
      true
     ],
     [
-     "-15V",
+     "-14V",
      [
       [
        7.25,
@@ -5684,7 +5917,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        "D102",
@@ -5705,7 +5938,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        20.05,
@@ -5802,7 +6035,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        "R105",
@@ -5827,7 +6060,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        12.9,
@@ -5844,7 +6077,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        "U101",
@@ -5865,7 +6098,7 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        11.1,
@@ -5890,7 +6123,7 @@
      true
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        12.9,
@@ -5915,7 +6148,7 @@
      true
     ],
     [
-     "+15V",
+     "+14V",
      [
       [
        20.05,
@@ -5964,7 +6197,7 @@
      "GND",
      [
       [
-       "J101",
+       "J102",
        "A1"
       ],
       [
@@ -5981,7 +6214,7 @@
      "GND",
      [
       [
-       "J101",
+       "J102",
        "B1"
       ],
       [
@@ -5998,7 +6231,7 @@
      "/h1_CC1",
      [
       [
-       "J101",
+       "J102",
        "A5"
       ],
       [
@@ -6023,7 +6256,7 @@
      "/h1_CC2",
      [
       [
-       "J101",
+       "J102",
        "B5"
       ],
       [
@@ -6048,7 +6281,7 @@
      "/h1_VBUS",
      [
       [
-       "J101",
+       "J102",
        "B9"
       ],
       [
@@ -6065,7 +6298,7 @@
      "/h1_VBUS",
      [
       [
-       "J101",
+       "J102",
        "A9"
       ],
       [
@@ -6172,10 +6405,153 @@
      false
     ],
     [
+     "+5V",
+     [
+      [
+       "U102",
+       "4"
+      ],
+      [
+       30.6,
+       13.55
+      ],
+      [
+       30.6,
+       10.3
+      ],
+      [
+       "C115",
+       "1"
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h1_CAPP",
+     [
+      [
+       "U102",
+       "5"
+      ],
+      [
+       29.75,
+       12.6
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h1_CAPP",
+     [
+      [
+       29.75,
+       12.6
+      ],
+      [
+       29.75,
+       15.25
+      ],
+      [
+       28.45,
+       16.55
+      ]
+     ],
+     0.4,
+     "B.Cu",
+     false,
+     false
+    ],
+    [
+     "/h1_CAPP",
+     [
+      [
+       28.45,
+       16.55
+      ],
+      [
+       "C116",
+       "2"
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h1_CAPN",
+     [
+      [
+       "U102",
+       "6"
+      ],
+      [
+       29.75,
+       11.65
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h1_CAPN",
+     [
+      [
+       29.75,
+       11.65
+      ],
+      [
+       29.1,
+       11.0
+      ],
+      [
+       27.0,
+       11.0
+      ],
+      [
+       26.55,
+       11.45
+      ],
+      [
+       26.55,
+       16.55
+      ]
+     ],
+     0.4,
+     "B.Cu",
+     false,
+     false
+    ],
+    [
+     "/h1_CAPN",
+     [
+      [
+       26.55,
+       16.55
+      ],
+      [
+       "C116",
+       "1"
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
      "-5V",
      [
       [
-       24.1,
+       23.86,
        17.6
       ],
       [
@@ -6200,11 +6576,11 @@
      "-5V",
      [
       [
-       24.1,
+       23.86,
        17.6
       ],
       [
-       24.1,
+       23.86,
        -0.75
       ]
      ],
@@ -6284,25 +6660,31 @@
    ],
    "vias": [
     [
-     "-15V",
+     "-5V",
+     27.67,
+     -0.75,
+     false
+    ],
+    [
+     "-14V",
      11.95,
      4.3,
      true
     ],
     [
-     "-15V",
+     "-14V",
      11.15,
      5.7,
      false
     ],
     [
-     "-15V",
+     "-14V",
      7.25,
      9.25,
      true
     ],
     [
-     "-15V",
+     "-14V",
      3.4,
      6.9,
      true
@@ -6326,25 +6708,25 @@
      false
     ],
     [
-     "+15V",
+     "+14V",
      20.05,
      13.6,
      false
     ],
     [
-     "+15V",
+     "+14V",
      20.05,
      7.2,
      false
     ],
     [
-     "+15V",
+     "+14V",
      12.9,
      17.7,
      true
     ],
     [
-     "+15V",
+     "+14V",
      11.1,
      12.85,
      true
@@ -6356,8 +6738,32 @@
      false
     ],
     [
+     "/h1_CAPP",
+     29.75,
+     12.6,
+     false
+    ],
+    [
+     "/h1_CAPP",
+     28.45,
+     16.55,
+     false
+    ],
+    [
+     "/h1_CAPN",
+     29.75,
+     11.65,
+     false
+    ],
+    [
+     "/h1_CAPN",
+     26.55,
+     16.55,
+     false
+    ],
+    [
      "-5V",
-     24.1,
+     23.86,
      17.6,
      false
     ],
@@ -6385,48 +6791,6 @@
       [
        "U102",
        "4"
-      ]
-     ],
-     0.35
-    ],
-    [
-     "/h1_CAPP",
-     [
-      [
-       "U102",
-       "5"
-      ],
-      [
-       "C116",
-       "2"
-      ]
-     ],
-     0.35
-    ],
-    [
-     "/h1_CAPN",
-     [
-      [
-       "U102",
-       "6"
-      ],
-      [
-       "C116",
-       "1"
-      ]
-     ],
-     0.35
-    ],
-    [
-     "+5V",
-     [
-      [
-       "U102",
-       "4"
-      ],
-      [
-       "C115",
-       "1"
       ]
      ],
      0.35
@@ -6869,6 +7233,51 @@
    ],
    "texts": [
     [
+     20.05,
+     0.15,
+     "+14",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
+    [
+     22.59,
+     0.15,
+     "+5",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
+    [
+     25.130000000000003,
+     0.15,
+     "G",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
+    [
+     27.67,
+     0.15,
+     "-5",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
+    [
+     30.21,
+     0.15,
+     "-14",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
+    [
      34.5,
      18.6,
      "h1 power",
@@ -6880,7 +7289,7 @@
     [
      1.2,
      18.6,
-     "+-15 V",
+     "+-14 V",
      0.8,
      0.15,
      "left",
@@ -6895,7 +7304,7 @@
    "voids": [],
    "back": [
     "USB-C 5 V only",
-    "+-15 V reach h2 only",
+    "+-14 V 100 mA, h2 only",
     "-5 V 200 mA"
    ],
    "back_plot": null
@@ -8507,6 +8916,15 @@
      0.15,
      "left",
      0
+    ],
+    [
+     31.0,
+     0.1,
+     "HIGH-Z",
+     0.8,
+     0.15,
+     "left",
+     0
     ]
    ],
    "infos": [],
@@ -8544,12 +8962,12 @@
    "y0": 50.75,
    "w": 41.5,
    "h": 20.0,
-   "result": "0-100 mA from 0-1 V on SET, about 10 kHz of loop bandwidth; IO5 blanks it in about 1 us; RF from about 20 MHz to 3 GHz rides on the current",
+   "result": "0-100 mA from 0-1 V on SET while Pmod IO5 is high, and dark otherwise (no host, a released line); on and off in about 1 us; about 10 kHz of loop bandwidth; RF from about 20 MHz to 3 GHz rides on the current",
    "notes": [
-    "A high-side current source: REF = VS - SET (OPA810 and a 2N7002 through 1 k / 1 k), OPA810 holds the AO3401's source at",
+    "A high-side current source: REF = VS - SET (OPA365 and a 2N7002 through 1 k / 1 k), OPA365 holds the AO3401's source at",
     "REF so 10 ohm carries SET / 10 ohm, 100 mA per volt (start a VCSEL at a few millivolts).  The drain feeds the diode through",
-    "330 nH + 27 nH; RF IN joins through 100 pF + 47 ohm: the modulation for a rubidium CPT clock (3.4 GHz) or NV ODMR.  IO5 high",
-    "shorts the drain (the AO3400) for pulses.  MON = the diode's voltage / 200 into 50 ohm: with SET swept, its I-V curve."
+    "330 nH + 27 nH; RF IN joins through 100 pF + 47 ohm: the modulation for a rubidium CPT clock (3.4 GHz) or NV ODMR.  An AO3400",
+    "shorts the drain to ground unless IO5 is high.  MON = the diode's voltage / 200 into 50 ohm: with SET swept, its I-V curve."
    ],
    "top_pour": false,
    "fine": false,
@@ -8572,7 +8990,7 @@
      "label": "MON",
      "net": "/h10_MON",
      "role": "out",
-     "limit": "",
+     "limit": "into 50 ohm: 1/200",
      "ref": "J1002",
      "x": 15.25,
      "y": 15.25,
@@ -8738,8 +9156,8 @@
     },
     {
      "ref": "U1001",
-     "key": "OPA810",
-     "value": "OPA810",
+     "key": "OPA365",
+     "value": "OPA365",
      "x": 13.2,
      "y": 6.9,
      "rot": 270,
@@ -8812,8 +9230,8 @@
     },
     {
      "ref": "U1002",
-     "key": "OPA810",
-     "value": "OPA810",
+     "key": "OPA365",
+     "value": "OPA365",
      "x": 25.6,
      "y": 12.4,
      "rot": 270,
@@ -8920,7 +9338,7 @@
      "y": 2.0,
      "rot": 0,
      "pins": {
-      "1": "/PMOD5",
+      "1": "/h10_BLK",
       "2": "GND",
       "3": "/h10_ID"
      },
@@ -9012,15 +9430,44 @@
      "hide_value": false
     },
     {
+     "ref": "Q1005",
+     "key": "NFET",
+     "value": "AO3400A",
+     "x": 18.0,
+     "y": 3.3,
+     "rot": 0,
+     "pins": {
+      "1": "/PMOD5",
+      "2": "GND",
+      "3": "/h10_BLK"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "R1010",
-     "key": "R0402 100k",
-     "value": "100k",
-     "x": 22.0,
-     "y": 1.2,
+     "key": "R0402 2.2k",
+     "value": "2.2k",
+     "x": 15.55,
+     "y": 3.3,
      "rot": 270,
      "pins": {
       "1": "/PMOD5",
       "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R1011",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 21.0,
+     "y": 3.4,
+     "rot": 270,
+     "pins": {
+      "1": "/h10_BLK",
+      "2": "/h10_VS"
      },
      "label": null,
      "hide_value": false
@@ -9767,6 +10214,23 @@
       ],
       [
        30.2,
+       18.4
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h10_MON",
+     [
+      [
+       30.2,
+       18.4
+      ],
+      [
+       30.2,
        19.6
       ],
       [
@@ -9784,22 +10248,18 @@
      ],
      0.25,
      "F.Cu",
-     true,
+     false,
      false
     ],
     [
      "/PMOD5",
      [
       [
-       22.0,
-       0.25
+       14.6,
+       2.35
       ],
       [
-       34.4,
-       0.25
-      ],
-      [
-       "Q1004",
+       "Q1005",
        "1"
       ]
      ],
@@ -9812,8 +10272,8 @@
      "/PMOD5",
      [
       [
-       22.0,
-       0.25
+       15.55,
+       2.35
       ],
       [
        "R1010",
@@ -9822,7 +10282,103 @@
      ],
      0.15,
      "F.Cu",
-     true,
+     false,
+     false
+    ],
+    [
+     "GND",
+     [
+      [
+       "R1010",
+       "2"
+      ],
+      [
+       15.55,
+       4.25
+      ],
+      [
+       "Q1005",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h10_BLK",
+     [
+      [
+       "Q1005",
+       "3"
+      ],
+      [
+       20.6,
+       3.3
+      ],
+      [
+       "R1011",
+       "1"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h10_BLK",
+     [
+      [
+       "R1011",
+       "1"
+      ],
+      [
+       21.0,
+       0.9
+      ],
+      [
+       21.65,
+       0.25
+      ],
+      [
+       34.4,
+       0.25
+      ],
+      [
+       "Q1004",
+       "1"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h10_VS",
+     [
+      [
+       "R1011",
+       "2"
+      ],
+      [
+       21.0,
+       4.3
+      ],
+      [
+       20.4,
+       4.9
+      ],
+      [
+       19.4,
+       4.9
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
      false
     ],
     [
@@ -10019,8 +10575,8 @@
     ],
     [
      "/PMOD5",
-     22.0,
-     0.25,
+     14.6,
+     2.35,
      true
     ],
     [
@@ -10214,14 +10770,14 @@
       "2"
      ],
      [
-      22.0,
-      2.7
+      15.55,
+      4.6
      ],
      [
       0,
       0
      ],
-     0.2,
+     0.25,
      true
     ],
     [
@@ -10259,23 +10815,36 @@
      0.15,
      "left",
      0
+    ],
+    [
+     20.0,
+     16.45,
+     "SET: 100 mA/V",
+     0.8,
+     0.15,
+     "left",
+     0
+    ],
+    [
+     20.0,
+     17.8,
+     "start at mV",
+     0.8,
+     0.15,
+     "left",
+     0
+    ],
+    [
+     24.0,
+     19.6,
+     "IO5 high: LASER ON",
+     0.8,
+     0.15,
+     "center",
+     0
     ]
    ],
-   "infos": [
-    {
-     "lines": [
-      "SET: 100 mA/V",
-      "start at mV"
-     ],
-     "near": [
-      1.2,
-      10.8
-     ],
-     "size": 0.8,
-     "justify": "left",
-     "reach": 30.0
-    }
-   ],
+   "infos": [],
    "titles": [
     "Laser driver"
    ],
@@ -10284,13 +10853,14 @@
    "slots": [],
    "voids": [],
    "back": [
+    "IO5 high: LASER ON",
+    "else dark",
     "SET: 100 mA/V",
     "START A LASER",
     "AT A FEW mV",
     "VCSEL: 30 dB",
     "pad on SET",
-    "RF IN +10 dBm",
-    "IO5 high: off"
+    "RF IN +10 dBm"
    ],
    "back_plot": null
   },
@@ -12079,7 +12649,7 @@
    "id": "h6",
    "idx": 6,
    "name": "VLF loop amplifier",
-   "subtitle": "OPA810 x101",
+   "subtitle": "OPA365 x101",
    "sections": [],
    "cells": [
     [
@@ -12094,7 +12664,7 @@
    "h": 20.0,
    "result": "gain 101 from 1.6 kHz to 160 kHz (the loop's EMF rises with frequency on top): sferics, the Navy's MSK stations near 24 kHz, WWVB at 60 kHz",
    "notes": [
-    "A loop's EMF is N A dB/dt: a 1 m square of 10 turns gives about 1 uV for 1 pT at 20 kHz.  1 uF into an OPA810 at half",
+    "A loop's EMF is N A dB/dt: a 1 m square of 10 turns gives about 1 uV for 1 pT at 20 kHz.  1 uF into an OPA365 at half",
     "the supply (100 k / 100 k), gain 101 (10 k / 100 ohm to ground through 1 uF), 100 pF across 10 k: 1.6 - 160 kHz.  Sferics",
     "(lightning, thousands of kilometres away), NAA's 24 kHz MSK, WWVB's 60 kHz time code.  Two loops at right angles (this and",
     "h5's IN A, or two boards) give a lightning stroke's bearing from the ratio of the two signals."
@@ -12112,7 +12682,7 @@
      "x": 4.75,
      "y": 4.75,
      "label_at": null,
-     "silk": "LOOP",
+     "silk": "LOOP 50K",
      "launch": true
     },
     {
@@ -12204,8 +12774,8 @@
     },
     {
      "ref": "U601",
-     "key": "OPA810",
-     "value": "OPA810",
+     "key": "OPA365",
+     "value": "OPA365",
      "x": 13.2,
      "y": 6.9,
      "rot": 270,
@@ -13149,14 +13719,14 @@
      3
     ]
    ],
-   "supply": "+5 V or 12-18 V",
+   "supply": "+5 V or 6-18 V",
    "x0": 72.25,
    "y0": 72.25,
    "w": 20.0,
    "h": 20.0,
-   "result": "about 1.3 A either way into a coil, PWM on IO6; MON about 1.5 V per amp",
+   "result": "about 1.3 A either way into a coil, PWM on IO6; MON 1.5 V per amp (0.75 V into 50 ohm)",
    "notes": [
-    "DRV8876 in PH/EN mode: IO6 enables (PWM), IO7 the direction; VM = USB or 12-18 V (two B5819W); IPROPI buffered to MON."
+    "DRV8876 in PH/EN mode: IO6 enables (PWM), IO7 the direction.  VM = USB through an LM74700 ideal diode, or 6-18 V through an SS34."
    ],
    "top_pour": false,
    "fine": true,
@@ -13320,8 +13890,8 @@
     },
     {
      "ref": "U402",
-     "key": "OPA810",
-     "value": "OPA810",
+     "key": "OPA365",
+     "value": "OPA365",
      "x": 12.6,
      "y": 6.9,
      "rot": 270,
@@ -13330,7 +13900,7 @@
       "2": "GND",
       "3": "/h4_IP",
       "4": "/h4_MO",
-      "5": "/h4_VM"
+      "5": "/h4_VS"
      },
      "label": null,
      "hide_value": false
@@ -13350,25 +13920,25 @@
      "hide_value": false
     },
     {
-     "ref": "D401",
-     "key": "B5819W",
-     "value": "B5819W",
-     "x": 15.9,
-     "y": 5.0,
+     "ref": "C401",
+     "key": "C0402 100nF",
+     "value": "100n",
+     "x": 15.0,
+     "y": 7.4,
      "rot": 90,
      "pins": {
-      "1": "/h4_VM",
-      "2": "/h4_VS"
+      "1": "/h4_VS",
+      "2": "GND"
      },
      "label": null,
      "hide_value": false
     },
     {
-     "ref": "D402",
-     "key": "B5819W",
-     "value": "B5819W",
-     "x": 18.25,
-     "y": 4.2,
+     "ref": "D401",
+     "key": "SS34",
+     "value": "SS34",
+     "x": 17.5,
+     "y": 3.95,
      "rot": 90,
      "pins": {
       "1": "/h4_VM",
@@ -13378,11 +13948,11 @@
      "hide_value": false
     },
     {
-     "ref": "C401",
+     "ref": "C402",
      "key": "C0805 10uF",
      "value": "10u",
-     "x": 16.6,
-     "y": 8.75,
+     "x": 17.2,
+     "y": 8.7,
      "rot": 0,
      "pins": {
       "1": "GND",
@@ -13392,7 +13962,54 @@
      "hide_value": false
     },
     {
-     "ref": "C402",
+     "ref": "U403",
+     "key": "LM74700",
+     "value": "LM74700",
+     "x": 12.55,
+     "y": 17.55,
+     "rot": 0,
+     "pins": {
+      "1": "/h4_VCAP",
+      "2": "GND",
+      "3": "/h4_VS",
+      "4": "/h4_VM",
+      "5": "/h4_GATE",
+      "6": "/h4_VS"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "Q402",
+     "key": "NFET_30V",
+     "value": "AO3404A",
+     "x": 17.5,
+     "y": 17.55,
+     "rot": 0,
+     "pins": {
+      "1": "/h4_GATE",
+      "2": "/h4_VS",
+      "3": "/h4_VM"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C403",
+     "key": "C0402 100nF",
+     "value": "100n",
+     "x": 15.1,
+     "y": 16.4,
+     "rot": 270,
+     "pins": {
+      "1": "/h4_VCAP",
+      "2": "/h4_VS"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C404",
      "key": "C0402 22nF",
      "value": "22n",
      "x": 17.6,
@@ -13406,7 +14023,7 @@
      "hide_value": false
     },
     {
-     "ref": "C403",
+     "ref": "C405",
      "key": "C0402 100nF",
      "value": "100n",
      "x": 18.6,
@@ -13658,9 +14275,13 @@
       [
        9.0,
        17.3
+      ],
+      [
+       9.35,
+       16.6
       ]
      ],
-     0.3,
+     0.4,
      "F.Cu",
      true,
      false
@@ -13898,6 +14519,27 @@
      false
     ],
     [
+     "/h4_VS",
+     [
+      [
+       "U402",
+       "5"
+      ],
+      [
+       "C401",
+       "1"
+      ],
+      [
+       14.2,
+       8.95
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
      "/h4_VM",
      [
       [
@@ -13905,12 +14547,29 @@
        "1"
       ],
       [
-       15.9,
-       7.3
+       17.5,
+       7.4
       ],
       [
        19.2,
-       7.3
+       7.4
+      ],
+      [
+       19.2,
+       11.5
+      ]
+     ],
+     0.4,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       19.2,
+       11.5
       ],
       [
        19.2,
@@ -13930,52 +14589,320 @@
      "/h4_VM",
      [
       [
-       "D402",
-       "1"
-      ],
-      [
-       18.25,
-       7.3
-      ]
-     ],
-     0.3,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "/h4_VM",
-     [
-      [
-       15.9,
-       7.3
-      ],
-      [
-       "U402",
-       "5"
-      ]
-     ],
-     0.25,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "/h4_VM",
-     [
-      [
-       "C401",
+       "C402",
        "2"
       ],
       [
        19.2,
-       8.75
+       8.7
       ]
      ],
      0.4,
      "F.Cu",
      true,
      false
+    ],
+    [
+     "/h4_VCAP",
+     [
+      [
+       "U403",
+       "1"
+      ],
+      [
+       11.4625,
+       15.75
+      ],
+      [
+       15.0,
+       15.75
+      ],
+      [
+       "C403",
+       "1"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       "U403",
+       "6"
+      ],
+      [
+       12.6,
+       16.6
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       "U403",
+       "6"
+      ],
+      [
+       "C403",
+       "2"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       "U403",
+       "3"
+      ],
+      [
+       12.6,
+       18.5
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_GATE",
+     [
+      [
+       "U403",
+       "5"
+      ],
+      [
+       15.7,
+       17.55
+      ],
+      [
+       16.2,
+       17.05
+      ],
+      [
+       "Q402",
+       "1"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       15.3,
+       18.5
+      ],
+      [
+       "Q402",
+       "2"
+      ]
+     ],
+     0.5,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       9.35,
+       16.6
+      ],
+      [
+       9.0,
+       17.3
+      ],
+      [
+       10.2,
+       18.5
+      ],
+      [
+       15.3,
+       18.5
+      ]
+     ],
+     0.8,
+     "B.Cu",
+     false,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       12.6,
+       18.5
+      ],
+      [
+       13.3,
+       17.8
+      ],
+      [
+       13.3,
+       17.3
+      ],
+      [
+       12.6,
+       16.6
+      ]
+     ],
+     0.2,
+     "B.Cu",
+     false,
+     true
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       "U403",
+       "4"
+      ],
+      [
+       13.7375,
+       19.15
+      ],
+      [
+       18.1,
+       19.15
+      ],
+      [
+       18.4375,
+       18.8
+      ],
+      [
+       "Q402",
+       "3"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       "Q402",
+       "3"
+      ],
+      [
+       18.4375,
+       16.35
+      ]
+     ],
+     0.6,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       18.2,
+       16.35
+      ],
+      [
+       19.0,
+       16.35
+      ]
+     ],
+     0.5,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       18.2,
+       16.35
+      ],
+      [
+       19.0,
+       16.35
+      ],
+      [
+       19.6,
+       15.75
+      ],
+      [
+       19.6,
+       12.9
+      ]
+     ],
+     0.8,
+     "B.Cu",
+     false,
+     false
+    ],
+    [
+     "/h4_VM",
+     [
+      [
+       19.6,
+       12.9
+      ],
+      [
+       19.2,
+       12.9
+      ]
+     ],
+     0.5,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/h4_VS",
+     [
+      [
+       15.3,
+       18.5
+      ],
+      [
+       17.0,
+       16.8
+      ],
+      [
+       17.0,
+       10.3
+      ],
+      [
+       15.65,
+       8.95
+      ],
+      [
+       14.2,
+       8.95
+      ]
+     ],
+     0.25,
+     "B.Cu",
+     false,
+     true
     ],
     [
      "/h4_CPH",
@@ -13989,7 +14916,7 @@
        12.175
       ],
       [
-       "C402",
+       "C404",
        "1"
       ]
      ],
@@ -14010,7 +14937,7 @@
        11.525
       ],
       [
-       "C402",
+       "C404",
        "2"
       ]
      ],
@@ -14031,7 +14958,7 @@
        12.9
       ],
       [
-       "C403",
+       "C405",
        "2"
       ]
      ],
@@ -14044,7 +14971,7 @@
      "/h4_VM",
      [
       [
-       "C403",
+       "C405",
        "1"
       ],
       [
@@ -14066,10 +14993,10 @@
       ],
       [
        21.4,
-       2.55
+       1.95
       ],
       [
-       "D402",
+       "D401",
        "2"
       ]
      ],
@@ -14120,11 +15047,11 @@
       ],
       [
        10.1,
-       19.6
+       19.75
       ],
       [
-       21.9,
-       19.6
+       22.05,
+       19.75
       ],
       [
        23.8,
@@ -14139,48 +15066,6 @@
      "F.Cu",
      true,
      false
-    ],
-    [
-     "/h4_VS",
-     [
-      [
-       "D401",
-       "2"
-      ],
-      [
-       15.9,
-       2.4
-      ]
-     ],
-     0.3,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
-     "/h4_VS",
-     [
-      [
-       9.0,
-       17.3
-      ],
-      [
-       19.6,
-       17.3
-      ],
-      [
-       19.6,
-       2.4
-      ],
-      [
-       15.9,
-       2.4
-      ]
-     ],
-     0.3,
-     "B.Cu",
-     false,
-     true
     ]
    ],
    "vias": [
@@ -14210,6 +15095,12 @@
     ],
     [
      "/h4_VS",
+     9.35,
+     16.6,
+     true
+    ],
+    [
+     "/h4_VS",
      5.9,
      10.9,
      true
@@ -14228,9 +15119,45 @@
     ],
     [
      "/h4_VS",
-     15.9,
-     2.4,
+     14.2,
+     8.95,
      true
+    ],
+    [
+     "/h4_VS",
+     12.6,
+     16.6,
+     true
+    ],
+    [
+     "/h4_VS",
+     12.6,
+     18.5,
+     true
+    ],
+    [
+     "/h4_VS",
+     15.3,
+     18.5,
+     false
+    ],
+    [
+     "/h4_VM",
+     18.2,
+     16.35,
+     false
+    ],
+    [
+     "/h4_VM",
+     19.0,
+     16.35,
+     false
+    ],
+    [
+     "/h4_VM",
+     19.6,
+     12.9,
+     false
     ]
    ],
    "routes": [
@@ -14430,17 +15357,49 @@
     [
      [
       "C401",
+      "2"
+     ],
+     [
+      15.0,
+      6.0
+     ],
+     [
+      0,
+      0
+     ],
+     0.2,
+     true
+    ],
+    [
+     [
+      "C402",
       "1"
      ],
      [
       15.2,
-      9.6
+      9.5
      ],
      [
       0,
       0
      ],
      0.4,
+     true
+    ],
+    [
+     [
+      "U403",
+      "2"
+     ],
+     [
+      12.6,
+      17.55
+     ],
+     [
+      0,
+      0
+     ],
+     0.25,
      true
     ]
    ],
@@ -14480,10 +15439,11 @@
    "slots": [],
    "voids": [],
    "back": [
-    "VM: 18 V max,",
-    "else USB 4.6 V",
+    "VM: 6-18 V,",
+    "else USB 5 V",
     "1.3 A limit",
-    "MON 1.5 V/A"
+    "MON 1.5 V/A,",
+    "0.75 into 50 ohm"
    ],
    "back_plot": null
   }
@@ -14514,7 +15474,7 @@
   [
    96.1,
    73.3,
-   "12-18 V"
+   "6-18 V"
   ]
  ],
  "rail_pours": [
@@ -14567,7 +15527,7 @@
  ],
  "back_wires": [
   [
-   "+15V",
+   "+14V",
    [
     [
      70.8,
@@ -14584,7 +15544,7 @@
    ]
   ],
   [
-   "-15V",
+   "-14V",
    [
     [
      61.9,

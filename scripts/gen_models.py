@@ -144,6 +144,16 @@ def dfn8_2x2():
     return "DFN-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm.wrl", HEAD + box(0, 0, 0.375, 2.0, 2.0, 0.75, BLACK)
 
 
+def so8_powerpad():
+    """KiCad 10 has the footprint (TI's DDA0008B: the THS3095) and not its STEP: the body, eight leads, pin 1's dot."""
+    s = HEAD + box(0, 0, 0.8, 3.9, 4.9, 1.5, BLACK) + prism_z(-1.35, 1.85, 1.54, 1.56, 0.25, GREY)
+    for k in range(4):
+        for sx in (-1, 1):
+            y = 1.905 - 1.27 * k
+            s += box(sx * 2.15, y, 0.55, 0.45, 0.41, 0.2, SILVER) + box(sx * 2.35, y, 0.35, 0.2, 0.41, 0.6, SILVER) + box(sx * 2.7, y, 0.1, 0.7, 0.41, 0.2, SILVER)
+    return "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm.wrl", s
+
+
 def fuse_1812():
     """A 4.5 x 3.2 x 1.0 mm 1812 chip (the PTC) standing in for KiCad's missing STEP file."""
     return "Fuse_1812_4532Metric.wrl", HEAD + box(0, 0, 0.5, 4.5, 3.2, 1.0, (0.85, 0.7, 0.35))
@@ -220,7 +230,7 @@ def filt1206():
 def main():
     os.makedirs(OUT, exist_ok=True)
     makers = [sma_vertical, lambda: dip(2), lambda: dip(4), lambda: dip(6), lambda: dip(8), lambda: kf301(2), lambda: kf301(3), testloop, pmod_plug, led_0805,
-              kcr455, crystal_hc49s, pd70, led_side, pj320a, filt1411, filt2520, slide, wson8_2x2, dfn8_2x2, fuse_1812, l_4x4, qfn32_5x5, lfcsp8_2x3,
+              kcr455, crystal_hc49s, pd70, led_side, pj320a, filt1411, filt2520, slide, wson8_2x2, dfn8_2x2, so8_powerpad, fuse_1812, l_4x4, qfn32_5x5, lfcsp8_2x3,
               udfn6_1510, filt1109, dfn6_1515, qfn24_4x4, cd542, coupler1608, db714, at224, filt1206, barrel_dc005, l_6x6]
     for mk in makers:
         name, body = mk()
