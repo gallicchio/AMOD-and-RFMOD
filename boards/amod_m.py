@@ -69,8 +69,9 @@ def tile_m2():
     The ideal diode (REVB 1.5): an LM74700 and an IRLML0030, its source on +5 V and its drain on VMOT.  Rev A had a
     second SS34 there (up to 0.55 V), so on USB alone VMOT was 4.10-4.9 V: under the DRV8251A's 4.5 V minimum and inside
     its 4.15-4.45 V lockout band (its table 7.3, 7.5).  Now the drop is the LM74700's 20 mV (29 mV at most, its table 6.5)
-    until the FET is fully on, then 27 mohm (40 mohm hot): +5 V is 4.65 V at worst (4.75 V at the USB-C less the fuse), so
-    VMOT is 4.61 V at 1 A and 4.57 V at 2 A.  Back-feeding: once VMOT is 2-17 mV over +5 V the gate goes off within 0.75
+    until the FET is fully on, then 27 mohm (40 mohm hot): from 4.75 V at the
+    USB-C, less the fuse's 80 mohm, VMOT is 4.62 V with 1 A of motor and 4.50 V with 2 A, the least that will do (rev A:
+    4.11 and 4.03 V); a cable that drops more than that at 2 A does not.  Back-feeding: once VMOT is 2-17 mV over +5 V the gate goes off within 0.75
     us and the body diode (anode on +5 V) blocks, so a barrel supply, or a braking motor, never reaches the USB; with the
     USB off it stands off VMOT's 26 V clamp (30 V FET, 75 V controller).  Switch-over: a plug in the jack lifts VMOT and
     turns it off; pulled out, the body diode catches VMOT and the gate, whose pump keeps running, comes back.  It carries
