@@ -1,4 +1,4 @@
-"""AMOD-B: brushless, rev A (Prompt 19).  Sixteen cells, four layers, USB-C power on b1 as AMOD-A's a1 and a motor supply
+"""AMOD-B: brushless, rev B (Prompt 19; rev B Prompt 25).  Sixteen cells, four layers, USB-C power on b1 as AMOD-A's a1 and a motor supply
 of 5-12 V on b2 (a barrel jack), with the USB's 5 V joining it through a Schottky.  A gimbal motor (a GBM2804H-100T
 class, 12N14P) on four radial slots over an MT6701 magnetic angle sensor and two linear hall sensors in the middle of
 the board, on a 2 x 2 tile; a DRV8311H three-phase driver under it from three FPGA PWM lines, its low-side current
@@ -113,10 +113,12 @@ def tile_b2():
                           (jdc, "2", (20.15, 19.0)), (jdc, "3", (19.8, 9.3))):
         t.gnd_stub(ref_, pad, pt, sym=(0, 0), width=W)
     t.wire("LA", [(led, "2"), (rl, "1")], width=W)
+    t.text(15.3, 17.4, "VM", size=0.8)                                       # VM is a 1 k source: said between the barrel jack's legs,
+    t.text(15.3, 18.6, "HIGH-Z", size=0.8)                                   # the nearest free spot
     t.titles.append("Motor supply")
     t.result = "VMOT = the larger of the barrel jack (5-12 V) and USB 5 V, each less a Schottky's 0.3-0.5 V; VM jack VMOT / 16"
     t.notes = ["Barrel jack (centre +), 5-12 V, through an SS34 into VMOT, as is USB's 5 V, so VMOT is about 4.6 V with no supply.",
-               "SMBJ12A and 220 uF on VMOT take the braking energy a motor returns.  VM: VMOT / 16 at high impedance."]
+               "SMBJ12A and 220 uF on VMOT take the braking energy a motor returns.  VM: VMOT / 16 from 1 k: read it at high impedance."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -265,22 +267,32 @@ def tile_b5():
 
 # ------------------------------------------------------------------------------------------------------------ b3 --
 def tile_b3():
-    """The three-phase driver, two cells along the bottom, the Pmod plug in the margin under the left cell: a DRV8311H
+    """The three-phase driver, two cells along the bottom, the Pmod plug in the margin left of it, under b4: a DRV8311H
     (3-20 V, 5 A peak, 210 mohm) from VMB in 3x PWM mode: INHA on Pmod IO5, INHB on IO1, INHC on IO2 set each phase
     high or low; the three INL pins together are EN, from COAST (a DAC's 0 / +1 V, terminated in 49.9 ohm) through a
     TLV3501 on the driver's own 3.3 V (AVDD): COAST high floats every phase, so the back-EMF shows on b4.  The strap pins
     left open: MODE 3x PWM with a 9 A trip, SLEW 180 V/us, GAIN 1 V/A.  nSLEEP from the tile's switch (10 k, 100 k
-    down); nFAULT left open.  Its low-side current amplifiers SOA and SOB (CSAREF = AVDD: 1.65 V + 1 V/A) each shifted
-    to 0 by 3.3 k from SOx and 10 k to -5 V (1.65 x 10 = 5 x 3.3): IA, IB = phase A's and B's currents while the low
-    side conducts, 0.75 V/A from 2.5 k (no amplifier: an ADC's or a scope's high-impedance input reads them).  The motor on a 3-way screw terminal at the top of
-    the right cell (wires in from the gimbal above), its phases C, B, A from the left; phase A out to b11's shunt and
-    back.  The driver turned 90 in the middle (VM and the outputs to the right, INH up to vias for the Pmod lanes on the
-    back, the current amplifiers down), COAST's comparator by its jack."""
+    down); nFAULT left open.  The motor on a 3-way screw terminal at the top of the right cell (wires in from the gimbal
+    above), its phases C, B, A from the left; phase A out to b11's shunt and back.  The driver turned 90 in the middle (VM
+    and the outputs to the right, INH up to vias for the Pmod lanes on the back, the current amplifiers down), COAST's
+    comparator by its jack.
+
+    The low-side current amplifiers (CSAREF = AVDD: SOx = AVDD / 2 = 1.65 V at no current, 1 V/A, rising with the current
+    from the low-side FET into the motor, its figure 8-30) each go through half an OPA2171 on +-5 V between the two jacks:
+    10 k / 10 k halve SOx onto +IN; 20 k from AVDD, 20 k to ground and 10 k back give a gain of 2 and take AVDD / 2 away,
+    so OUT = SOx - AVDD / 2: 1 V/A about 0 through 49.9 ohm, + into the motor as b11's IPA, linear to +-1.4 A (SOx 0.25-3.05 V).
+    The resistors' 1 % moves its zero 41 mV at worst (19 mV rms): note it with the motor off.
+
+    Rev B (REVB 1.14): rev A shifted SOx to 0 passively, 3.3 k from SOx and 10 k to -5 V.  Awake that was right (1.65 V /
+    3.3 k = 5 V / 10 k), but asleep the driver's amplifiers and AVDD are off (its 8.4.1.1) while -5 V stays: 5 V less a
+    diode through 13.3 k drew 0.33 mA out of SOx and held it at -0.6 V, past its -0.3 V absolute minimum (its 7.1).  Now
+    SOx sees 20 k to ground and nothing else: 0 V asleep, 0.08 mA awake; AVDD gives 0.08 mA more a channel.  The outputs
+    no longer lean on the -5 V rail's value, nor load as 2.5 k sources."""
     t = Tile("b3", "BLDC driver", [(1, 3), (2, 3)], supply="+5 V, VMOT, +-5 V", subtitle="DRV8311H", sections=["Motors"])
     t.fine = True
     t.jack("TL0", "COAST", "COASTJ", "in", "0/+1 V", silk="COAST 50R")
-    t.jack("BR0", "IB", "IBJ", "out", "", silk="IB .75V/A")
-    t.jack("BR1", "IA", "IAJ", "out", "", silk="IA .75V/A")
+    t.jack("BR0", "IB", "IBJ", "out", "", silk="IB 1V/A")
+    t.jack("BR1", "IA", "IAJ", "out", "", silk="IA 1V/A")
     power_header(t)
     X, Y = 21.0, 9.0
     drv = t.add("U", "DRV8311H", "DRV8311H", X, Y, 90, {"2": "AVDD", "4": "SOB", "5": "SOA", "6": "CP", "7": VMB, "8": VMB,
@@ -320,7 +332,7 @@ def tile_b3():
     t.gnd_stub(cvm, "1", (26.2, 12.8), sym=(0, 0), width=W)
     cbk = t.add("C", "C0805 10uF", "10u", 28.4, 13.0, 0, {"1": "GND", "2": VMB}, label=None)
     t.wire(VMB, [(cbk, "2"), (29.35, 10.9)], width=0.6)
-    t.gnd_stub(cbk, "1", (27.45, 14.4), sym=(0, 0), width=W)
+    t.gnd_stub(cbk, "1", (27.45, 14.5), sym=(0, 0), width=W)
     ccp = t.add("C", "C0402 100nF", "100n", 23.0, 11.9, 0, {"1": "CP", "2": VMB}, label=None)
     t.wire("CP", [(drv, "6"), (X + 0.8, 11.2), (ccp, "1")], width=F)
     t.wire(VMB, [(ccp, "2"), (23.8, 11.3), (23.8, 10.6)], width=0.25)
@@ -376,30 +388,66 @@ def tile_b3():
     t.wire("NSLP", [(18.6, 9.67), (rnp, "2")], width=F)
     t.wire("GND", [(rnp, "1"), (16.0, 9.0)], width=W, silk=False)
     t.wire("VS", [HDR_VS, (9.2, 17.4), (9.2, 10.4), (rns, "1")], width=0.3)
-    # ---- the current amplifiers' level shift, passive: 3.3 k from SOx and 10 k to -5 V put the node at 0 V for 1.65 V
-    # (1.65 x 10 = 5 x 3.3): 0.75 V/A from 2.5 k.  IB (SOB) to the left jack, IA (SOA, on the back) to the right one
-    r1b = t.add("R", "R0402 3.3k", "3.3k", 20.6, 12.6, 90, {"1": "IBJ", "2": "SOB"}, label=None)          # pad 2 up
-    r2b = t.add("R", "R0402 10k", "10k", 20.6, 16.4, 90, {"1": "-5V", "2": "IBJ"}, label=None)
-    t.wire("SOB", [(drv, "4"), (X, 11.2), (20.6, 11.6), (r1b, "2")], width=F)
-    t.wire("IBJ", [(r1b, "1"), (r2b, "2")], width=W)
-    t.wire("IBJ", [(20.6, 13.6), (19.4, 13.6), (19.4, 15.25), ("J%d02" % t.idx, "1")], width=W)
-    t.via("-5V", 20.6, t.h + 0.8)
-    t.wire("-5V", [(r2b, "1"), (20.6, t.h + 0.8)], width=W)
+    # ---- the current amplifiers' level shift: an OPA2171 turned 180 between the jacks, its half B (left side: 5 +, 6 -, 7
+    # OUT, 8 V+) for SOB and IB, half A (right side, from the bottom: 1 OUT, 2 -, 3 +, 4 V-) for SOA and IA
+    r = lambda key, val, x, y, rot, one, two: t.add("R", key, val, x, y, rot, {"1": one, "2": two}, label=None)
+    ua = t.add("U", "OPA2171", "OPA2171", 25.9, 17.2, 180, {"1": "OA", "2": "NA", "3": "PA", "4": "-5V", "5": "PB", "6": "NB", "7": "OB", "8": "+5V"},
+               hide_value=False, label=None)
+    # B: SOB down from the driver
+    rsb = r("R0402 10k", "10k", 20.6, 13.2, 90, "PB", "SOB")                      # pad 2 up
+    rgb = r("R0402 10k", "10k", 21.7, 14.0, 90, "PB", "GND")
+    rrb = r("R0402 20k", "20k", 20.2, 15.3, 90, "NB", "AVDD")
+    rbb = r("R0402 20k", "20k", 20.2, 17.2, 90, "GND", "NB")
+    rfb = r("R0402 10k", "10k", 21.6, 17.2, 90, "OB", "NB")
+    rob = r("R0402 49.9R", "49.9", 20.25, 18.75, 0, "IBJ", "OB")                    # pad 1 left
+    t.wire("SOB", [(drv, "4"), (X, 11.2), (20.6, 11.6), (rsb, "2")], width=F)
+    t.wire("PB", [(rsb, "1"), (rgb, "1"), (ua, "5")], width=0.2)
+    t.gnd_stub(rgb, "2", (22.6, 13.3), sym=(0, 0), width=0.2, fine=True)
+    t.wire("AVDD", [(ccs, "2"), (20.0, 12.4), (20.0, 14.4), (rrb, "2")], width=0.2)
+    t.wire("NB", [(rrb, "1"), (rbb, "2")], width=0.2)
+    t.wire("NB", [(rbb, "2"), (rfb, "2"), (ua, "6")], width=0.2)
+    t.gnd_stub(rbb, "1", (20.87, 17.75), sym=(0, 0), width=0.2, fine=True)
+    t.wire("OB", [(ua, "7"), (rfb, "1")], width=0.2)
+    t.wire("OB", [(rfb, "1"), (21.6, 18.4), (rob, "2")], width=0.2)
+    t.wire("IBJ", [("J%d02" % t.idx, "1"), (19.3, 15.25), (19.3, 18.4), (rob, "1")], width=W)
+    # A: SOA on the back to a via over its resistor; AVDD on the back under both halves
+    rsa = r("R0402 10k", "10k", 30.3, 15.3, 90, "PA", "SOA")
+    rga = r("R0402 10k", "10k", 31.35, 15.3, 90, "PA", "GND")
+    rfa = r("R0402 10k", "10k", 30.15, 18.5, 90, "OA", "NA")
+    rba = r("R0402 20k", "20k", 31.25, 18.5, 90, "GND", "NA")
+    rra = r("R0402 20k", "20k", 32.2, 17.5, 90, "NA", "AVDD")
+    roa = r("R0402 49.9R", "49.9", 32.2, 20.35, 90, "OA", "IAJ")
     t.via("SOA", 21.6, 12.0, fine=True)
     t.wire("SOA", [(drv, "5"), (X + 0.4, 11.5), (21.6, 12.0)], width=F)
-    t.via("SOA", 32.2, 12.2)
-    t.wire("SOA", [(21.6, 12.0), (24.0, 12.0), (24.4, 12.2), (32.2, 12.2)], width=0.2, layer="B.Cu", silk=False)
-    r1a = t.add("R", "R0402 3.3k", "3.3k", 32.2, 13.6, 90, {"1": "IAJ", "2": "SOA"}, label=None)
-    r2a = t.add("R", "R0402 10k", "10k", 31.0, 16.6, 90, {"1": "-5V", "2": "IAJ"}, label=None)
-    t.wire("SOA", [(32.2, 12.2), (r1a, "2")], width=W)
-    t.wire("IAJ", [(r1a, "1"), (32.2, 15.25), ("J%d03" % t.idx, "1")], width=W)
-    t.wire("IAJ", [(32.2, 15.25), (31.0, 15.25), (r2a, "2")], width=W)
-    t.via("-5V", 31.0, t.h + 0.8)
-    t.wire("-5V", [(r2a, "1"), (31.0, t.h + 0.8)], width=W)
+    t.via("SOA", 30.3, 14.1)
+    t.wire("SOA", [(21.6, 12.0), (24.0, 12.0), (24.4, 12.2), (28.4, 12.2), (30.3, 14.1)], width=0.2, layer="B.Cu", silk=False)
+    t.wire("SOA", [(30.3, 14.1), (rsa, "2")], width=0.2)
+    t.wire("PA", [(rga, "1"), (rsa, "1"), (30.0, 16.565), (ua, "3")], width=0.2)
+    t.gnd_stub(rga, "2", (31.35, 14.1), sym=(0, 0), width=0.2)
+    t.wire("NA", [(ua, "2"), (rfa, "2"), (rba, "2"), (rra, "1")], width=0.2)
+    t.gnd_stub(rba, "1", (31.25, 19.55), sym=(0, 0), width=0.2, fine=True)
+    t.via("AVDD", 32.05, 16.35, fine=True)
+    t.wire("AVDD", [(32.05, 16.35), (rra, "2")], width=0.2)
+    t.wire("AVDD", [(19.6, 11.2), (19.6, 16.35), (32.05, 16.35)], width=0.2, layer="B.Cu", silk=False)
+    t.wire("OA", [(ua, "1"), (rfa, "1")], width=0.2)
+    t.wire("OA", [(ua, "1"), (28.375, 20.835), (roa, "1")], width=0.2)
+    t.wire("IAJ", [("J%d03" % t.idx, "1"), (32.8, 15.25), (32.8, 18.7), (roa, "2")], width=0.2)
+    # its rails: +5 V by a via under pin 8, -5 V under the body from the strip in the bottom margin; 100 nF on each
+    cap = t.add("C", "C0402 100nF", "100n", 21.7, 19.5, 90, {"1": "GND", "2": "+5V"}, label=None)          # pad 2 up
+    can = t.add("C", "C0402 100nF", "100n", 26.6, 20.45, 0, {"1": "-5V", "2": "GND"}, label=None)
+    t.wire("+5V", [(cap, "2"), (ua, "8")], width=W)
+    t.via("+5V", 23.4, 19.9)
+    t.wire("+5V", [(ua, "8"), (23.4, 19.9)], width=W)
+    t.gnd_stub(cap, "1", (21.2, 20.0), sym=(0, 0), width=W, fine=True)
+    t.via("-5V", 25.5, t.h + 0.85)
+    t.wire("-5V", [(ua, "4"), (25.5, 15.295), (25.5, t.h + 0.85)], width=W, silk=False)
+    t.wire("-5V", [(25.5, t.h + 0.85), (can, "1")], width=W, silk=False)
+    t.gnd_stub(can, "2", (26.95, 19.4), sym=(0, 0), width=W, fine=True)
     t.titles.append("BLDC driver")
-    t.result = "the motor's phases at the duty cycles of IO5, IO1, IO2 (A, B, C); IA, IB = phase A's and B's currents (low side), 0.75 V/A; COAST high floats them"
+    t.result = "the motor's phases at the duty cycles of IO5, IO1, IO2 (A, B, C); IA, IB = phase A's and B's currents (low side), 1 V/A; COAST high floats them"
     t.notes = ["DRV8311H in 3x PWM from VMB: INHA IO5, INHB IO1, INHC IO2; EN from COAST through a TLV3501 (high: every phase floats).",
-               "IA, IB = SOA, SOB shifted to 0 by 3.3 k / 10 k to -5 V: 0.75 V/A from 2.5 k while each low side conducts.  The motor on the terminal: C, B, A from the left."]
+               "IA, IB = SOA, SOB less AVDD / 2 by an OPA2171 on +-5 V: 1 V/A, + into the motor, while each low side conducts.  The motor on the",
+               "terminal: C, B, A from the left."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -517,9 +565,13 @@ def tile_b6():
     """The IMU and the SPI lines' junction, one cell left of the gimbal's lower half: an LSM6DSO (gyro to 2000 dps,
     accelerometer to 16 g, both to 6.66 kHz) on SPI (mode 3, 10 MHz) and the 74LVC1G125 that puts the encoder's DO on
     MISO only while CS ENC is low (the MT6701's DO never lets go), so the two share the Pmod's MISO.  The five lines come
-    up the gutter on the back from the plug under b3 (BACK_WIRES); SCK, CS ENC and DO go on to the encoder on b5; the
+    up the gutter on the back from the plug under b4 (BACK_WIRES); SCK, CS ENC and DO go on to the encoder on b5; the
     +3.3 V from the strip in the gutter over the tile.  Stand the board on edge with the motor's axis horizontal and the
-    accelerometer sees the roll about it: a one-axis gimbal's level reference.  No jacks: its data comes over the Pmod."""
+    accelerometer sees the roll about it: a one-axis gimbal's level reference.  No jacks: its data comes over the Pmod.
+    100 k to 3.3 V on each chip select (REVB 2a.1): with no host, or one not configured yet, both chips stay off MISO.  The
+    chips' own pull-ups are thin: the MT6701's 200 k on CSN, which also holds the buffer's /OE, gives 2.3 V against the
+    buffer's 5 uA worst leakage (2.0 V wanted; 3.0 V now), and the LSM6DSO's 30-50 k on CS goes off once its I2C and I3C
+    are disabled (its pin table, note 1), as a shared SPI wants them."""
     t = Tile("b6", "IMU", [(0, 2)], supply="+3.3 V", subtitle="LSM6DSO", sections=["Motors"])
     t.fine = True
     F = 0.15
@@ -560,6 +612,13 @@ def tile_b6():
     t.wire("+3V3", [(8.0, 17.52), (cdd, "2"), (imu, "8")], width=0.2)
     t.gnd_stub(cio, "1", (6.9, 13.68), sym=(0, 0), width=0.2)
     t.gnd_stub(cdd, "1", (9.75, 19.4), sym=(0, 0), width=0.2)
+    # the chip selects' pull-ups: CS ENC's beside the buffer's capacitor, CS IMU's under the IMU
+    rpe = t.add("R", "R0402 100k", "100k", 16.5, 14.2, 0, {"1": "+3V3", "2": "/PMOD6"}, label=None)
+    t.wire("+3V3", [(15.363, 11.5), (15.363, 13.6), (rpe, "1")], width=0.2)
+    t.wire("/PMOD6", [(rpe, "2"), (18.0, 13.9), B6_VIA["/PMOD6"]], width=0.2)
+    rpi = t.add("R", "R0402 100k", "100k", 11.7, 17.9, 0, {"1": "+3V3", "2": "/PMOD8"}, label=None)
+    t.wire("+3V3", [(cdd, "2"), (10.8, 17.52), (rpi, "1")], width=0.2)
+    t.wire("/PMOD8", [(rpi, "2"), (12.45, 17.2), B6_VIA["/PMOD8"]], width=0.2)
     # ground: the top's two pads to a via over them, the left's two to a via beside them
     t.wire("GND", [(imu, "3"), (10.25, 13.4), (10.75, 13.4), (imu, "2")], width=F, silk=False)
     t.gnd_stub(imu, "2", (10.5, 12.85), sym=(0, 0), width=F, fine=True)
@@ -568,7 +627,7 @@ def tile_b6():
     t.titles.append("IMU")
     t.result = "six axes on SPI (the tutorial's gateware reads them): with the board on edge, the roll about the motor's axis"
     t.notes = ["LSM6DSO on SPI (mode 3): CS IMU on IO8, SCK IO4, MOSI IO7, MISO IO3, shared with the encoder through a 74LVC1G125",
-               "(CS ENC on IO6).  Gyro to 2000 dps, accelerometer to 16 g, to 6.66 kHz.  On edge: a one-axis gimbal's level reference."]
+               "(CS ENC on IO6); 100 k holds each select high.  Gyro to 2000 dps, accelerometer to 16 g, to 6.66 kHz.  On edge: a one-axis gimbal's level reference."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -795,10 +854,10 @@ HANDBOOK_INTRO = [
     "positive), and joins the USB's 5 V to it through Schottky diodes, so the gimbal motor turns, weakly, with no supply.",
     "That rail, VMOT, runs down the back to b12's shunt and on from it (as VMB) to the driver; it is not switched.  The",
     "driver's three phases and the two SPI sensors take their commands from the FPGA on the Pmod plug in the bottom margin",
-    "under b3; COAST comes from a DAC and everything else answers to an ADC over SMA, as on the other boards.  A powered",
+    "under b4; COAST comes from a DAC and everything else answers to an ADC over SMA, as on the other boards.  A powered",
     "tile has a slide switch along its left edge (slider up: on).  A port's name is in capitals on its tile's frame, a",
-    "terminated input says so (COAST 50R) and an output read through a divider says its ratio (EA /14).  The back of each",
-    "tile says what to know while cabling it."]
+    "terminated input says so (COAST 50R), an output read through a divider says its ratio (EA /14) and one that wants a",
+    "high impedance after it says HIGH-Z.  The back of each tile says what to know while cabling it."]
 HANDBOOK_SECTIONS = [
     ["## The tiles together", "",
      "1. **The motor.**  b5 holds a GBM2804H-100T class gimbal motor (12 slots, 14 poles, 10 ohm) on four slots over its",
@@ -824,7 +883,7 @@ PMOD_NAMES = {"/PMOD1": "b3's INHB (phase B high or low)", "/PMOD2": "b3's INHC 
 BACK = {
     "b1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "b2": ["5-12 V, centre +", "or USB 5 V alone", "VMOT = in - 0.4 V", "not switched"],
-    "b3": ["INHA IO5, INHB IO1", "INHC IO2", "COAST high: all float", "IA, IB 0.75 V/A", "terminal: C B A"],
+    "b3": ["INHA IO5, INHB IO1", "INHC IO2", "COAST high: all float", "IA, IB 1 V/A", "terminal: C B A"],
     "b4": ["phase / 14 vs neutral", "COAST high, spin it"],
     "b5": ["magnet 6 x 2.5 mm,", "diametric, 1 mm over", "the MT6701", "M2-M3 in the slots"],
     "b6": ["SPI mode 3", "CS IMU IO8, SCK IO4", "MOSI IO7, MISO IO3", "CS ENC IO6"],

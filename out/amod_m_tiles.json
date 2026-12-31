@@ -1448,7 +1448,20 @@
     ]
    ],
    "texts": [],
-   "infos": [],
+   "infos": [
+    {
+     "lines": [
+      "VD HIGH-Z"
+     ],
+     "near": [
+      24.2,
+      9.0
+     ],
+     "size": 0.8,
+     "justify": "left",
+     "reach": 30.0
+    }
+   ],
    "titles": [
     "Solenoid"
    ],
@@ -2306,10 +2319,11 @@
    "y0": 7.75,
    "w": 20.0,
    "h": 20.0,
-   "result": "VMOT = the larger of the barrel jack or terminal (5-16 V) and USB 5 V, each less a Schottky's 0.3-0.5 V; VM jack VMOT / 16",
+   "result": "VMOT = the larger of the barrel jack (5-16 V) less a Schottky's 0.3-0.5 V and USB 5 V less 0.02-0.08 V; VM jack VMOT / 16",
    "notes": [
-    "Barrel jack (centre +) or terminal, 5-16 V: each through an SS34 into VMOT, as is USB's 5 V, so VMOT is about 4.6 V",
-    "with no supply.  SMBJ16A and 220 uF on VMOT take the braking energy a motor returns.  VM: VMOT / 16 at high impedance."
+    "Barrel jack (centre +), 5-16 V, through an SS34 into VMOT; USB's 5 V through an LM74700 ideal diode (20 mV, 27 mohm), so the",
+    "motor drivers (4.5 V at least) run on USB alone; it blocks when VMOT is higher.  SMBJ16A and 220 uF take a motor's braking",
+    "energy.  VM: VMOT / 16 from 1 k: read it at high impedance."
    ],
    "top_pour": false,
    "fine": false,
@@ -2342,6 +2356,39 @@
      },
      "label": null,
      "hide_value": true
+    },
+    {
+     "ref": "Q201",
+     "key": "NFET_20V",
+     "value": "IRLML0030",
+     "x": 7.5,
+     "y": 15.4,
+     "rot": 180,
+     "pins": {
+      "1": "/m2_DG",
+      "2": "+5V",
+      "3": "/VMOT"
+     },
+     "label": null,
+     "hide_value": true
+    },
+    {
+     "ref": "U201",
+     "key": "LM74700",
+     "value": "LM74700",
+     "x": 11.15,
+     "y": 15.6,
+     "rot": 90,
+     "pins": {
+      "1": "/m2_VCAP",
+      "2": "GND",
+      "3": "+5V",
+      "4": "/VMOT",
+      "5": "/m2_DG",
+      "6": "+5V"
+     },
+     "label": null,
+     "hide_value": false
     },
     {
      "ref": "J202",
@@ -2401,14 +2448,28 @@
      "hide_value": false
     },
     {
-     "ref": "D203",
-     "key": "SS34",
-     "value": "SS34",
-     "x": 8.7,
-     "y": 15.0,
+     "ref": "C202",
+     "key": "C0402 100nF",
+     "value": "100n",
+     "x": 9.72,
+     "y": 18.55,
      "rot": 0,
      "pins": {
-      "1": "/VMOT",
+      "1": "+5V",
+      "2": "/m2_VCAP"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C203",
+     "key": "C0402 100nF",
+     "value": "100n",
+     "x": 11.63,
+     "y": 18.95,
+     "rot": 0,
+     "pins": {
+      "1": "GND",
       "2": "+5V"
      },
      "label": null,
@@ -2494,11 +2555,11 @@
        "1"
       ],
       [
-       13.0,
+       13.75,
        15.7
       ],
       [
-       13.0,
+       13.75,
        11.3
       ],
       [
@@ -2515,8 +2576,8 @@
      "/VMOT",
      [
       [
-       "D203",
-       "1"
+       "Q201",
+       "3"
       ],
       [
        6.7,
@@ -2578,8 +2639,8 @@
      "/VMOT",
      [
       [
-       "D203",
-       "1"
+       "Q201",
+       "3"
       ],
       [
        6.7,
@@ -2637,8 +2698,12 @@
        13.15
       ],
       [
-       9.6,
+       7.5,
        13.15
+      ],
+      [
+       9.6,
+       11.0
       ],
       [
        9.6,
@@ -2662,17 +2727,186 @@
      "+5V",
      [
       [
-       "D203",
+       "Q201",
        "2"
       ],
       [
-       10.7,
-       16.75
+       "U201",
+       "6"
       ]
      ],
-     1.0,
+     0.6,
      "F.Cu",
      true,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       8.7,
+       13.85
+      ],
+      [
+       8.7,
+       14.45
+      ]
+     ],
+     0.6,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       9.5,
+       13.85
+      ],
+      [
+       9.5,
+       14.45
+      ]
+     ],
+     0.6,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       9.4,
+       14.95
+      ],
+      [
+       9.4,
+       14.45
+      ]
+     ],
+     0.6,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/m2_DG",
+     [
+      [
+       "U201",
+       "5"
+      ],
+      [
+       11.15,
+       15.6
+      ],
+      [
+       9.1,
+       15.6
+      ],
+      [
+       "Q201",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/VMOT",
+     [
+      [
+       "U201",
+       "4"
+      ],
+      [
+       12.1,
+       13.15
+      ],
+      [
+       7.5,
+       13.15
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m2_VCAP",
+     [
+      [
+       "U201",
+       "1"
+      ],
+      [
+       "C202",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       "C202",
+       "1"
+      ],
+      [
+       8.9,
+       17.6
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       "U201",
+       "3"
+      ],
+      [
+       12.45,
+       17.95
+      ],
+      [
+       "C203",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "GND",
+     [
+      [
+       "C203",
+       "1"
+      ],
+      [
+       11.15,
+       17.95
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     false,
      false
     ],
     [
@@ -2763,14 +2997,54 @@
     ],
     [
      "+5V",
-     10.7,
-     16.75,
+     8.7,
+     13.85,
+     false
+    ],
+    [
+     "+5V",
+     9.5,
+     13.85,
+     false
+    ],
+    [
+     "+5V",
+     9.4,
+     14.95,
+     false
+    ],
+    [
+     "+5V",
+     8.9,
+     17.6,
+     false
+    ],
+    [
+     "+5V",
+     12.45,
+     17.95,
      false
     ]
    ],
    "routes": [],
    "hops": [],
    "gnd_stubs": [
+    [
+     [
+      "U201",
+      "2"
+     ],
+     [
+      11.15,
+      17.95
+     ],
+     [
+      0,
+      0
+     ],
+     0.25,
+     false
+    ],
     [
      [
       "R202",
@@ -2868,7 +3142,26 @@
      false
     ]
    ],
-   "texts": [],
+   "texts": [
+    [
+     15.3,
+     17.4,
+     "VM",
+     0.8,
+     0.15,
+     "left",
+     0
+    ],
+    [
+     15.3,
+     18.6,
+     "HIGH-Z",
+     0.8,
+     0.15,
+     "left",
+     0
+    ]
+   ],
    "infos": [],
    "titles": [
     "Motor supply"
@@ -2878,9 +3171,9 @@
    "slots": [],
    "voids": [],
    "back": [
-    "5-16 V, centre +",
-    "or USB 5 V alone",
+    "5-16 V, centre +:",
     "VMOT = in - 0.4 V",
+    "or USB alone: 5 V",
     "not switched"
    ],
    "back_plot": null
@@ -4266,7 +4559,7 @@
    "id": "m11",
    "idx": 11,
    "name": "load cell",
-   "subtitle": "INA828",
+   "subtitle": "INA128",
    "sections": [
     "Motors"
    ],
@@ -4281,10 +4574,10 @@
    "y0": 29.25,
    "w": 20.0,
    "h": 20.0,
-   "result": "OUT = 201 x the bridge's output: about 1 V at full load for a 1 mV/V cell; about 10 kHz wide",
+   "result": "OUT = 202 x the bridge's output: about 1 V at full load for a 1 mV/V cell; about 5 kHz wide",
    "notes": [
-    "INA828 at G = 1 + 50 k / 249 = 201 on +-5 V, REF on ground; the bridge excited from +5 V.  Weigh, feel a force, close a",
-    "force loop with the servo or the linear amplifier.  Cable: 1 red E+, 2 black E-, 3 white S-, 4 green S+."
+    "INA128 at G = 1 + 50 k / 249 = 202 on +-5 V, REF on ground; the bridge excited from +5 V; 2 x 1 k and 10 nF: 5 kHz.  Weigh, feel a",
+    "force, close a force loop with the servo or the linear amplifier.  Cable: 1 red E+, 2 black E-, 3 white S-, 4 green S+."
    ],
    "top_pour": false,
    "fine": false,
@@ -4336,15 +4629,15 @@
     },
     {
      "ref": "U1101",
-     "key": "INA828",
-     "value": "INA828",
+     "key": "INA128",
+     "value": "INA128",
      "x": 14.5,
      "y": 5.6,
      "rot": 0,
      "pins": {
       "1": "/m11_RG1",
-      "2": "/m11_SN",
-      "3": "/m11_SP",
+      "2": "/m11_INM",
+      "3": "/m11_INP",
       "4": "-5V",
       "5": "GND",
       "6": "/m11_OI",
@@ -4383,7 +4676,49 @@
      "hide_value": false
     },
     {
+     "ref": "R1103",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 8.2,
+     "y": 4.6,
+     "rot": 0,
+     "pins": {
+      "1": "/m11_SN",
+      "2": "/m11_INM"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R1104",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 8.2,
+     "y": 6.6,
+     "rot": 0,
+     "pins": {
+      "1": "/m11_SP",
+      "2": "/m11_INP"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "C1101",
+     "key": "C0402 10nF",
+     "value": "10n",
+     "x": 9.9,
+     "y": 5.6,
+     "rot": 90,
+     "pins": {
+      "1": "/m11_INP",
+      "2": "/m11_INM"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C1102",
      "key": "C0402 100nF",
      "value": "100n",
      "x": 19.3,
@@ -4397,7 +4732,7 @@
      "hide_value": false
     },
     {
-     "ref": "C1102",
+     "ref": "C1103",
      "key": "C0402 100nF",
      "value": "100n",
      "x": 12.0,
@@ -4462,16 +4797,16 @@
        "3"
       ],
       [
-       8.0,
+       7.0,
        9.0
       ],
       [
-       8.0,
-       4.965
+       7.0,
+       4.6
       ],
       [
-       "U1101",
-       "2"
+       "R1103",
+       "1"
       ]
      ],
      0.25,
@@ -4487,16 +4822,88 @@
        "4"
       ],
       [
-       10.0,
+       7.75,
        11.5
       ],
       [
-       10.0,
-       6.235
+       "R1104",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m11_INM",
+     [
+      [
+       "R1103",
+       "2"
+      ],
+      [
+       9.9,
+       4.6
+      ],
+      [
+       "U1101",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m11_INM",
+     [
+      [
+       9.9,
+       4.6
+      ],
+      [
+       "C1101",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m11_INP",
+     [
+      [
+       "R1104",
+       "2"
+      ],
+      [
+       9.9,
+       6.6
       ],
       [
        "U1101",
        "3"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m11_INP",
+     [
+      [
+       9.9,
+       6.6
+      ],
+      [
+       "C1101",
+       "1"
       ]
      ],
      0.25,
@@ -4566,7 +4973,7 @@
        3.12
       ],
       [
-       "C1101",
+       "C1102",
        "2"
       ]
      ],
@@ -4579,7 +4986,7 @@
      "+5V",
      [
       [
-       "C1101",
+       "C1102",
        "2"
       ],
       [
@@ -4625,7 +5032,7 @@
        9.6
       ],
       [
-       "C1102",
+       "C1103",
        "1"
       ]
      ],
@@ -4677,7 +5084,7 @@
    "gnd_stubs": [
     [
      [
-      "C1101",
+      "C1102",
       "1"
      ],
      [
@@ -4725,7 +5132,7 @@
     ],
     [
      [
-      "C1102",
+      "C1103",
       "2"
      ],
      [
@@ -4753,7 +5160,7 @@
     "1 red E+  2 black E-",
     "3 white S-",
     "4 green S+",
-    "gain 201"
+    "gain 202, 5 kHz"
    ],
    "back_plot": null
   },
@@ -4798,7 +5205,7 @@
      "x": 4.75,
      "y": 4.75,
      "label_at": null,
-     "silk": "IA 10K",
+     "silk": "IA HIGH-Z",
      "launch": true
     },
     {
@@ -4811,7 +5218,7 @@
      "x": 26.25,
      "y": 4.75,
      "label_at": null,
-     "silk": "IB 10K",
+     "silk": "IB HIGH-Z",
      "launch": true
     }
    ],
@@ -7922,7 +8329,7 @@
      "x": 15.25,
      "y": 15.25,
      "label_at": null,
-     "silk": "VO /16",
+     "silk": "VO /16 HIGH-Z",
      "launch": true
     },
     {
@@ -9578,7 +9985,7 @@
    "result": "the motor at the duty and direction IO7 (IN1) and IO1 (IN2) set; I = its current, 0.98 V/A; V = its terminal voltage / 13 (back-EMF in coast)",
    "notes": [
     "DRV8251A from VMOT: IN1 (IO7) and IN2 (IO1) choose forward, reverse, brake (both high) or coast (both low: then sleep).",
-    "IPROPI (620 ohm, 0.98 V/A, 2 A limit) buffered onto I; (M1 - M2) / 13 onto V.  Encoder A on IO5, B on IO6, its own 3.3 V."
+    "IPROPI (620 ohm, 0.98 V/A, 2 A limit) buffered onto I; (M1 - M2) / 13 onto V.  Encoder A on IO5, B on IO6: 10 k up to its own 3.3 V, 1 k in series."
    ],
    "top_pour": false,
    "fine": false,
@@ -9770,8 +10177,8 @@
      "pins": {
       "1": "/m3_M1",
       "2": "GND",
-      "3": "/PMOD5",
-      "4": "/PMOD6",
+      "3": "/m3_ENA",
+      "4": "/m3_ENB",
       "5": "/m3_E3V3",
       "6": "/m3_M2"
      },
@@ -9950,6 +10357,62 @@
      "pins": {
       "1": "GND",
       "2": "/m3_E3V3"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R310",
+     "key": "R0402 10k",
+     "value": "10k",
+     "x": 27.5,
+     "y": 20.3,
+     "rot": 90,
+     "pins": {
+      "1": "/m3_ENA",
+      "2": "/m3_E3V3"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R311",
+     "key": "R0402 10k",
+     "value": "10k",
+     "x": 29.5,
+     "y": 20.3,
+     "rot": 90,
+     "pins": {
+      "1": "/m3_ENB",
+      "2": "/m3_E3V3"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R312",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 26.4,
+     "y": 20.3,
+     "rot": 90,
+     "pins": {
+      "1": "/m3_ENA",
+      "2": "/PMOD5"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R313",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 30.6,
+     "y": 20.3,
+     "rot": 90,
+     "pins": {
+      "1": "/m3_ENB",
+      "2": "/PMOD6"
      },
      "label": null,
      "hide_value": false
@@ -10747,6 +11210,158 @@
      false
     ],
     [
+     "/m3_ENA",
+     [
+      [
+       "J303",
+       "3"
+      ],
+      [
+       "R310",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m3_ENA",
+     [
+      [
+       "R310",
+       "1"
+      ],
+      [
+       "R312",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m3_ENB",
+     [
+      [
+       "J303",
+       "4"
+      ],
+      [
+       "R311",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m3_ENB",
+     [
+      [
+       "R311",
+       "1"
+      ],
+      [
+       "R313",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m3_E3V3",
+     [
+      [
+       "J303",
+       "5"
+      ],
+      [
+       31.9,
+       23.4
+      ],
+      [
+       31.9,
+       18.0
+      ],
+      [
+       29.5,
+       18.0
+      ],
+      [
+       "R311",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/m3_E3V3",
+     [
+      [
+       29.5,
+       18.0
+      ],
+      [
+       27.5,
+       18.0
+      ],
+      [
+       "R310",
+       "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/PMOD5",
+     [
+      [
+       "R312",
+       "2"
+      ],
+      [
+       26.4,
+       18.8
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/PMOD6",
+     [
+      [
+       "R313",
+       "2"
+      ],
+      [
+       30.6,
+       18.85
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
      "/PMOD_VCC",
      [
       [
@@ -10829,6 +11444,18 @@
      "/m3_E3V3",
      40.85,
      23.0,
+     false
+    ],
+    [
+     "/PMOD5",
+     26.4,
+     18.8,
+     false
+    ],
+    [
+     "/PMOD6",
+     30.6,
+     18.85,
      false
     ]
    ],
@@ -11172,10 +11799,10 @@
    "y0": 29.25,
    "w": 20.0,
    "h": 20.0,
-   "result": "+5 V from the USB-C (up to 1.5 A), -5 V at 40 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up",
+   "result": "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA, +3.3 V at 300 mA; the green LED says 5 V is in, the red one that -5 V is up",
    "notes": [
     "USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
-    "The LM2664 charge pump makes -5 V for the op-amp tiles (40 mA: four tiles at 10 mA); it is not switched per tile, an op",
+    "The LM2776 charge pump makes -5 V for the op-amp tiles (200 mA, all of them at once); it is not switched per tile, an op",
     "amp with its +5 V removed draws nothing.  The TPS7A2033 makes 3.3 V for the comparator and the lines that meet the FPGA.",
     "The socket along the top carries +5, ground, -5, ground, +3.3: the bench's rails for a breadboard experiment."
    ],
@@ -11292,26 +11919,26 @@
     },
     {
      "ref": "U101",
-     "key": "LM2664",
-     "value": "LM2664",
+     "key": "LM2776",
+     "value": "LM2776",
      "x": 6.0,
      "y": 12.6,
      "rot": 0,
      "pins": {
-      "1": "GND",
-      "2": "-5V",
-      "3": "/m1_CAPN",
+      "1": "-5V",
+      "2": "GND",
+      "3": "+5V",
       "4": "+5V",
-      "5": "+5V",
-      "6": "/m1_CAPP"
+      "5": "/m1_CAPP",
+      "6": "/m1_CAPN"
      },
      "label": null,
      "hide_value": false
     },
     {
      "ref": "C103",
-     "key": "C0805 10uF",
-     "value": "10u",
+     "key": "C0805 1uF",
+     "value": "1u",
      "x": 6.0,
      "y": 15.4,
      "rot": 0,
@@ -11646,23 +12273,6 @@
      false
     ],
     [
-     "+5V",
-     [
-      [
-       "U101",
-       "4"
-      ],
-      [
-       "U101",
-       "5"
-      ]
-     ],
-     0.35,
-     "F.Cu",
-     true,
-     false
-    ],
-    [
      "-5V",
      [
       [
@@ -11904,29 +12514,29 @@
    ],
    "routes": [
     [
-     "+5V",
+     "-5V",
      [
       [
        "U101",
-       "5"
+       "1"
       ],
       [
-       "C102",
+       "C104",
        "1"
       ]
      ],
      0.35
     ],
     [
-     "/m1_CAPN",
+     "+5V",
      [
       [
        "U101",
        "3"
       ],
       [
-       "C103",
-       "1"
+       "U101",
+       "4"
       ]
      ],
      0.35
@@ -11936,7 +12546,7 @@
      [
       [
        "U101",
-       "6"
+       "5"
       ],
       [
        "C103",
@@ -11946,14 +12556,28 @@
      0.35
     ],
     [
-     "-5V",
+     "/m1_CAPN",
      [
       [
        "U101",
-       "2"
+       "6"
       ],
       [
-       "C104",
+       "C103",
+       "1"
+      ]
+     ],
+     0.35
+    ],
+    [
+     "+5V",
+     [
+      [
+       "U101",
+       "4"
+      ],
+      [
+       "C102",
        "1"
       ]
      ],
@@ -12086,6 +12710,22 @@
     ],
     [
      [
+      "U101",
+      "2"
+     ],
+     [
+      5.88,
+      12.6
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
+    ],
+    [
+     [
       "C104",
       "2"
      ],
@@ -12094,22 +12734,6 @@
       17.0
      ],
      null,
-     null,
-     false
-    ],
-    [
-     [
-      "U101",
-      "1"
-     ],
-     [
-      4.86,
-      10.2
-     ],
-     [
-      0,
-      0
-     ],
      null,
      false
     ],
@@ -12268,7 +12892,7 @@
    "back": [
     "USB-C 5 V only",
     "+5 V 1.5 A",
-    "-5 V 40 mA",
+    "-5 V 200 mA",
     "+3.3 V 300 mA"
    ],
    "back_plot": null
