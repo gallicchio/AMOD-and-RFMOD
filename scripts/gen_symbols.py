@@ -205,14 +205,11 @@ SYMBOLS = [
     box("SKY13370", "U", [("2", "RFC", "passive"), ("1", "V1", "input"), ("3", "V2", "input")],
         [("6", "RF1", "passive"), ("4", "RF2", "passive"), ("5", "GND", "power_in"), ("7", "EP", "power_in")],
         "amod:DFN-6-1EP_1.5x1.5mm_P0.5mm_SKY13370", "SKY13370 absorptive SPDT 0.5-6 GHz, DFN-6 1.5 x 1.5", width=10.16),
-    # THS3491 (TI, VQFN-16 RGT; datasheet Pin Functions): 1 FB (the output, for the feedback resistor), 3 VIN-, 4 VIN+, 5 GND (PD's
-    # reference), 6 TJ_SENSE, 7 8 -VS, 10 11 VOUT, 13 14 +VS, 16 PD (low = off); 2 9 12 15 NC; 17 the isolated thermal pad
-    box("THS3491_RGT", "U", [("4", "VIN+", "input"), ("3", "VIN-", "input"), ("1", "FB", "output"), ("16", "PD", "input"), ("5", "GND", "power_in"),
-                             ("6", "TJ", "output")],
-        [("10", "VOUT", "output"), ("11", "VOUT", "output", "stack"), ("13", "+VS", "power_in"), ("14", "+VS", "power_in", "stack"),
-         ("7", "-VS", "power_in"), ("8", "-VS", "power_in", "stack"), ("17", "PAD", "passive"), ("2", "NC", "passive"), ("9", "NC", "passive"),
-         ("12", "NC", "passive"), ("15", "NC", "passive")],
-        "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm", "THS3491 900 MHz 420 mA current-feedback amplifier, VQFN-16", width=12.7),
+    # LM74700-Q1 (TI, SOT-23-6 DBV; SNOSD17G table 5-1): 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE.  KiCad's own symbol has its
+    # pins on all four sides, which the tiles' label drawing has no room for
+    box("LM74700", "U", [("6", "ANODE", "power_in"), ("3", "EN", "input"), ("1", "VCAP", "passive"), ("2", "GND", "power_in")],
+        [("4", "CATHODE", "input"), ("5", "GATE", "output")],
+        "Package_TO_SOT_SMD:SOT-23-6", "LM74700-Q1 ideal-diode controller, SOT-23-6", width=12.7),
     # DRV8876 (TI, HTSSOP-16 PWP; datasheet Pin Functions): 1 EN/IN1, 2 PH/IN2, 3 nSLEEP, 4 nFAULT, 5 VREF, 6 IPROPI, 7 IMODE,
     # 8 OUT1, 9 PGND, 10 OUT2, 11 VM, 12 VCP, 13 CPH, 14 CPL, 15 GND, 16 PMODE, 17 the thermal pad
     box("DRV8876", "U", [("1", "EN/IN1", "input"), ("2", "PH/IN2", "input"), ("3", "~{SLEEP}", "input"), ("16", "PMODE", "input"), ("7", "IMODE", "input"),

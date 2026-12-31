@@ -16,7 +16,8 @@ from schlib import Sheet
 HERE = os.path.dirname(os.path.abspath(__file__))
 HW = os.path.join(HERE, "..", "hardware")
 G = 2.54
-RAILS = ("+5V", "-5V", "+3V3", "+8V", "+15V", "-15V")      # nets drawn as KiCad power symbols (global)
+RAILS = ("+5V", "-5V", "+3V3", "+8V", "+14V", "-14V")      # nets drawn as KiCad power symbols (global)
+DRAWN_AS = {"+14V": "+15V", "-14V": "-15V"}               # KiCad has no symbol of that name: its neighbour's, whose net follows the value
 BLOCK_W, BLOCK_H = 190.5, 127.0         # one cell's block on the sheet (75 x 50 grid units)
 OX0, OY0 = 25.4, 30.48                  # the top-left block
 LIB = parts.LIB
@@ -425,7 +426,7 @@ class SchCtx:
 
     def rail(self, net, x, y, up=True):
         self.pwr_n[0] += 1
-        self.s.place("power:" + net, "#PWR%s%03d" % (self.t.idx, self.pwr_n[0]), net, x, y, rot=0 if up else 180,
+        self.s.place("power:" + DRAWN_AS.get(net, net), "#PWR%s%03d" % (self.t.idx, self.pwr_n[0]), net, x, y, rot=0 if up else 180,
                      in_bom=False, on_board=False, hide_ref=True, hide_value=False)
 
     def dip_caps(self, t):

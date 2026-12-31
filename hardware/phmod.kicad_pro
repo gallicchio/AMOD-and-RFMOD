@@ -254,10 +254,10 @@
       "-5V": [
         "Power"
       ],
-      "+15V": [
+      "+14V": [
         "Power"
       ],
-      "-15V": [
+      "-14V": [
         "Power"
       ],
       "+3V3": [
@@ -306,6 +306,12 @@
         "Fine"
       ],
       "/h4_VEXT": [
+        "Fine"
+      ],
+      "/h4_VCAP": [
+        "Fine"
+      ],
+      "/h4_GATE": [
         "Fine"
       ]
     },
@@ -356,15 +362,11 @@
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(D401-*"
-      },
-      {
-        "netclass": "Fine",
-        "pattern": "unconnected-(D402-*"
-      },
-      {
-        "netclass": "Fine",
         "pattern": "unconnected-(C401-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(D401-*"
       },
       {
         "netclass": "Fine",
@@ -372,7 +374,23 @@
       },
       {
         "netclass": "Fine",
+        "pattern": "unconnected-(U403-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(Q402-*"
+      },
+      {
+        "netclass": "Fine",
         "pattern": "unconnected-(C403-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C404-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C405-*"
       },
       {
         "netclass": "Fine",
