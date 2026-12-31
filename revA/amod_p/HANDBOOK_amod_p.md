@@ -13,7 +13,7 @@ each jack's name is printed on its own tile's frame, beside it.  Cable the DAC t
 ## The tiles
 
 Each tile in a table: its picture, then what it does, its jacks, what to expect, how to cable it, what to buy
-(the links are in [KIT.md](KIT.md)), its numbers and limits, the experiments it is for and the circuit.
+(the links are in [KIT.md](../../docs/KIT.md)), its numbers and limits, the experiments it is for and the circuit.
 
 <a id="p1"></a>
 

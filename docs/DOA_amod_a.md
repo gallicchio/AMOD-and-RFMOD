@@ -1,7 +1,7 @@
 # AMOD-A: what could make it dead on arrival, and what to check before paying
 
-> **Written for rev A, and rev B has not been through it again.**  Part numbers and values below may have changed: what rev B changed is in
-> [REVB.md](../bringup/REVB.md), and the parts that are new in rev B are listed board by board in [MANUFACTURING.md](MANUFACTURING.md).
+> **Written for rev A.**  Part numbers and values below may have changed: what rev B changed is in [REVB.md](../bringup/REVB.md), and the
+> parts to look at in the placement preview are listed board by board in [MANUFACTURING.md](MANUFACTURING.md).
 
 Rev A, 2026-10-25.  Every item is a fact the design assumed that a datasheet, JLCPCB's placement preview or the
 first bench test must confirm.  The ones marked **order gate** must be confirmed before the order is placed.

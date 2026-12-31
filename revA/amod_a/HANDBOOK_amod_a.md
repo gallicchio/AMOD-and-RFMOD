@@ -30,7 +30,7 @@ The 2 x 6 plug on the bottom edge (pins 1-4 are IO1-4, 7-10 are IO5-8, 5 and 11 
 ## The tiles
 
 Each tile in a table: its picture, then what it does, its jacks, what to expect, how to cable it, what to buy
-(the links are in [KIT.md](KIT.md)), its numbers and limits, the experiments it is for and the circuit.
+(the links are in [KIT.md](../../docs/KIT.md)), its numbers and limits, the experiments it is for and the circuit.
 
 <a id="a1"></a>
 

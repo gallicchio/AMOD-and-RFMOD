@@ -1,4 +1,8 @@
-# AMOD and RF-MOD rev A: the bring-up
+# AMOD and RF-MOD: the bring-up
+
+**Which boards exist (Jason, 2026-12-30): only AMOD-P and AMOD-A, both rev A.**  AMOD-P has been measured, on an ECP5-2ADC-2DAC and on an Icepi
+Zero; AMOD-A has not been tested.  Their plans describe rev A.  The other seven boards were never made, so their plans describe rev B.
+**A rev B board never goes into an ECP5-2ADC-2DAC rev A**, whose Pmod sockets are mirrored; the rev A AMOD-A goes into nothing else.
 
 Written 2026-11-15, before any board was powered, for a bring-up run over chat: Jason does everything physical (looks,
 cables, flips switches), the session drives the instruments from the bench PC (`bell`), judges each result against the
@@ -39,11 +43,12 @@ Rules of the bench:
 
 ## What I need to know before we start
 
-1. **Which boards arrived, and how many of each are assembled.**  The plan covers all nine; the tool skips what is not
-   here.
+1. **How many AMOD-A and AMOD-P are assembled.**  (Which boards exist was answered on 2026-12-30: these two.)  The tool
+   skips what is not here.
 2. **Which instruments are mine** (next section): their addresses or serial numbers go into `bringup/bench.json`.
 3. Whether an **ECP5-2ADC-2DAC board that has passed its own stages 1-3** (power, JTAG, a bitstream running) is free
-   to be the Pmod host.  About a third of the tiles need it; the rest do not.  **ECP5 board A's USB PROG works since
+   to be the Pmod host: **rev A for AMOD-A, rev B for the seven others**, with pmodbench built for that revision's pins (only
+   rev A's is built).  About a third of the tiles need it; the rest do not.  **ECP5 board A's USB PROG works since
    2026-11-16 16:57**, after its FT2232H rework (the ECP5 board's `bringup/REVB.md` rows 12 and 13) and only through
    the **labelled USB-A-to-C cable with D+ and D- crossed** (rev A's fix, not a stopgap: every rev A board needs it;
    the other way is to take U501 off and cross two wires on its pads): it enumerates as 0403:6010 "Dual RS232-HS", JTAG on channel A, pmodbench's
@@ -63,7 +68,7 @@ Ask for these (all have drivers in `lab-instrument-control`).  Each board uses a
 | **G1, G2** | Siglent **SDG1032X** generator, CH1 and CH2 | LAN or USB | two **BNC-to-SMA-male** cables, 0.5 m, labelled G1 and G2 with tape at both ends |
 | **S1-S4** | Siglent **SDS2104X Plus** scope, CH1-CH4 (it has 50 ohm inputs, which the plan uses) | LAN or USB | four **SMA-male-to-BNC** cables, 0.5 m, labelled S1-S4 at both ends.  No x10 probes |
 | **PWR** | Agilent **E3646A** (the second unit: both outputs work), **output 1** | RS-232 through an FTDI adapter | a **USB-C power lead**: a USB-C plug on two wires (red to +, black to -).  Check its polarity with a meter before the first board |
-| **MOT** | the same supply's **output 2** (one output switch serves both: the tool keeps it at 0 V except during a test that uses it) | | a **5.5 x 2.1 mm barrel plug on two leads, centre +**, for AMOD-M's jack (its motor drivers are below their minimum supply on USB alone: `bringup/REVB.md` 1.5); two clip leads for PhMOD h4's VM terminal |
+| **MOT** | the same supply's **output 2** (one output switch serves both: the tool keeps it at 0 V except during a test that uses it) | | a **5.5 x 2.1 mm barrel plug on two leads, centre +**, for AMOD-M's jack (on USB alone its motor drivers are just above their minimum supply); two clip leads for PhMOD h4's VM terminal |
 | **HOST** | **ECP5-2ADC-2DAC rev A board A**, `gateware/pmodbench/build/pmodbench.bit` loaded into its FPGA (not its flash) | its USB PROG to the PC through the labelled **D+/D- crossed USB-A-to-C cable** | the tile board's Pmod plug straight into the host's **Pmod A** socket (the lower one on its right edge).  **Rev A only**: the rev A plugs and rev A's sockets are both non-standard and mate only with each other (`bringup/REVB.md` 1.15); never a standard Pmod host, module or cable |
 | **P1, P2** | HP **8720ES** network analyzer, ports 1 and 2 | GPIB 16 through the Prologix adapter | its two test cables, labelled P1 and P2, with a **full two-port calibration at their ends for 50 MHz to 6 GHz, 1601 points** (every analyzer visit uses that one sweep; the tool refuses to change it, because that would switch the calibration off) |
 | **SA** | Rigol **DSA875** spectrum analyzer | USB | one SMA cable, labelled SA (the most it is given here is a synthesizer's +5 dBm) |
@@ -140,9 +145,9 @@ AMOD-N (network analyzer pieces)
   N.v1       G1->n1 THRU (the top-left one), S1(50)<-n1 THRU (the bottom-right one), G2->n2 IN, S2(50)<-n2 OUT 1, S3(50)<-n2 OUT 2
   N.v2       G1->n3 SUM, S1(50)<-n3 PORT 1, S2(50)<-n3 PORT 2, G2->n5 IN, S3(50)<-n5 OUT
   N.v3       G1->n7 RF, S1(50)<-n7 RF+DC, G2->n10 IN, S2(50)<-n10 OUT
-  N.v4       G1->n11 IN, S1<-n11 OUT, G2->n6 IN, S2<-n6 OUT
+  N.v4       G1->n11 IN, S1<-n11 OUT, G2->n6 IN, S2<-n6 OUT HIGH-Z
   N.plug     the Pmod plug's orientation, unpowered
-  N.host1    G1->n8 IN, S1(50)<-n8 OUT, G2->n9 TUNE, S2(50)<-n9 OUT, HOST
+  N.host1    G1->n8 IN, S1(50)<-n8 OUT, G2->n9 TUNE 1K, S2(50)<-n9 OUT, HOST
   N.hands1   G1->n11 IN, S1<-n11 OUT | first: n11 DIP: way 2 (49.9 ohm) ON as well as way 1
   N.hands2   (no cable) n7.DC path | first: two clip leads from the supply's output 2 to the DC and GND test loops
   N.hands3   (no cable) n10.OUT floats
@@ -176,13 +181,13 @@ RF-MOD (RF blocks)
   R.sa2      SA<-r10 OUT A-, HOST | first: an SMA cable from r9 REF OUT to r10 REF IN; a 50 ohm terminator on r10's other output; r10's slide switch UP
   R.sa3      G1->r7 IF, SA<-r7 RF, HOST | first: an SMA cable from r10 OUT A+ to r7 LO; an SMA cable from r9 REF OUT to r10 REF IN; a 50 ohm terminator on r10 OUT A-
   R.sa4      G1->r8 IF, SA<-r8 RF, HOST | first: an SMA cable from r10 OUT A+ to r8 LO; an SMA cable from r9 REF OUT to r10 REF IN; a 50 ohm terminator on r10 OUT A-
-  R.sa5      G1->r13 I IN, SA<-r13 RF OUT, HOST | first: an SMA cable from r9 REF OUT to r10 REF IN (the back trace carries it on to r13); r13's slide switch UP; r10's slide switch UP too: with r10 off, r13's programming and the reference back-power it (REVB 1.13)
+  R.sa5      G1->r13 I IN, SA<-r13 RF OUT, HOST | first: an SMA cable from r9 REF OUT to r10 REF IN (the back trace carries it on to r13); r13's slide switch UP
 AMOD-C (conversion)
   C.inspect  look it over, unpowered
   C.setup    set the switches and jumpers
   C.power    first power: staircase, rails, the switch walk
   C.v1       G1->c2 LOAD 50R, S1<-c2 BUCK~, S2<-c2 LDO~, G2->c9 IN+ 50R, S3<-c9 OUT
-  C.v2       G1->c10 IN 50R, S1<-c10 OUT, G2->c11 CV 50R, S2<-c11 OUT /4.9
+  C.v2       G1->c10 IN 50R, S1<-c10 OUT, G2->c11 CV 1K, S2<-c11 OUT /4.9
   C.v3       G1->c12 IN 50R, S1<-c12 |IN|
   C.plug     the Pmod plug's orientation, unpowered
   C.host1    S1<-c3 OUT /5.7, S2<-c3 CAP /5.7, G1->c4 IN 50R, S3<-c4 OUT, G2->c5 IN 50R, S4<-c5 OUT, HOST
@@ -207,7 +212,7 @@ IQ-MOD (quadrature)
   Q.inspect  look it over, unpowered
   Q.setup    set the switches and jumpers
   Q.power    first power: staircase, rails, the switch walk
-  Q.v1       G1->q6 IN, S1<-q6 OUT
+  Q.v1       G1->q6 IN, S1<-q6 OUT HIGH-Z 
   Q.plug     the Pmod plug's orientation, unpowered
   Q.host1    G1->q3 REF IN, G2->q1 I IN, S1(50)<-q2 I OUT, S2(50)<-q2 Q OUT, HOST | first: SMA cables: q3 OUT A+ to q1 LO IN, q3 OUT A- to q2 LO IN, q1 RF OUT to q2 RF IN; q1's, q2's and q3's slide switches UP
   Q.rf1      P1-q4 IN, P2-q4 OUT | first: q4's slide switch UP
@@ -224,9 +229,9 @@ AMOD-M (motors)
   M.inspect  look it over, unpowered
   M.setup    set the switches and jumpers
   M.power    first power: staircase, rails, the switch walk
-  M.v1       S1<-m2 VM /16, S2<-m4 IA 10K, S3<-m4 IB 10K, S4<-m5 I 1V/A, MOT->m2's barrel jack "5-16V"
+  M.v1       S1<-m2 VM /16, S2<-m4 IA HIGH-Z, S3<-m4 IB HIGH-Z, S4<-m5 I 1V/A, MOT->m2's barrel jack "5-16V"
   M.v2       S1<-m6 I 1V/A, S2<-m6 VD /52, S3<-m7 I 1V/A, S4<-m9 OUT
-  M.v3       S1<-m10 OUT, S2<-m11 OUT, G1->m8 PWM 50R, S3<-m8 VO /16, S4<-m8 I 1V/A
+  M.v3       S1<-m10 OUT, S2<-m11 OUT, G1->m8 PWM 50R, S3<-m8 VO /16 HIGH-Z, S4<-m8 I 1V/A
   M.plug     the Pmod plug's orientation, unpowered
   M.host1    S1<-m3 V /13, S2<-m3 I 1V/A, MOT->m2's barrel jack "5-16V", HOST
   M.hands1   (no cable) m9.hall
@@ -241,7 +246,7 @@ AMOD-B (brushless)
   B.inspect  look it over, unpowered
   B.setup    set the switches and jumpers
   B.power    first power: staircase, rails, the switch walk
-  B.v1       S1<-b2 VM /16, S2<-b3 IA .75V/A, S3<-b3 IB .75V/A, S4<-b8 VIB
+  B.v1       S1<-b2 VM /16, S2<-b3 IA 1V/A, S3<-b3 IB 1V/A, S4<-b8 VIB
   B.v2       S1<-b9 IDX, S2<-b10 HA, S3<-b10 HB, S4<-b11 IPA 1V/A
   B.v3       S1<-b12 I 1V/A, S2<-b7 ANG
   B.plug     the Pmod plug's orientation, unpowered

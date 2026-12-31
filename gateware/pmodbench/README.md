@@ -15,7 +15,7 @@ r10 and IQ-MOD's q3 take their 25 MHz reference from it).
 | `rtl/pmod_port.v` | One socket: per pin an output bit, an enable, a lock, a synchronised input and a 4-bit source select; four clock generators; an SPI engine; a one-bit sampler; a frequency counter; a quadrature decoder. |
 | `rtl/capture.v` | The logic analyser: 16 pins, 16384 samples, a sample every (div + 1) x 40 ns, optional trigger. |
 | `rtl/vendor/uart.v`, `regbus.v` | The host board's UART and register bus, copied unmodified (each file's header says from where). |
-| `constraints/vendor/ecp5_2adc_2dac.lpf` | The host board's pin constraints, copied unmodified.  `constraints/pmodbench.lpf` adds only the Pmod pins' settings: **no internal pull** (a released pin is high-Z and the tile's own resistors decide), 8 mA, slow edges. |
+| `constraints/vendor/ecp5_2adc_2dac.lpf` | The **rev A** host board's pin constraints, copied unmodified.  Rev B moved the Pmod pins: for a rev B host, copy its `gateware/ecp5_2adc_2dac.lpf` here and build again (not done yet).  `constraints/pmodbench.lpf` adds only the Pmod pins' settings: **no internal pull** (a released pin is high-Z and the tile's own resistors decide), 8 mA, slow edges. |
 | `sim/models.v`, `sim/tiles.v` | Models of the tiles' chips and a "socket" that wires them to the eight lines as each tile does, with its pull resistors and checkers. |
 | `sim/tb_pmodbench.v` | The self-checking testbench (`make sim`, 77 checks). |
 | `sim/tb_cosim.v`, `host/simlink.py`, `host/test_sim.py` | The co-simulation (`make test`, 84 checks): the driver's own bytes through the simulated UART, live. |

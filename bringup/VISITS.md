@@ -375,6 +375,7 @@ What I then run, and what passes:
    - a12.output at rest
         mean: -0.5 to 0.5 V
         rms: 0 to 0.3 V
+        PREDICTED ON PAPER: REVB 1.16: rev A has no resistor from the microphone amplifier's input to ground, so OUT is expected at a rail until 100 k is added
 Then say: "A.v4 cabled" (you can leave; I report when it is done).
 ```
 
@@ -466,7 +467,7 @@ Then say: "A.kit2 cabled" and stay: I run one part at a time and say what to cha
 ```
 N.inspect: AMOD-N, unpowered, with a loupe.  Photograph both sides first.
    [ ] n8: U801 (PE43711, QFN-24) pin-1 dot at the chip's top-left as the board reads; the 8-way DIP's ON toward the top edge.
-   [ ] n3 (ADP-2-1+), n10 (TC1-1TG2+), n11 (TC4-1W+): each transformer's dot as the silkscreen draws it.
+   [ ] n3 (TCP-2-10+, pin 1 at the top right), n10 (TC1-1TG2+), n11 (TC4-1W+): each transformer's dot as the silkscreen draws it.
    [ ] n6: D601 (SOT-23); n9: Q902 and the BB133 varactor (its cathode band toward the 10 uH inductor).
    [ ] n1 SHORT: the centre pin soldered into copper all round (no clearance ring).  n4: the stub is copper, 17.3 mm long.
    [ ] n10's OUT jack: no copper bridge from its legs to the ground pour (it floats).
@@ -518,10 +519,10 @@ Hookup (every cable of this visit):
    G2    generator CH2 (BNC to SMA)    ->  tile n5 "low-pass", jack printed "IN": row 3, column 2, the cell's top-left
    S3    scope CH3 (SMA to BNC)        ->  tile n5 "low-pass", jack printed "OUT": row 3, column 2, the cell's bottom-right -- 50 ohm input
 What I then run, and what passes:
-   - n3.response  (ADP-2-1+: 3.0 dB of split and 0.3 dB of loss)
-        gain at 3 MHz (p1): -3.3 dB (-4.1 to -2.5 dB)
-        gain at 3 MHz (p2): -3.3 dB (-4.1 to -2.5 dB)
-        gain at 30 MHz (p1): -3.3 dB (-4.3 to -2.3 dB)
+   - n3.response  (TCP-2-10+: 3.0 dB of split and 0.1 to 0.7 dB of loss, from 5 MHz up)
+        gain at 10 MHz (p1): -3.4 dB (-4.3 to -2.5 dB)
+        gain at 10 MHz (p2): -3.4 dB (-4.3 to -2.5 dB)
+        gain at 30 MHz (p1): -3.4 dB (-4.4 to -2.4 dB)
    - n5.passband  (LFCN-1000+ far below its corner)
         gain at 10 MHz: -0.2 dB (-0.8 to 0.4 dB)
 Then say: "N.v2 cabled" (you can leave; I report when it is done).
@@ -559,7 +560,7 @@ Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile n11 "1:4 transformer", jack printed "IN": row 4, column 4, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile n11 "1:4 transformer", jack printed "OUT": row 4, column 4, the cell's bottom-right -- 1 Mohm input
    G2    generator CH2 (BNC to SMA)    ->  tile n6 "detector", jack printed "IN": row 3, column 3, the cell's top-left
-   S2    scope CH2 (SMA to BNC)        ->  tile n6 "detector", jack printed "OUT": row 3, column 3, the cell's bottom-right -- 1 Mohm input
+   S2    scope CH2 (SMA to BNC)        ->  tile n6 "detector", jack printed "OUT HIGH-Z": row 3, column 3, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - n11.1:4, 200 ohm on  (matched: twice the voltage, 0.8 dB of loss)
         gain at 10 MHz: 5.2 dB (4 to 6.4 dB)
@@ -576,14 +577,12 @@ Then say: "N.v4 cabled" (you can leave; I report when it is done).
 
 ```
 N.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug AMOD-N's Pmod plug (its bottom edge, under tile n8) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of AMOD-N.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  AMOD-N is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of AMOD-N.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "N.plug done" with the reading.
 ```
 
@@ -594,9 +593,9 @@ Then say: "N.plug done" with the reading.
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile n8 "step attenuator", jack printed "IN": row 4, column 1, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile n8 "step attenuator", jack printed "OUT": row 4, column 2, the cell's bottom-right -- 50 ohm input
-   G2    generator CH2 (BNC to SMA)    ->  tile n9 "oscillator", jack printed "TUNE": row 1, column 4, the cell's top-left
+   G2    generator CH2 (BNC to SMA)    ->  tile n9 "oscillator", jack printed "TUNE 1K": row 1, column 4, the cell's top-left
    S2    scope CH2 (SMA to BNC)        ->  tile n9 "oscillator", jack printed "OUT": row 1, column 4, the cell's bottom-right -- 50 ohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - n8.every bit, by the FPGA  (PE43711 over the Pmod: each of the seven bits alone, then all of them)
         loss at 0 dB: 0.8 to 3.2 dB
@@ -608,8 +607,8 @@ What I then run, and what passes:
         step to 8 dB: 7.41 to 8.59 dB
         step to 16 dB: 15.17 to 16.83 dB
         step to 31.75 dB: 30.45 to 33.05 dB
-   - n9.oscillator and its tuning  (Clapp: 10 uH and the BB133 between 220 pF and 220 pF; TUNE through 100 k)
-        f@0: 9.3 MHz to 11.7 MHz
+   - n9.oscillator and its tuning  (Clapp: 10 uH and the BB133 between 220 pF and 220 pF; TUNE through 100 k, with 1 k to ground so that an open jack is 0 V)
+        f@0: 8.8 MHz to 10.8 MHz
         f(-2 V) / f(0): 0.85 to 0.975
         f(+2 V) / f(0): 1.025 to 1.16
         vpp@0: 0.015 to 0.2 V
@@ -660,7 +659,7 @@ Then say: "N.hands3 cabled" and stay: I run one part at a time and say what to c
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile n8 "step attenuator", jack printed "IN": row 4, column 1, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile n8 "step attenuator", jack printed "OUT": row 4, column 2, the cell's bottom-right -- 50 ohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    * you: n8 DIP: way 1 (SPI) OFF, way 8 (16 dB) ON, ways 2-7 OFF
    - n8.by the switches  (direct parallel mode: 16 dB by hand)
@@ -799,8 +798,9 @@ Hookup (every cable of this visit):
    P2    network analyzer port 2       ->  tile n3 "transformer splitter", jack printed "PORT 1": row 2, column 3, the cell's bottom-right
 What I then run, and what passes:
    - n3.S21 SUM to PORT 1
-        gain at 100 MHz: -4.2 to -2.8 dB
-        gain at 400 MHz: -5 to -2.8 dB
+        gain at 100 MHz: -4.4 to -2.8 dB
+        gain at 400 MHz: -4.8 to -2.8 dB
+        gain at 1 GHz: -5.5 to -2.8 dB
 Then say: "N.rf8 cabled" (you can leave; I report when it is done).
 ```
 
@@ -818,7 +818,7 @@ Hookup (every cable of this visit):
    P2    network analyzer port 2       ->  tile n3 "transformer splitter", jack printed "PORT 2": row 2, column 4, the cell's bottom-right
 What I then run, and what passes:
    - n3.isolation, PORT 1 to PORT 2
-        gain at 100 MHz: -80 to -18 dB
+        gain at 100 MHz: -80 to -16 dB
 Then say: "N.rf9 cabled" (you can leave; I report when it is done).
 ```
 
@@ -918,7 +918,7 @@ Cables to move: P1, P2, HOST
 Hookup (every cable of this visit):
    P1    network analyzer port 1       ->  tile n8 "step attenuator", jack printed "IN": row 4, column 1, the cell's top-left
    P2    network analyzer port 2       ->  tile n8 "step attenuator", jack printed "OUT": row 4, column 2, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - n8.S21 at 0 dB
         gain at 1 GHz: -3.2 to -1 dB
@@ -978,9 +978,9 @@ Hookup (every cable of this visit):
    G2    generator CH2 (BNC to SMA)    ->  tile r1 "diode mixer", jack printed "RF": row 1, column 2, the cell's top-left
    S2    scope CH2 (SMA to BNC)        ->  tile r1 "diode mixer", jack printed "IF": row 1, column 1, the cell's bottom-right -- 50 ohm input
 What I then run, and what passes:
-   - r9.25 MHz reference  (TC32H4 through a 74LVC1G17 and 51 ohm: 1.6 V p-p into 50 ohm)
+   - r9.25 MHz reference  (TC32H4 through both gates of a 74LVC2G17, 100 ohm each: 1.56 V p-p into 50 ohm)
         freq: 24.97 MHz to 25.03 MHz
-        vpp: 1 to 2.2 V
+        vpp: 1.2 to 2 V
    - r1.20 MHz LO, 21 MHz RF  (+4 dBm of LO, -20 dBm of RF: -27 dBm at 1 MHz (7 dB of loss))
         tone at 1 MHz: 0.006 to 0.024 V
 Then say: "R.v1 cabled" (you can leave; I report when it is done).
@@ -996,10 +996,10 @@ Hookup (every cable of this visit):
    P1    network analyzer port 1       ->  tile r2 "2.45 GHz filter", jack printed "IN": row 1, column 3, the cell's top-left
    P2    network analyzer port 2       ->  tile r2 "2.45 GHz filter", jack printed "OUT": row 1, column 3, the cell's bottom-right
 What I then run, and what passes:
-   - r2.S21 IN to OUT
-        gain at 2.45 GHz: -3.8 to -0.8 dB
-        gain at 1.9 GHz: -90 to -18 dB
-        gain at 3.1 GHz: -90 to -15 dB
+   - r2.S21 IN to OUT  (LFB2H2G45SG7A158: 1.2 dB at most in the band)
+        gain at 2.45 GHz: -2.6 to -0.4 dB
+        gain at 1.9 GHz: -90 to -28 dB
+        gain at 4.9 GHz: -90 to -20 dB
 Then say: "R.rf1 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1065,14 +1065,12 @@ Then say: "R.rf4 cabled" (you can leave; I report when it is done).
 
 ```
 R.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug RF-MOD's Pmod plug (its bottom edge, under tile r10) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of RF-MOD.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  RF-MOD is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of RF-MOD.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "R.plug done" with the reading.
 ```
 
@@ -1086,7 +1084,7 @@ First, on the board:
    * r10's slide switch UP
 Hookup (every cable of this visit):
    SA    spectrum analyzer input       ->  tile r10 "synthesizer", jack printed "OUT A+": row 4, column 1, the cell's top-left
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - r10.OUT A+ at 915 MHz  (MAX2871 at its top power step (+5 dBm), locked to the TCXO)
         frequency near 915 MHz: 914.9 MHz to 915.1 MHz
@@ -1116,7 +1114,7 @@ First, on the board:
    * r10's slide switch UP
 Hookup (every cable of this visit):
    SA    spectrum analyzer input       ->  tile r10 "synthesizer", jack printed "OUT A-": row 4, column 2, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - r10.OUT A- at 915 MHz  (the complementary output: the same power within a dB or two)
         level near 915 MHz: -6 to 9 dBm
@@ -1137,7 +1135,7 @@ First, on the board:
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile r7 "TX mixer", jack printed "IF": row 3, column 2, the cell's bottom-right
    SA    spectrum analyzer input       ->  tile r7 "TX mixer", jack printed "RF": row 3, column 1, the cell's top-left
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - r7.up-conversion at 915 MHz  (0 dBm at 6.25 MHz on IF: both sidebands about 8 dB down)
         level near 921.25 MHz: -18 to -3 dBm
@@ -1159,7 +1157,7 @@ First, on the board:
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile r8 "RX mixer", jack printed "IF": row 3, column 4, the cell's bottom-right
    SA    spectrum analyzer input       ->  tile r8 "RX mixer", jack printed "RF": row 3, column 3, the cell's top-left
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - r8.up-conversion at 915 MHz  (0 dBm at 6.25 MHz on IF: both sidebands about 8 dB down)
         level near 921.25 MHz: -18 to -3 dBm
@@ -1177,11 +1175,10 @@ Cables to move: G1, SA
 First, on the board:
    * an SMA cable from r9 REF OUT to r10 REF IN (the back trace carries it on to r13)
    * r13's slide switch UP
-   * r10's slide switch UP too: with r10 off, r13's programming and the reference back-power it (REVB 1.13)
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile r13 "I/Q transmitter", jack printed "I IN": row 4, column 3, the cell's top-left
    SA    spectrum analyzer input       ->  tile r13 "I/Q transmitter", jack printed "RF OUT": row 4, column 4, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - r13.carrier at 915 MHz  (DC on I alone is a CW carrier; about -3 dBm at full scale)
         level near 915 MHz: -20 to 3 dBm
@@ -1197,7 +1194,7 @@ Then say: "R.sa5 cabled" (you can leave; I report when it is done).
 ```
 C.inspect: AMOD-C, unpowered, with a loupe.  Photograph both sides first.
    [ ] c9 Q903 and c10 Q1002 (DMMT3904W, SOT-363): the pin-1 mark at the BOTTOM-RIGHT corner as the board reads (they are turned 180).
-   [ ] c7: U701 (LF398, SOIC-14) pin 1; c4: U401 (MAX7410, MSOP-8) pin 1; c5: U501 (TSSOP-16) pin 1.
+   [ ] c7: U701 and c5: U501 (both CD74HC4053, TSSOP-16) pin 1; c4: U401 (MAX7410, MSOP-8) pin 1.
    [ ] c2: the 2.2 uH inductor and the three SOT-23-5 parts; c3: U302 (ICL7660A, SOIC-8) pin 1.
    [ ] c10: the 1 x 2 header; the Pmod plug hangs off the bottom edge under c9.
 Then say: "C.inspect done" (or what you saw that differs; a photo helps).
@@ -1223,7 +1220,7 @@ Hookup:
    S3    scope CH3, the same, in the hole printed "3V3"; all three ground clips on a pin in a hole printed "G"
 What I run: 1.0 V, 3.0 V, then 5.00 V with a low current limit, reading the current at each; the rails; then the walk:
    the supply's display shows a tile's name ("ON c2"): slide THAT tile's switch UP; the display moves on by itself.
-   Order: c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12.  Expected steps (mA): c2 1-12, c3 0.1-5, c4 1-8, c5 5-14, c6 8-30, c7 3-16, c8 0.02-3, c9 6-18, c10 2-12, c11 0.2-8, c12 2-10.
+   Order: c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12.  Expected steps (mA): c2 1-12, c3 0.1-5, c4 1-8, c5 5-14, c6 8-30, c7 4-16, c8 0.02-3, c9 6-18, c10 2-12, c11 0.2-8, c12 2-10.
 Leave every switch UP after the walk: the later visits expect their tiles on (the rails are read again with all of them on).
 Tell me which LEDs are lit on tile c1 when the supply first reaches 5 V.
 Then say: "C.power cabled" and stay for the walk (about two minutes).
@@ -1264,17 +1261,17 @@ Cables to move: G1, S1, G2, S2; take off: S3
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile c10 "cascode", jack printed "IN 50R": row 2, column 1, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile c10 "cascode", jack printed "OUT": row 2, column 1, the cell's bottom-right -- 1 Mohm input
-   G2    generator CH2 (BNC to SMA)    ->  tile c11 "555", jack printed "CV 50R": row 1, column 4, the cell's top-left
+   G2    generator CH2 (BNC to SMA)    ->  tile c11 "555", jack printed "CV 1K": row 1, column 4, the cell's top-left
    S2    scope CH2 (SMA to BNC)        ->  tile c11 "555", jack printed "OUT /4.9": row 1, column 4, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - c10.cascode  (no jumper: Q1's collector held still)
         gain at 100 kHz: 11.5 to 19 dB
         -3 dB corner: 3.5 MHz to 60 MHz
-   - c11.free running  (silk says 6.9 kHz; the netlist predicts 11-14 kHz with CV unconnected: record which)
-        freq: 5.5 kHz to 17 kHz
+   - c11.free running  (6.7 to 6.9 kHz calculated, with CV open or at 0)
+        freq: 5.8 kHz to 7.9 kHz
         vpp: 0.6 to 1.3 V
-   - c11.CV moves it  (a higher control voltage: a longer charge, a lower frequency)
-        f(+1 V) / f(0 V): 0.4 to 0.985
+   - c11.CV moves it  (a higher control voltage: a longer charge, a lower frequency; -0.65 kHz per volt)
+        f(+1 V) / f(0 V): 0.85 to 0.96
 Then say: "C.v2 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1302,14 +1299,12 @@ Then say: "C.v3 cabled" (you can leave; I report when it is done).
 
 ```
 C.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug AMOD-C's Pmod plug (its bottom edge, under tile c9) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of AMOD-C.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  AMOD-C is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of AMOD-C.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "C.plug done" with the reading.
 ```
 
@@ -1324,7 +1319,7 @@ Hookup (every cable of this visit):
    S3    scope CH3 (SMA to BNC)        ->  tile c4 "SC filter", jack printed "OUT": row 1, column 1, the cell's bottom-right -- 1 Mohm input
    G2    generator CH2 (BNC to SMA)    ->  tile c5 "SC integrator", jack printed "IN 50R": row 1, column 2, the cell's top-left
    S4    scope CH4 (SMA to BNC)        ->  tile c5 "SC integrator", jack printed "OUT": row 1, column 3, the cell's bottom-right -- 1 Mohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - c3.pump against its clock  (Rout = 1 / (f C) + 60 ohm into 1 k: -4.6 V at 100 kHz, -2.4 V at 2 kHz, each / 5.7)
         out 100 kHz: -0.92 to -0.68 V
@@ -1341,7 +1336,6 @@ What I then run, and what passes:
    - c5.response  (R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f, not inverting: C501 is charged by IN and then turned over onto the op amp)
         gain at 1 kHz: 4.027 dB (2.527 to 5.527 dB)
         gain at 3 kHz: -5.515 dB (-7.015 to -4.015 dB)
-        PREDICTED ON PAPER: REVB 1.7: the TMUX4053 runs below its 5 V minimum; expected to work with more on-resistance
 Then say: "C.host1 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1356,7 +1350,7 @@ Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile c6 "delta-sigma", jack printed "IN 10K": row 2, column 2, the cell's top-left
    G2    generator CH2 (BNC to SMA)    ->  tile c7 "track and hold", jack printed "IN 50R": row 4, column 4, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile c7 "track and hold", jack printed "OUT": row 4, column 4, the cell's bottom-right -- 1 Mohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - c6.ones density against IN  (second order: density = 0.5 + IN / 3.3 V)
         density@-1: 0.197 (0.147 to 0.247)
@@ -1364,9 +1358,8 @@ What I then run, and what passes:
         density@1: 0.803 (0.753 to 0.853)
    - c7.track  (IO5 high: OUT follows IN)
         tone at 1 kHz: 0.44 to 0.53 V
-   - c7.hold  (IO5 low: OUT stands still (30 mV/s of droop))
+   - c7.hold  (IO5 low: OUT stands still on 1 nF; a drift is leakage, 1 mV a millisecond for each nanoampere)
         vpp: 0 to 0.06 V
-        PREDICTED ON PAPER: REVB 1.8: the LF398 runs below +-5 V; IN here stays within +-0.5 V, inside the -0.8 to +1.2 V it still promises
 Then say: "C.host2 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1380,7 +1373,7 @@ Cables to move: G1, G2; take off: S1
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile c8 "comparator", jack printed "IN 20K": row 3, column 1, the cell's top-left
    G2    generator CH2 (BNC to SMA)    ->  tile c8 "comparator", jack printed "DAC 20K": row 3, column 1, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - c8.the bit against the DAC  (IN +0.5 V; DAC at -0.2 V, then +1.2 V)
         bit, DAC below IN: 1 to 1
@@ -1678,7 +1671,7 @@ Then say: "Q.power cabled" and stay for the walk (about two minutes).
 == Q.v1 ==  IQ-MOD (quadrature), generator and scope; tiles q6
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile q6 "log detector", jack printed "IN": row 1, column 2, the cell's top-left
-   S1    scope CH1 (SMA to BNC)        ->  tile q6 "log detector", jack printed "OUT": row 1, column 2, the cell's bottom-right -- 1 Mohm input
+   S1    scope CH1 (SMA to BNC)        ->  tile q6 "log detector", jack printed "OUT HIGH-Z ": row 1, column 2, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - q6.volts against power at 20 MHz  (AD8318: -25 mV/dB at the chip, 0.45 of it at the jack)
         slope: 8.5 to 14 mV/dB
@@ -1692,14 +1685,12 @@ Then say: "Q.v1 cabled" (you can leave; I report when it is done).
 
 ```
 Q.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug IQ-MOD's Pmod plug (its bottom edge, under tile q3) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of IQ-MOD.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  IQ-MOD is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of IQ-MOD.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "Q.plug done" with the reading.
 ```
 
@@ -1715,7 +1706,7 @@ Hookup (every cable of this visit):
    G2    generator CH2 (BNC to SMA)    ->  tile q1 "I/Q modulator", jack printed "I IN": row 3, column 1, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile q2 "I/Q demodulator", jack printed "I OUT": row 3, column 3, the cell's top-left -- 50 ohm input
    S2    scope CH2 (SMA to BNC)        ->  tile q2 "I/Q demodulator", jack printed "Q OUT": row 3, column 4, the cell's bottom-right -- 50 ohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - q2.the loop: q3, q1, q2  (a 1 MHz tone on I goes up to 915 MHz and comes back down on the same LO: one coherent radio)
         root sum square of I and Q: 0.006 to 2 V
@@ -1846,7 +1837,7 @@ First, on the board:
 Hookup (every cable of this visit):
    P1    network analyzer port 1       ->  tile q11 "switch", jack printed "RFC": row 4, column 3, the cell's top-left
    P2    network analyzer port 2       ->  tile q11 "switch", jack printed "RF1": row 4, column 4, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - q11.RFC to RF1, on
         gain at 2.5 GHz: -2.5 to -0.2 dB
@@ -1867,12 +1858,12 @@ First, on the board:
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile q3 "synthesizer", jack printed "REF IN": row 4, column 2, the cell's top-left
    SA    spectrum analyzer input       ->  tile q3 "synthesizer", jack printed "OUT A+": row 4, column 1, the cell's top-left
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
-   - q3.OUT A+ at 915 MHz  (the generator's 25 MHz square (0 to 3 V at the unterminated jack) is the reference)
+   - q3.OUT A+ at 915 MHz  (the generator's 25 MHz square (0 to 1.5 V: the jack is 50 ohm) is the reference)
         frequency near 915 MHz: 914.9 MHz to 915.1 MHz
         level near 915 MHz: -6 to 9 dBm
-   - q3.OUT A+ at 2440 MHz  (the generator's 25 MHz square (0 to 3 V at the unterminated jack) is the reference)
+   - q3.OUT A+ at 2440 MHz  (the generator's 25 MHz square (0 to 1.5 V: the jack is 50 ohm) is the reference)
         frequency near 2.44 GHz: 2.44 GHz to 2.44 GHz
         level near 2.44 GHz: -6 to 9 dBm
 Then say: "Q.sa1 cabled" (you can leave; I report when it is done).
@@ -1893,10 +1884,10 @@ Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile q3 "synthesizer", jack printed "REF IN": row 4, column 2, the cell's top-left
    G2    generator CH2 (BNC to SMA)    ->  tile q1 "I/Q modulator", jack printed "I IN": row 3, column 1, the cell's top-left
    SA    spectrum analyzer input       ->  tile q1 "I/Q modulator", jack printed "RF OUT": row 3, column 2, the cell's top-left
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
-   - q1.carrier from DC on I  (0.5 V on I: a carrier a few dB under the 0 dBm full scale)
-        level near 915 MHz: -18 to 4 dBm
+   - q1.carrier from DC on I  (0.5 V on I: a carrier a few dB under the -3 dBm full scale)
+        level near 915 MHz: -18 to 2 dBm
 Then say: "Q.sa2 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1912,7 +1903,7 @@ First, on the board:
    * q4's and q7's slide switches UP
 Hookup (every cable of this visit):
    SA    spectrum analyzer input       ->  tile q4 "LNA", jack printed "OUT": row 1, column 3, the cell's bottom-right
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - q7.noise through the LNA  (15-30 dB of excess noise, lifted 19.5 dB by q4 over the analyzer's floor)
         rise: 5 to 50 dB
@@ -1930,7 +1921,7 @@ M.inspect: AMOD-M, unpowered, with a loupe.  Photograph both sides first.
    [ ] m6: Q602 (NCE6020AK, TO-252) tab to the right; m7: U701 (TCA0372, SOIC-16W) pin 1; m8: U802 (TPS28225) pin 1.
    [ ] m3, m4: the DRV8251A's exposed pad under the body, pin 1 at the dot.
    [ ] The JST connectors (m3 PH 6-way, m4 and m11 XH 4-way) and the barrel jack soldered through.
-   [ ] m2: the 220 uF electrolytic's stripe (negative) as the silkscreen marks it; D (SMBJ16A) and the two SS34.
+   [ ] m2: the 220 uF electrolytic's stripe (negative) as the silkscreen marks it; D (SMBJ16A) and the SS34; U201 (LM74700, SOT-23-6) pin 1.  m11: U1101 (INA128, SOIC-8) pin 1.
    [ ] The Pmod plug hangs off the bottom edge under m3.
 Then say: "M.inspect done" (or what you saw that differs; a photo helps).
 ```
@@ -1968,13 +1959,13 @@ Then say: "M.power cabled" and stay for the walk (about two minutes).
 == M.v1 ==  AMOD-M (motors), generator and scope; tiles m2, m4, m5
 Hookup (every cable of this visit):
    S1    scope CH1 (SMA to BNC)        ->  tile m2 "motor supply", jack printed "VM /16": row 1, column 4, the cell's top-left -- 1 Mohm input
-   S2    scope CH2 (SMA to BNC)        ->  tile m4 "stepper", jack printed "IA 10K": row 3, column 1, the cell's top-left -- 1 Mohm input
-   S3    scope CH3 (SMA to BNC)        ->  tile m4 "stepper", jack printed "IB 10K": row 3, column 2, the cell's top-left -- 1 Mohm input
+   S2    scope CH2 (SMA to BNC)        ->  tile m4 "stepper", jack printed "IA HIGH-Z": row 3, column 1, the cell's top-left -- 1 Mohm input
+   S3    scope CH3 (SMA to BNC)        ->  tile m4 "stepper", jack printed "IB HIGH-Z": row 3, column 2, the cell's top-left -- 1 Mohm input
    S4    scope CH4 (SMA to BNC)        ->  tile m5 "servo", jack printed "I 1V/A": row 1, column 3, the cell's bottom-right -- 1 Mohm input
    MOT   supply output 2 (the motor supply; I set it, 0 V between tests) -> m2's barrel jack "5-16V" (5.5 x 2.1 mm plug, centre +)
 What I then run, and what passes:
-   - m2.VMOT on USB power  ((5 V less a Schottky) / 16)
-        mean: 0.24 to 0.33 V
+   - m2.VMOT on USB power  (5 V through the ideal diode (some 20 mV) / 16)
+        mean: 0.28 to 0.33 V
    - m2.VMOT from the barrel jack  (9.0 V on the jack: (9.0 V less the SS34) / 16)
         VM: 0.48 to 0.58 V
    - m4.output at rest
@@ -2019,7 +2010,7 @@ Hookup (every cable of this visit):
    S1    scope CH1 (SMA to BNC)        ->  tile m10 "optical", jack printed "OUT": row 2, column 2, the cell's bottom-right -- 1 Mohm input
    S2    scope CH2 (SMA to BNC)        ->  tile m11 "load cell", jack printed "OUT": row 2, column 3, the cell's bottom-right -- 1 Mohm input
    G1    generator CH1 (BNC to SMA)    ->  tile m8 "buck stage", jack printed "PWM 50R": row 4, column 3, the cell's top-left
-   S3    scope CH3 (SMA to BNC)        ->  tile m8 "buck stage", jack printed "VO /16": row 4, column 3, the cell's bottom-right -- 1 Mohm input
+   S3    scope CH3 (SMA to BNC)        ->  tile m8 "buck stage", jack printed "VO /16 HIGH-Z": row 4, column 3, the cell's bottom-right -- 1 Mohm input
    S4    scope CH4 (SMA to BNC)        ->  tile m8 "buck stage", jack printed "I 1V/A": row 4, column 4, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - m10.output at rest  (nothing over the sensor)
@@ -2027,9 +2018,9 @@ What I then run, and what passes:
    - m11.no cell (recorded only)
         mean: -5.5 to 5.5 V
    - m8.half duty, no load  (a synchronous stage with no load: VO = duty x VMOT; the jack is VO / 16)
-        mean (vo): 0.1438 V (0.1179 to 0.1696 V)
+        mean (vo): 0.1531 V (0.1256 to 0.1807 V)
    - m8.quarter duty, no load  (a synchronous stage with no load: VO = duty x VMOT; the jack is VO / 16)
-        mean (vo): 0.07188 V (0.05894 to 0.08481 V)
+        mean (vo): 0.07656 V (0.06278 to 0.09034 V)
 Then say: "M.v3 cabled" (you can leave; I report when it is done).
 ```
 
@@ -2039,14 +2030,12 @@ Then say: "M.v3 cabled" (you can leave; I report when it is done).
 
 ```
 M.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug AMOD-M's Pmod plug (its bottom edge, under tile m3) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of AMOD-M.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  AMOD-M is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of AMOD-M.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "M.plug done" with the reading.
 ```
 
@@ -2058,9 +2047,9 @@ Hookup (every cable of this visit):
    S1    scope CH1 (SMA to BNC)        ->  tile m3 "DC motor", jack printed "V /13": row 4, column 1, the cell's top-left -- 1 Mohm input
    S2    scope CH2 (SMA to BNC)        ->  tile m3 "DC motor", jack printed "I 1V/A": row 4, column 2, the cell's top-left -- 1 Mohm input
    MOT   supply output 2 (the motor supply; I set it, 0 V between tests) -> m2's barrel jack "5-16V" (5.5 x 2.1 mm plug, centre +)
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
-   - m3.bridge with no motor  (IN1 on IO7, IN2 on IO1: (M1 - M2) / 13 = +-VMOT / 13, with 9.0 V on the jack (REVB 1.5: on USB alone the DRV8251A is below its 4.5 V minimum))
+   - m3.bridge with no motor  (IN1 on IO7, IN2 on IO1: (M1 - M2) / 13 = +-VMOT / 13, with 9.0 V on the jack.  On USB alone VMOT is 4.6 V at 1 A, just over the DRV8251A's 4.5 V minimum)
         forward: 0.58 to 0.72 V
         reverse: -0.72 to -0.58 V
         brake: -0.04 to 0.04 V
@@ -2159,7 +2148,7 @@ B.inspect: AMOD-B, unpowered, with a loupe.  Photograph both sides first.
    [ ] b6: U601 (LSM6DSO, LGA-14) pin-1 dot; U602 (SOT-23-5).
    [ ] b11: U1101 (INA240, SOIC-8) pin 1 and the 0.05 ohm shunt; b12: the 0.1 ohm shunt.
    [ ] b2: the 220 uF electrolytic's stripe; the barrel jack; b3 and b8: the screw terminals' openings toward the top edge.
-   [ ] The four motor slots are clean ovals; the Pmod plug hangs off the bottom edge under b3.
+   [ ] The four motor slots are clean ovals; the Pmod plug hangs off the bottom edge under b4.
 Then say: "B.inspect done" (or what you saw that differs; a photo helps).
 ```
 
@@ -2195,13 +2184,13 @@ Then say: "B.power cabled" and stay for the walk (about two minutes).
 == B.v1 ==  AMOD-B (brushless), generator and scope; tiles b2, b3, b8
 Hookup (every cable of this visit):
    S1    scope CH1 (SMA to BNC)        ->  tile b2 "motor supply", jack printed "VM /16": row 1, column 4, the cell's top-left -- 1 Mohm input
-   S2    scope CH2 (SMA to BNC)        ->  tile b3 "BLDC driver", jack printed "IA .75V/A": row 4, column 3, the cell's bottom-right -- 1 Mohm input
-   S3    scope CH3 (SMA to BNC)        ->  tile b3 "BLDC driver", jack printed "IB .75V/A": row 4, column 2, the cell's bottom-right -- 1 Mohm input
+   S2    scope CH2 (SMA to BNC)        ->  tile b3 "BLDC driver", jack printed "IA 1V/A": row 4, column 3, the cell's bottom-right -- 1 Mohm input
+   S3    scope CH3 (SMA to BNC)        ->  tile b3 "BLDC driver", jack printed "IB 1V/A": row 4, column 2, the cell's bottom-right -- 1 Mohm input
    S4    scope CH4 (SMA to BNC)        ->  tile b8 "vibration", jack printed "VIB": row 1, column 2, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - b2.VMOT on USB power
         mean: 0.24 to 0.33 V
-   - b3.output at rest  (no current: SOA and SOB shifted to 0 V by 3.3 k / 10 k)
+   - b3.output at rest  (no current: SOA and SOB less half of AVDD, through the OPA2171; its 1 % resistors may leave 41 mV)
         mean (ia): -0.08 to 0.08 V
         mean (ib): -0.08 to 0.08 V
    - b8.output at rest
@@ -2256,14 +2245,12 @@ Then say: "B.v3 cabled" (you can leave; I report when it is done).
 
 ```
 B.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug AMOD-B's Pmod plug (its bottom edge, under tile b3) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of AMOD-B.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  AMOD-B is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of AMOD-B.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "B.plug done" with the reading.
 ```
 
@@ -2275,7 +2262,7 @@ Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile b3 "BLDC driver", jack printed "COAST 50R": row 4, column 2, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile b4 "back-EMF", jack printed "EA /14": row 4, column 1, the cell's top-left -- 1 Mohm input
    S2    scope CH2 (SMA to BNC)        ->  tile b4 "back-EMF", jack printed "EB /14": row 4, column 1, the cell's bottom-right -- 1 Mohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
    - b4.each phase high in turn, no motor  (INHA IO5, INHB IO1, INHC IO2: a phase at VMOT reads (VMOT - VMOT / 3) / 14, the others -(VMOT / 3) / 14)
         EA, A high: 0.219 (0.169 to 0.269)

@@ -10,9 +10,8 @@ sits on top as before.  Never built.
   edge: pin 1 at the north end (toward the Icepi header), IO1-4 on the row far from the opening, 3.3 V and ground at the
   south end.  A Digilent module, or any module drawn to the spec, plugs in component side up.  Until 2026-11-16 the
   socket was mirrored end to end, as ECP5-2ADC-2DAC rev A's J303/J304 are; the old files are in this folder's git history.
-- **The AMOD and RF-MOD rev A plugs are not standard** (`../bringup/REVB.md` 1.15): one fits this socket **only upside
-  down**, with `pmod[0..3]` and `pmod[4..7]` swapped in the `.lpf`.  The right way up it puts its 3.3 V on IO1 and IO5
-  and its ground on IO2 and IO6: never plug one in that way.  Rev B's plugs follow the spec and fit the right way up.
+- **Every rev B tile board fits it**, component side up, and so does an ordinary Pmod module.  **Never plug in a rev A AMOD-A**: its plug is mirrored
+  (`../bringup/REVB.md` 1.15) and puts its 3.3 V on IO1 and IO5 and its ground on IO2 and IO6.
 - **Source of truth:** `~/OpticsPCBs/IcepiZeroADCDAC/adapters/make_boards.py`, board `adda12p` (`PMOD_LAYOUT = "spec"`).
   These files are copies of its `out/IcepiZero_AD9280_AD9708_2x12_Pmod/`, taken 2026-11-16 at 15:03 from that
   repository's working tree (uncommitted there at the time, on top of 677b57e); rebuild there with

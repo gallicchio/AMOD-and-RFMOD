@@ -190,7 +190,8 @@ T += [bode("a10", "DRIVE", {"s": ("S", "50"), "x": ("X", "50")}, (1e3, 1e7, 13),
       bode("a10", "DRIVE", {"s": ("S", "50"), "x": ("X", "50")}, (1e3, 1e6, 7), 0.5, {"s": _A10, "x": amp(2.0 * 50 / 520.0, 35e6)},
            [Check("X - S at 10 kHz", lambda r: r.gain(1e4, "x") - r.gain(1e4, "s"), "dB", lo=-21.3, hi=-19.3)], name="DUT 50 ohm", hands=True,
            pre=("a 50 ohm SMA terminator on a10's DUT jack",), why="50 / (470 + 50)"),
-      listen("a11", "OUT", const(0.02), QUIET), listen("a12", "OUT", const(0.02), [W("mean", -0.5, 0.5), W("rms", 0, 0.3)])]
+      listen("a11", "OUT", const(0.02), QUIET), listen("a12", "OUT", const(0.02), [W("mean", -0.5, 0.5), W("rms", 0, 0.3)],
+                                                            predict="REVB 1.16: rev A has no resistor from the microphone amplifier's input to ground, so OUT is expected at a rail until 100 k is added")]
 T += [seq("a6", "ones density against IN", [dict(host=[H("use", "amod_a"), H("dsm_loop", 1e6)])] +
           [dict(gen={"in": ("dc", 0, 0, v)}, wait=0.3, read={"density@%g" % (2 * v): ("host", "density", "IO7")}) for v in (0.25, 0.825, 1.4)] +
           [dict(host=[H("safe")])],
