@@ -740,21 +740,21 @@ DOCS["amod_b"] = {
     "b1": dict(
         does="Power: 5 V from USB-C, and -5 V and 3.3 V made from it; a socket carries the rails to a breadboard (AMOD-A's a1).",
         chips=["LM2776", "TPS7A20"], specs="+5 V up to 1.5 A, -5 V at 200 mA, +3.3 V at 300 mA; green LED 5 V, red LED -5 V.",
-        limits="-5 V is 200 mA: the seven OPA810s, the OPA2171, b3's level shifts and b9's sensor draw about 30 mA together.  The board negotiates nothing: use a plain 5 V supply.",
+        limits="-5 V is 200 mA: the seven OPA810s, the two OPA2171s and b9's sensor draw about 30 mA together.  The board negotiates nothing: use a plain 5 V supply.",
         experiments="-", use="Plug in the USB-C (and the host's Pmod (rev A boards: ECP5-2ADC-2DAC rev A only, its sockets are non-standard as this plug is) for b3, b5 and b6); then switch on each tile you use (slider up).",
         needs="A 5 V USB-C supply, 1.5 A or more (kit: Raspberry Pi 5.1 V 3 A supply)."),
     "b2": dict(
         does="The motor supply VMOT: a barrel jack (5-12 V) or USB's 5 V, each through a Schottky; its voltage / 16 on a jack.",
         chips=["SS34", "SMBJ12A"],
         specs="DC-005 5.5 / 2.1 mm jack, centre positive; two SS34 (3 A) into VMOT, so VMOT is the larger input less about 0.4 V; SMBJ12A (clamps near 20 V, under the DRV8311's 24 V maximum) and 220 uF on VMOT soak up the motor's braking energy (the diodes stop it reaching the supply); green LED; VM = VMOT / 16 (15 k / 1 k) through 49.9 ohm.",
-        limits="5-12 V in (the clamp starts to conduct above about 13 V).  VMOT is not switched and has no fuse: the supply's current limit is the board's.  With USB alone VMOT is about 4.6 V: the gimbal motor turns, slowly and weakly.  VM is a 1 k source: read it at high impedance.",
+        limits="5-12 V in (the clamp starts to conduct above about 13 V).  VMOT is not switched and has no fuse: the supply's current limit is the board's.  With USB alone VMOT is about 4.6 V: the gimbal motor turns, slowly and weakly.  VM is a 1 k source: read it at high impedance (HIGH-Z on the board).",
         experiments="The supply's droop as the motor accelerates; the braking energy coming back (VM rises while the motor slows).",
         use="A 5-12 V supply on the barrel jack, current limited to about 1 A; VM to an ADC.", needs=MOTOR_KIT + "a 3-12 V adjustable supply with a barrel plug."),
     "b3": dict(
         does="A three-phase driver for the gimbal motor: each phase high or low from an FPGA line, all three floated by a DAC; two phases' low-side currents on jacks.",
-        chips=["DRV8311H", "TLV3501"],
-        specs="DRV8311H (3-20 V, 5 A peak, 210 mohm) from VMB in 3x PWM mode: INHA on Pmod IO5, INHB on IO1, INHC on IO2, each phase high when its line is high and low when it is low; the three INL pins are EN.  COAST (0 / +1 V, 49.9 ohm) through a TLV3501 (threshold 0.58 V) on the driver's 3.3 V: high, every phase floats.  Straps left open: 9 A trip, 180 V/us, the current amplifiers at 1 V/A about 1.65 V; IA, IB = phase A's and B's low-side currents shifted to 0 by 3.3 k / 10 k to -5 V: 0.75 V/A from 2.5 k.  The motor on a 3-way screw terminal: C, B, A from the left (phase A out through b11's shunt and back).",
-        limits="About 1.4 A each way at IA and IB (the amplifiers are linear from 0.25 V to 3.05 V), +-1.05 V there; they read only while a phase's low side conducts.  IA and IB are 2.5 k sources: read them at high impedance (an ADC's input or a scope's 1 M).  In 3x PWM mode the driver makes its own dead time: the FPGA only sets each phase high or low.",
+        chips=["DRV8311H", "TLV3501", "OPA2171"],
+        specs="DRV8311H (3-20 V, 5 A peak, 210 mohm) from VMB in 3x PWM mode: INHA on Pmod IO5, INHB on IO1, INHC on IO2, each phase high when its line is high and low when it is low; the three INL pins are EN.  COAST (0 / +1 V, 49.9 ohm) through a TLV3501 (threshold 0.58 V) on the driver's 3.3 V: high, every phase floats.  Straps left open: 9 A trip, 180 V/us, the current amplifiers at 1 V/A about 1.65 V; IA, IB = phase A's and B's low-side currents, the 1.65 V taken away by an OPA2171 on +-5 V: 1 V/A, + into the motor, through 49.9 ohm.  The motor on a 3-way screw terminal: C, B, A from the left (phase A out through b11's shunt and back).",
+        limits="About 1.4 A each way at IA and IB (the driver's amplifiers are linear from 0.25 V to 3.05 V), +-1.4 V there: a +-1 V ADC takes +-1 A; they read only while a phase's low side conducts.  Their zero can be 40 mV off (1 % resistors): note it with the motor off.  In 3x PWM mode the driver makes its own dead time: the FPGA only sets each phase high or low.",
         experiments="Six-step commutation from the halls (b10) or the encoder; sinusoidal and field-oriented control from the encoder's angle; the phase currents' PWM ripple; coasting to read the back-EMF on b4; open-loop stepping of the gimbal motor as a slow stepper.",
         use="PWM on IO5, IO1, IO2 (A, B, C); COAST from a DAC (0 V to run); IA and IB to the ADCs; the motor's three leads on the terminal.",
         needs=GIMBAL + " (its leads on the terminal)."),
@@ -776,8 +776,8 @@ DOCS["amod_b"] = {
     "b6": dict(
         does="An IMU on SPI, and the buffer that lets the encoder share its MISO.",
         chips=["LSM6DSO", "SN74LVC1G125"],
-        specs="LSM6DSO (gyroscope to 2000 dps, accelerometer to 16 g, both to 6.66 kHz) on SPI mode 3 up to 10 MHz: CS IMU on Pmod IO8, SCK IO4, MOSI IO7, MISO IO3.  A 74LVC1G125 puts the encoder's DO on MISO only while CS ENC (IO6) is low.  3.3 V from the board's rail.",
-        limits="Hold CS IMU and CS ENC never low together.  SPI only (its I2C mode is not wired).",
+        specs="LSM6DSO (gyroscope to 2000 dps, accelerometer to 16 g, both to 6.66 kHz) on SPI mode 3 up to 10 MHz: CS IMU on Pmod IO8, SCK IO4, MOSI IO7, MISO IO3.  A 74LVC1G125 puts the encoder's DO on MISO only while CS ENC (IO6) is low; 100 k to 3.3 V holds each select high.  3.3 V from the board's rail.",
+        limits="Never hold CS IMU and CS ENC low together.  SPI only (its I2C mode is not wired).",
         experiments="The accelerometer's gravity vector as a level (stand the board on edge: the roll about the motor's axis); the gyroscope's rate against the encoder's speed; a one-axis gimbal that holds a direction as the board tilts.",
         use="SPI from the gateware on IO8, IO4, IO7, IO3 (the encoder on IO6).", needs=GATEWARE),
     "b7": dict(
