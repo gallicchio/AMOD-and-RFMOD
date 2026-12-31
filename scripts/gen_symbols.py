@@ -242,10 +242,6 @@ SYMBOLS = [
     # DC-005-5A-2.0 barrel jack (XKB's drawing): 1 the centre pin, 2 the sleeve, 3 the switch (made to the sleeve with no plug in)
     box("BARREL3", "J", [("1", "PIN", "passive")], [("2", "SLEEVE", "passive"), ("3", "SW", "passive")],
         "amod:BarrelJack_DC-005-5A_Horizontal", "5.5 / 2.1 mm barrel jack with a switch pin", width=10.16),
-    # INA828IDR (TI, SOIC-8): 1 RG, 2 -IN, 3 +IN, 4 -VS, 5 REF, 6 OUT, 7 +VS, 8 RG
-    box("INA828", "U", [("3", "+IN", "input"), ("2", "-IN", "input"), ("1", "RG", "passive"), ("8", "RG", "passive"), ("5", "REF", "input")],
-        [("7", "+VS", "power_in"), ("6", "OUT", "output"), ("4", "-VS", "power_in")],
-        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "INA828 instrumentation amplifier, SOIC-8", width=10.16),
     # LSM6DSOTR (ST, LGA-14, Table 1): 1 SDO/SA0, 2 SDx, 3 SCx, 4 INT1, 5 VDDIO, 6 GND, 7 GND, 8 VDD, 9 INT2, 10 OCS_Aux,
     # 11 SDO_Aux, 12 CS, 13 SCL/SPC, 14 SDA/SDI
     box("LSM6DSO", "U", [("12", "CS", "input"), ("13", "SPC", "input"), ("14", "SDI", "input"), ("1", "SDO", "tri_state"), ("4", "INT1", "output"),

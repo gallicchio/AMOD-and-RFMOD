@@ -1,5 +1,5 @@
-"""AMOD-M: motors, rev A (Prompt 19).  Sixteen cells, four layers, USB-C power on m1 as AMOD-A's a1 and a motor supply
-of 5-16 V on m2 (a barrel jack), with the USB's 5 V joining it through a Schottky.  A brushed DC motor with its
+"""AMOD-M: motors, rev B (Prompt 19; rev B Prompt 25).  Sixteen cells, four layers, USB-C power on m1 as AMOD-A's a1 and
+a motor supply of 5-16 V on m2 (a barrel jack), with the USB's 5 V joining it through an ideal diode.  A brushed DC motor with its
 encoder (DRV8251A, the FPGA's PWM, the current and the back-EMF on jacks), a stepper (two DRV8251A), and
 the actuators whose command comes from a DAC (a servo, a solenoid with its flyback chosen by a jumper, a DC-coupled
 power amplifier for a voice coil or an electromagnet, a buck stage the FPGA closes the loop on); the sensors those loops
@@ -62,44 +62,72 @@ def tile_m1():
 def tile_m2():
     """The motor supply, one cell at the right edge: a 5.5 / 2.1 mm barrel jack (its face at the edge, in the cell's
     bottom-right quarter; no screw terminal, whose place the board's rubber foot takes: bare leads want a barrel-to-
-    terminal adapter) through an SS34 into VMOT, the USB's +5 V through another; an SMBJ16A (26 V clamp: under the buck's 30 V FETs and the TPS28225's
-    27 V) and 220 uF on VMOT, which also soak up a motor's braking energy (the Schottkys stop it reaching the supply); a
-    green LED; VMOT / 16 (15 k / 1 k) through 49.9 ohm on the VM jack (top-left).  VMOT leaves on the back down the
-    gutter on the tile's left and along the gutter under row 0 to the bus at x 50, which every motor tile taps.  The
-    electrolytic lies in the top-right quarter, the TVS stands down the left edge, the two Schottkys (cathodes left) in
-    the middle, the divider under the jack."""
+    terminal adapter) through an SS34 into VMOT, the USB's +5 V through an ideal diode; an SMBJ16A (26 V clamp: under the
+    buck's 30 V FETs and the TPS28225's 27 V) and 220 uF on VMOT, which also soak up a motor's braking energy (neither
+    diode lets it back to a supply); a green LED; VMOT / 16 (15 k / 1 k) through 49.9 ohm on the VM jack (top-left).
+
+    The ideal diode (REVB 1.5): an LM74700 and an IRLML0030, its source on +5 V and its drain on VMOT.  Rev A had a
+    second SS34 there (up to 0.55 V), so on USB alone VMOT was 4.10-4.9 V: under the DRV8251A's 4.5 V minimum and inside
+    its 4.15-4.45 V lockout band (its table 7.3, 7.5).  Now the drop is the LM74700's 20 mV (29 mV at most, its table 6.5)
+    until the FET is fully on, then 27 mohm (40 mohm hot): +5 V is 4.65 V at worst (4.75 V at the USB-C less the fuse), so
+    VMOT is 4.61 V at 1 A and 4.57 V at 2 A.  Back-feeding: once VMOT is 2-17 mV over +5 V the gate goes off within 0.75
+    us and the body diode (anode on +5 V) blocks, so a barrel supply, or a braking motor, never reaches the USB; with the
+    USB off it stands off VMOT's 26 V clamp (30 V FET, 75 V controller).  Switch-over: a plug in the jack lifts VMOT and
+    turns it off; pulled out, the body diode catches VMOT and the gate, whose pump keeps running, comes back.  It carries
+    the first 2-4 ms after power-on through the body diode alone, while 0.1 uF on VCAP charges to the 6.6 V it needs.  The
+    pump drives the gate to 13 V: a +-20 V FET, not the AO3400A (+-12 V).
+
+    VMOT leaves on the back down the gutter on the tile's left and along the gutter under row 0 to the bus at x 50, which
+    every motor tile taps.  The electrolytic lies in the top-right quarter, the TVS stands down the left edge, the Schottky
+    (cathode left) in the middle, the ideal diode under it (the FET left, its controller right), the divider under the jack."""
     t = Tile("m2", "motor supply", [(3, 0)], supply=None, subtitle="5-16 V in", sections=["Motors"])
     t.jack("TL", "VM", "VMJ", "out", "", silk="VM /16")
     t.pwr_flags = [VM, "VEXT"]
+    qd = t.add("Q", "NFET_20V", "IRLML0030", 7.5, 15.4, 180, {"1": "DG", "2": "+5V", "3": VM}, hide_value=True, label=None)   # D left; S up, G down right
+    ud = t.add("U", "LM74700", "LM74700", 11.15, 15.6, 90, {"1": "VCAP", "2": "GND", "3": "+5V", "4": VM, "5": "DG", "6": "+5V"},
+               hide_value=False, label=None)                       # along the top ANODE, GATE, CATHODE; along the bottom VCAP, GND, EN
     jdc = t.add("J", "DC005", "5-16V", 17.15, 13.35, 180, {"1": "VEXT", "2": "GND", "3": "GND"}, hide_value=True)
     ce = t.add("C", "ELCO220U", "220u", 13.0, 4.9, 0, {"1": VM, "2": "GND"}, label=None)                 # pad 1 (+) left
     dz = t.add("D", "SMBJ16A", "SMBJ16A", 2.6, 14.0, 270, {"1": VM, "2": "GND"}, label=None)              # K up
     dx = t.add("D", "SS34", "SS34", 8.7, 11.3, 0, {"1": VM, "2": "VEXT"}, label=None)                     # K left
-    du = t.add("D", "SS34", "SS34", 8.7, 15.0, 0, {"1": VM, "2": "+5V"}, label=None)
+    ccp = t.add("C", "C0402 100nF", "100n", 9.72, 18.55, 0, {"1": "+5V", "2": "VCAP"}, label=None)       # the charge pump's, to ANODE
+    can = t.add("C", "C0402 100nF", "100n", 11.63, 18.95, 0, {"1": "GND", "2": "+5V"}, label=None)       # ANODE's (22 nF at least)
     ro = t.add("R", "R0402 49.9R", "49.9", 0.6, 6.4, 90, {"1": "VD", "2": "VMJ"}, label=None)              # pad 1 down
     rd2 = t.add("R", "R0402 1k", "1k", 0.6, 9.0, 270, {"1": "VD", "2": "GND"}, label=None)                 # pad 1 up
     rd1 = t.add("R", "R0402 15k", "15k", 2.6, 9.3, 180, {"1": VM, "2": "VD"}, label=None)                 # pad 1 right
     led = t.add("LED", "LED_G", "VM", 4.0, 18.9, 0, {"1": "GND", "2": "LA"}, label=None)                  # K left
     rl = t.add("R", "R0402 4.7k", "4.7k", 7.3, 18.9, 0, {"1": "LA", "2": VM}, label=None)
-    # VEXT: the jack's centre pin up x 13 to the upper Schottky's anode
-    t.wire("VEXT", [(jdc, "1"), (13.0, 15.7), (13.0, 11.3), (dx, "2")], width=WP)
-    # VMOT: the cathodes and the TVS joined along x 6.7 and y 11.3, up x 6.7 and along y 8.9 to the electrolytic
-    t.wire(VM, [(du, "1"), (6.7, 11.3), (dx, "1")], width=WP)
+    # VEXT: the jack's centre pin up x 13.75 to the Schottky's anode
+    t.wire("VEXT", [(jdc, "1"), (13.75, 15.7), (13.75, 11.3), (dx, "2")], width=WP)
+    # VMOT: the cathode, the FET's drain and the TVS joined along x 6.7 and y 11.3, up x 6.7 and along y 8.9 to the electrolytic
+    t.wire(VM, [(qd, "3"), (6.7, 11.3), (dx, "1")], width=WP)
     t.wire(VM, [(6.7, 11.3), (dz, "1")], width=WP)
     t.wire(VM, [(6.7, 11.3), (6.7, 9.5), (10.3, 9.5), (ce, "1")], width=WP)
-    t.wire(VM, [(du, "1"), (6.7, 17.4), (rl, "2")], width=W)
+    t.wire(VM, [(qd, "3"), (6.7, 17.4), (rl, "2")], width=W)
     t.wire(VM, [(6.7, 9.5), (rd1, "1")], width=W)
-    # the bus: two vias between the Schottkys, the back right to x 9.6 (clear of the jack's legs), up into the top margin
+    # the bus: two vias between the diodes, the back right to x 9.6 (clear of the jack's legs), up into the top margin
     # and along it at board y 6.75 (under the back's title, over no hole) to the gutter between columns 1 and 2 at x 50,
     # and down that gutter to the last tap (m8's, at BUS_END); every motor tile's tap is a via on it
     bx = BUS_X - t.x0
     for xv in (5.9, 7.5):
         t.via(VM, xv, 13.15)
     t.wire(VM, [(5.9, 13.15), (7.5, 13.15)], width=WP)
-    t.wire(VM, [(5.9, 13.15), (9.6, 13.15), (9.6, BUS_TOP - t.y0), (bx, BUS_TOP - t.y0), (bx, BUS_END - t.y0)], width=1.6, layer="B.Cu", silk=False)
-    # +5 V: the lower Schottky's anode from the pour
-    t.via("+5V", 10.7, 16.75)
-    t.wire("+5V", [(du, "2"), (10.7, 16.75)], width=WP)
+    t.wire(VM, [(5.9, 13.15), (7.5, 13.15), (9.6, 11.0), (9.6, BUS_TOP - t.y0), (bx, BUS_TOP - t.y0), (bx, BUS_END - t.y0)], width=1.6, layer="B.Cu", silk=False)
+    # the ideal diode: +5 V from the pour through three vias round the line from the FET's source to ANODE; EN on +5 V (always
+    # on); GATE to the gate between the controller's two rows; CATHODE senses VMOT at the bus vias
+    t.wire("+5V", [(qd, "2"), (ud, "6")], width=0.6)
+    for xv, yv in ((8.7, 13.85), (9.5, 13.85), (9.4, 14.95)):
+        t.via("+5V", xv, yv)
+        t.wire("+5V", [(xv, yv), (xv, 14.45)], width=0.6, silk=False)
+    t.wire("DG", [(ud, "5"), (11.15, 15.6), (9.1, 15.6), (qd, "1")], width=W)
+    t.wire(VM, [(ud, "4"), (12.1, 13.15), (7.5, 13.15)], width=W)
+    t.wire("VCAP", [(ud, "1"), (ccp, "2")], width=W)
+    t.via("+5V", 8.9, 17.6)
+    t.wire("+5V", [(ccp, "1"), (8.9, 17.6)], width=W)
+    t.via("+5V", 12.45, 17.95)
+    t.wire("+5V", [(ud, "3"), (12.45, 17.95), (can, "2")], width=W)
+    t.gnd_stub(ud, "2", (11.15, 17.95), sym=(0, 0), width=W)
+    t.wire("GND", [(can, "1"), (11.15, 17.95)], width=W, silk=False)
     # VM / 16: up the left edge to the jack between its left legs
     t.wire("VD", [(rd1, "2"), (rd2, "1")], width=W)
     t.wire("VD", [(rd2, "1"), (ro, "1")], width=W)
@@ -109,9 +137,12 @@ def tile_m2():
         t.gnd_stub(ref_, pad, pt, sym=(0, 0))
     t.wire("LA", [(led, "2"), (rl, "1")], width=W)
     t.titles.append("Motor supply")
-    t.result = "VMOT = the larger of the barrel jack or terminal (5-16 V) and USB 5 V, each less a Schottky's 0.3-0.5 V; VM jack VMOT / 16"
-    t.notes = ["Barrel jack (centre +) or terminal, 5-16 V: each through an SS34 into VMOT, as is USB's 5 V, so VMOT is about 4.6 V",
-               "with no supply.  SMBJ16A and 220 uF on VMOT take the braking energy a motor returns.  VM: VMOT / 16 at high impedance."]
+    t.text(15.3, 17.4, "VM", size=0.8)                                      # VM is a 1 k source: said between the barrel jack's legs,
+    t.text(15.3, 18.6, "HIGH-Z", size=0.8)                                  # the nearest free spot
+    t.result = "VMOT = the larger of the barrel jack (5-16 V) less a Schottky's 0.3-0.5 V and USB 5 V less 0.02-0.08 V; VM jack VMOT / 16"
+    t.notes = ["Barrel jack (centre +), 5-16 V, through an SS34 into VMOT; USB's 5 V through an LM74700 ideal diode (20 mV, 27 mohm), so the",
+               "motor drivers (4.5 V at least) run on USB alone; it blocks when VMOT is higher.  SMBJ16A and 220 uF take a motor's braking",
+               "energy.  VM: VMOT / 16 from 1 k: read it at high impedance."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -119,14 +150,16 @@ def tile_m2():
 # ------------------------------------------------------------------------------------------------------------ m3 --
 def tile_m3():
     """A brushed DC motor with its encoder, two cells along the bottom, the Pmod plug in the margin under the left cell.
-    A DRV8251A (4.1 A, its undervoltage lockout at 4.45 V at most, so USB's 5 V through m2's Schottky runs it) from VMOT:
+    A DRV8251A (4.1 A, 4.5 V at least: USB's 5 V through m2's ideal diode runs it) from VMOT:
     IN1 on Pmod IO7 and IN2 on IO1 (pulled down in the chip: the motor coasts with no FPGA, and sleeps after 1 ms), drive
     / brake (IPROPI continuous) or drive / coast (the back-EMF shows in the off time) as the gateware chooses; VREF 2.0 V
     (1.5 k / 1 k from the switched 5 V) with 620 ohm on IPROPI: a 2 A limit, 0.98 V/A, and the tile's switch takes the
     limit to zero.  An OPA2171 on +-5 V: one half buffers IPROPI onto I through 49.9 ohm, the other takes the terminal
     voltage, (M1 - M2) / 13 (13 k / 1 k), onto V.  The motor and its hall encoder on a 6-way JST PH (2.0 mm) in the
     bottom margin: 1 M1, 2 GND, 3 A, 4 B, 5 3.3 V (a TPS7A2033 of its own, so A and B are 3.3 V logic), 6 M2 (an N20
-    with a ZH plug needs a ZH-to-PH lead); A on IO5, B on IO6 (the encoder's pull-ups, or the FPGA's).  The driver
+    with a ZH plug needs a ZH-to-PH lead); A to IO5 and B to IO6 through 1 k each, with 10 k up to that 3.3 V (REVB 2a.10:
+    an open-collector encoder needs no pull-up in the FPGA, a lead that slips or a pin driven by mistake no more than 3.3
+    mA; 1 k into a host's 20 pF is 20 ns).  The driver
     turned 270 in the left cell (its logic up, VM out to the left, OUT1 and OUT2 down and right to the PH); the op amp in
     the right cell's top-right quarter beside I, its two 13 k at the PH, its inputs up the cell's right edge; V on the
     left jack, reached along the top."""
@@ -147,7 +180,7 @@ def tile_m3():
     t.gnd_stub(cb, "2", (40.6, 10.9), sym=(0, 0))
     t.wire(VM, [(bx, BUS_END - t.y0), (41.25, 14.2), D["vm"]], width=WM, layer="B.Cu", silk=False)
     # the motor: OUT2 along y 16.4 and down to the PH's pin 6, OUT1 along y 17.6 and down to its pin 1
-    ph = t.add("J", "PH6V", "motor", 23.5, 24.4, 0, {"1": "M1", "2": "GND", "3": "/PMOD5", "4": "/PMOD6", "5": "E3V3", "6": "M2"}, hide_value=True)
+    ph = t.add("J", "PH6V", "motor", 23.5, 24.4, 0, {"1": "M1", "2": "GND", "3": "ENA", "4": "ENB", "5": "E3V3", "6": "M2"}, hide_value=True)
     t.wire("M2", [D["out2"], (D["out2"][0], 16.4), (33.5, 16.4), (ph, "6")], width=WM)
     t.wire("M1", [D["out1"], (D["out1"][0], 17.6), (23.5, 17.6), (ph, "1")], width=WM)
     t.gnd_stub(ph, "2", (25.5, 22.6), sym=(0, 0))
@@ -206,12 +239,27 @@ def tile_m3():
     t.wire("E3V3", [(clo, "2"), (40.85, 24.225)], width=W)
     t.gnd_stub(clo, "1", (38.5, 25.775), sym=(0, 0))
     t.wire("E3V3", [(40.85, 23.0), (31.5, 23.0), (ph, "5")], width=0.3, layer="B.Cu", silk=False)
+    # ---- the encoder's A and B above the PH: 10 k up to its 3.3 V, 1 k in series to a via each for the Pmod lines
+    rpa = t.add("R", "R0402 10k", "10k", 27.5, 20.3, 90, {"1": "ENA", "2": "E3V3"}, label=None)             # pad 2 up
+    rpb = t.add("R", "R0402 10k", "10k", 29.5, 20.3, 90, {"1": "ENB", "2": "E3V3"}, label=None)
+    rsa = t.add("R", "R0402 1k", "1k", 26.4, 20.3, 90, {"1": "ENA", "2": "/PMOD5"}, label=None)
+    rsb = t.add("R", "R0402 1k", "1k", 30.6, 20.3, 90, {"1": "ENB", "2": "/PMOD6"}, label=None)
+    t.wire("ENA", [(ph, "3"), (rpa, "1")], width=W)
+    t.wire("ENA", [(rpa, "1"), (rsa, "1")], width=W)
+    t.wire("ENB", [(ph, "4"), (rpb, "1")], width=W)
+    t.wire("ENB", [(rpb, "1"), (rsb, "1")], width=W)
+    t.wire("E3V3", [(ph, "5"), (31.9, 23.4), (31.9, 18.0), (29.5, 18.0), (rpb, "2")], width=W)
+    t.wire("E3V3", [(29.5, 18.0), (27.5, 18.0), (rpa, "2")], width=W)
+    t.via("/PMOD5", 26.4, 18.8)
+    t.wire("/PMOD5", [(rsa, "2"), (26.4, 18.8)], width=W)
+    t.via("/PMOD6", 30.6, 18.85)
+    t.wire("/PMOD6", [(rsb, "2"), (30.6, 18.85)], width=W)
     # ---- the Pmod plug; scripts/lanes.py lays its lines (encoder A and B, IN1, IN2, and m4's four)
     pmod_plug(t, range(1, 9))
     t.titles.append("DC motor")
     t.result = "the motor at the duty and direction IO7 (IN1) and IO1 (IN2) set; I = its current, 0.98 V/A; V = its terminal voltage / 13 (back-EMF in coast)"
     t.notes = ["DRV8251A from VMOT: IN1 (IO7) and IN2 (IO1) choose forward, reverse, brake (both high) or coast (both low: then sleep).",
-               "IPROPI (620 ohm, 0.98 V/A, 2 A limit) buffered onto I; (M1 - M2) / 13 onto V.  Encoder A on IO5, B on IO6, its own 3.3 V."]
+               "IPROPI (620 ohm, 0.98 V/A, 2 A limit) buffered onto I; (M1 - M2) / 13 onto V.  Encoder A on IO5, B on IO6: 10 k up to its own 3.3 V, 1 k in series."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -260,8 +308,8 @@ def tile_m4():
     Each driver turned 270, A's in the left cell, B's in the right; the Pmod lines go up from vias above each driver to
     the gutter over the tile, along it to the left margin and down it to the plug under m3 (BACK_WIRES)."""
     t = Tile("m4", "stepper", [(0, 2), (1, 2)], supply="+5 V, VMOT", subtitle="2 x DRV8251A", sections=["Motors"])
-    t.jack("TL0", "IA", "IAJ", "out", "", silk="IA 10K")
-    t.jack("TL1", "IB", "IBJ", "out", "", silk="IB 10K")
+    t.jack("TL0", "IA", "IAJ", "out", "", silk="IA HIGH-Z")
+    t.jack("TL1", "IB", "IBJ", "out", "", silk="IB HIGH-Z")
     power_header(t)
     WM = 0.6
     bx = BUS_X - t.x0
@@ -456,6 +504,7 @@ def tile_m6():
     t.route("VS", [HDR_VS, (cvs, "1")], width=0.3)
     t.route("VS", [(cvs, "1"), (rr1, "1")], width=W)
     t.route("VS", [(cvs, "1"), (u, "4")], width=W)
+    t.info(["VD HIGH-Z"], near=(24.2, 9.0))                                    # VD is a 150 ohm source
     t.titles.append("Solenoid")
     t.result = "the coil on while CMD is high; I = its current, 1 V/A (up to 2 A); VD = the drain / 52: the flyback's spike, by the jumper"
     t.notes = ["CMD (0 / +1 V) through 10 k into a TLV3501 drives an NCE6020AK (60 V) that switches the coil to ground; VMOT on the coil.",
@@ -623,7 +672,7 @@ def tile_m8():
     and the INA181 under the inductor; the comparator, the switch and VO's divider in the left cell."""
     t = Tile("m8", "buck stage", [(2, 3), (3, 3)], supply="+5 V, VMOT", subtitle="TPS28225", sections=["Motors"])
     t.jack("TL0", "PWM", "PWMJ", "in", "0/+1 V", silk="PWM 50R")
-    t.jack("BR0", "VO", "VOJ", "out", "", silk="VO /16")
+    t.jack("BR0", "VO", "VOJ", "out", "", silk="VO /16 HIGH-Z")
     t.jack("BR1", "I", "IJ", "out", "", silk="I 1V/A")
     power_header(t)
     WP2 = 0.8                                                 # the power stage's currents
@@ -838,23 +887,38 @@ def tile_m10():
 
 # ----------------------------------------------------------------------------------------------------------- m11 --
 def tile_m11():
-    """A load cell's amplifier, one cell, always on (no switch: the bridge draws 5 mA): a 4-way JST XH standing down the
-    left edge (1 E+ red, 2 E- black, 3 S- white, 4 S+ green) excites the bridge from +5 V; an INA828 on +-5 V at gain 201
-    (249 ohm, lying above it between pins 1 and 8) reads it, REF on ground, its output through 49.9 ohm onto OUT (the
-    INA828's own 10 kHz at this gain is the filter).  A 1 mV/V cell at 5 V gives 5 mV at full load: about 1 V out."""
-    t = Tile("m11", "load cell", [(2, 1)], supply="+-5 V", subtitle="INA828", sections=["Motors"])
+    """A load cell's amplifier, one cell, always on (no switch: a 1 k bridge draws 5 mA): a 4-way JST XH standing down the
+    left edge (1 E+ red, 2 E- black, 3 S- white, 4 S+ green) excites the bridge from +5 V; an INA128 on +-5 V at gain 202
+    (1 + 50 k / 249 ohm, which lies above it between pins 1 and 8) reads it, REF on ground, its output through 49.9 ohm onto
+    OUT.  1 k in series with each input and 10 nF between them are the filter: 5.3 kHz with a 1 k cell, 6.8 kHz with a 350
+    ohm one.  A 1 mV/V cell at 5 V gives 5 mV at full load: about 1 V out.
+
+    Rev B: the INA128UA for rev A's INA828 (JLCPCB had 24 left): the same pins (its table 5-1), the same gain equation,
+    +-2.25 to +-18 V, 8248 in stock at $1.91 (the AD620ARZ would do too, G = 1 + 49.4 k / RG, but costs $8).  On +-5 V at
+    a gain over 10 its inputs work to about +3.5 V with the output within +-4 V (its figure 6-10), and 2 V under V+ is
+    guaranteed; the bridge sits at 2.5 V (2.3 V of 2.65 V at a 4.65 V rail).  The output swings to 1.4 V from each rail.
+    Its own bandwidth is 200 kHz at a gain of 100 and 20-33 kHz at 1000, so about 100 kHz here: rev A's text took the
+    INA828's (260 kHz and 30 kHz) for 10 kHz and called it the filter, and there was none."""
+    t = Tile("m11", "load cell", [(2, 1)], supply="+-5 V", subtitle="INA128", sections=["Motors"])
     t.jack("BR", "OUT", "OUT", "out", "")
     xh = t.add("J", "XH4V", "cell", 3.5, 4.0, 270, {"1": "+5V", "2": "GND", "3": "SN", "4": "SP"}, hide_value=True)
-    u = t.add("U", "INA828", "INA828", 14.5, 5.6, 0, {"1": "RG1", "2": "SN", "3": "SP", "4": "-5V", "5": "GND", "6": "OI", "7": "+5V", "8": "RG8"},
+    u = t.add("U", "INA128", "INA128", 14.5, 5.6, 0, {"1": "RG1", "2": "INM", "3": "INP", "4": "-5V", "5": "GND", "6": "OI", "7": "+5V", "8": "RG8"},
               hide_value=False, label=None)
     rg = t.add("R", "R0402 249R", "249", 14.5, 2.3, 0, {"1": "RG1", "2": "RG8"}, label=None)
     ro = t.add("R", "R0402 49.9R", "49.9", 18.4, 9.8, 270, {"1": "OI", "2": "OUT"}, label=None)            # pad 1 up
+    rfn = t.add("R", "R0402 1k", "1k", 8.2, 4.6, 0, {"1": "SN", "2": "INM"}, label=None)
+    rfp = t.add("R", "R0402 1k", "1k", 8.2, 6.6, 0, {"1": "SP", "2": "INP"}, label=None)
+    cfd = t.add("C", "C0402 10nF", "10n", 9.9, 5.6, 90, {"1": "INP", "2": "INM"}, label=None)             # pad 2 up
     cvp = t.add("C", "C0402 100nF", "100n", 19.3, 3.6, 90, {"1": "GND", "2": "+5V"}, label=None)          # pad 2 up
     cvn = t.add("C", "C0402 100nF", "100n", 12.0, 9.6, 0, {"1": "-5V", "2": "GND"}, label=None)
     t.wire("RG1", [(rg, "1"), (12.6, 2.3), (u, "1")], width=W)
     t.wire("RG8", [(rg, "2"), (16.4, 2.3), (u, "8")], width=W)
-    t.wire("SN", [(xh, "3"), (8.0, 9.0), (8.0, 4.965), (u, "2")], width=W)
-    t.wire("SP", [(xh, "4"), (10.0, 11.5), (10.0, 6.235), (u, "3")], width=W)
+    t.wire("SN", [(xh, "3"), (7.0, 9.0), (7.0, 4.6), (rfn, "1")], width=W)
+    t.wire("SP", [(xh, "4"), (7.75, 11.5), (rfp, "1")], width=W)
+    t.wire("INM", [(rfn, "2"), (9.9, 4.6), (u, "2")], width=W)
+    t.wire("INM", [(9.9, 4.6), (cfd, "2")], width=W)
+    t.wire("INP", [(rfp, "2"), (9.9, 6.6), (u, "3")], width=W)
+    t.wire("INP", [(9.9, 6.6), (cfd, "1")], width=W)
     t.wire("OI", [(u, "6"), (18.4, 6.235), (ro, "1")], width=W)
     t.wire("OUT", [(ro, "2"), (18.4, 11.0), (15.25, 11.0), ("J%d01" % t.idx, "1")])
     t.wire("+5V", [(u, "7"), (18.5, 4.965), (18.5, 3.12), (cvp, "2")], width=W)
@@ -869,9 +933,9 @@ def tile_m11():
     t.gnd_stub(cvn, "2", (13.3, 9.6), sym=(0, 0))
     rail(t, "-5V", (11.0, 8.4), "above")
     t.titles.append("Load cell")
-    t.result = "OUT = 201 x the bridge's output: about 1 V at full load for a 1 mV/V cell; about 10 kHz wide"
-    t.notes = ["INA828 at G = 1 + 50 k / 249 = 201 on +-5 V, REF on ground; the bridge excited from +5 V.  Weigh, feel a force, close a",
-               "force loop with the servo or the linear amplifier.  Cable: 1 red E+, 2 black E-, 3 white S-, 4 green S+."]
+    t.result = "OUT = 202 x the bridge's output: about 1 V at full load for a 1 mV/V cell; about 5 kHz wide"
+    t.notes = ["INA128 at G = 1 + 50 k / 249 = 202 on +-5 V, REF on ground; the bridge excited from +5 V; 2 x 1 k and 10 nF: 5 kHz.  Weigh, feel a",
+               "force, close a force loop with the servo or the linear amplifier.  Cable: 1 red E+, 2 black E-, 3 white S-, 4 green S+."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -907,13 +971,13 @@ PMOD_NAMES = {"/PMOD1": "m3's IN2 (the DC motor's second input)", "/PMOD2": "m4'
 HANDBOOK_INTRO = [
     "Eleven tiles on sixteen 20 mm cells, four layers.  m1 takes 5 V from its USB-C and makes -5 V (200 mA) and 3.3 V, as",
     "AMOD-A's a1 does; m2 takes the motor supply, 5-16 V on a 5.5 / 2.1 mm barrel jack (centre positive), and joins the",
-    "USB's 5 V to it through Schottky diodes, so small motors run with no supply at about 4.6 V.  That rail, VMOT, runs",
+    "USB's 5 V to it through an ideal diode, so small motors run with no supply, at 5 V.  That rail, VMOT, runs",
     "on a wide track down the back and is not switched.  The DC motor and the stepper take their commands from the FPGA",
     "on the Pmod plug in the bottom margin under m3; everything else takes its command from a DAC and answers to an ADC",
     "over SMA, as on the other boards.  A powered tile has a slide switch along its left edge (slider up: on); the motor",
     "drivers' current limits and the buck's driver hang off it.  A port's name is in capitals on its tile's frame, a",
-    "terminated input says so (CMD 50R) and an output read through a divider says its ratio (VM /16).  The back of each",
-    "tile says what to know while cabling it."]
+    "terminated input says so (CMD 50R), an output read through a divider says its ratio (VM /16) and one that wants a high",
+    "impedance after it says HIGH-Z.  The back of each tile says what to know while cabling it."]
 HANDBOOK_SECTIONS = [
     ["## The tiles together", "",
      "1. **Drives.**  m3 runs a brushed motor with its encoder (drive, brake or coast from two FPGA lines; its current",
@@ -933,7 +997,7 @@ HANDBOOK_SECTIONS = [
 # The back panels (gen_pcb.back_panels): under each tile, what a user must know while cabling it.
 BACK = {
     "m1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
-    "m2": ["5-16 V, centre +", "or USB 5 V alone", "VMOT = in - 0.4 V", "not switched"],
+    "m2": ["5-16 V, centre +:", "VMOT = in - 0.4 V", "or USB alone: 5 V", "not switched"],
     "m3": ["IN1 IO7, IN2 IO1", "2 A limit", "I 0.98 V/A", "V = motor / 13", "PH: M1 G A B 3V3 M2"],
     "m4": ["A: IN1 IO2, IN2 IO3", "B: IN1 IO4, IN2 IO8", "1 A per coil", "XH: A+ A- B+ B-"],
     "m5": ["CMD 1-2 ms / 20 ms", "header: S + -", "I 1 V/A"],
@@ -942,6 +1006,6 @@ BACK = {
     "m8": ["PWM 100-500 kHz", "VO = duty x VMOT", "load up to 1 A", "I 1 V/A, VO /16"],
     "m9": ["9.75 mV/mT", "+-85 mT", "sensor top left"],
     "m10": ["target 1 mm up", "OUT 0.1-0.9 V", "sensor top left"],
-    "m11": ["1 red E+  2 black E-", "3 white S-", "4 green S+", "gain 201"],
+    "m11": ["1 red E+  2 black E-", "3 white S-", "4 green S+", "gain 202, 5 kHz"],
 }
 BACK_PLOTS = {}                         # m7's clipping plot found no room beside the QR code over its right cell
