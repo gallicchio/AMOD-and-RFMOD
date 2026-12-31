@@ -17,7 +17,7 @@ import parts
 import tile_docs
 
 DOCS = os.path.join(ROOT, "docs")
-THUMB_MARGIN = 0.9            # scripts/tile_thumbs.py's margin round each tile, mm
+THUMB_MARGIN = 0.9            # scripts/render_boards.py's margin round each tile, mm
 BOARDS = {s: (b["name"], b["what"]) for s, b in parts.BOARDS.items()}
 
 
@@ -74,46 +74,93 @@ def where(t, j):
     return "%s of the %s cell" % (v, cell)
 
 
-def readme_block(stem, meta):
-    """The README's table for one board: a row a tile, a summary of its handbook entry with a link to it."""
-    name, what = BOARDS[stem]
-    docs = tile_docs.DOCS.get(stem, {})
-    def cell(text):
-        return esc(text or "").replace("|", "\\|")
-    out = ["### [%s](docs/HANDBOOK_%s.md): %s" % (name, stem, what), "",
-           '<img src="docs/images/%s-render-top.png" width="95%%">' % stem, "",
-           "| tile | what it does | chip | specs | limits | experiments | how to use it | you need |",
-           "|---|---|---|---|---|---|---|---|"]
-    for t in tile_rows(meta):
-        d = docs.get(t["id"], {})
-        chips = ", ".join("[%s](%s)" % (c, tile_docs.CHIP_URL[c]) for c in d.get("chips", [])) or "passive"
-        out.append("| [**%s**](docs/HANDBOOK_%s.md#%s) %s | %s | %s | %s | %s | %s | %s | %s |" % (
-            t["id"], stem, t["id"].lower(), cell(t["name"]), cell(d.get("does")), chips, cell(d.get("specs")), cell(d.get("limits")),
-            cell(d.get("experiments")), cell(d.get("use")), cell(d.get("needs"))))
-    out += ["", "More on each tile, with its picture, in the [%s handbook](docs/HANDBOOK_%s.md); what to buy in [KIT.md](docs/KIT.md)." % (name, stem), ""]
+# What the README says of each board: a line for the panel, whom it is for, what feeds it.
+CARDS = {
+    "amod_p": ("Filters, resonators, a quartz crystal, a delay line, LEDs", "the first measurements: Bode plots, step responses, resonance and Q", "none: every part is passive"),
+    "amod_n": ("Calibration standards, splitters, a stub, transformers, an attenuator", "learning to calibrate, and what a network analyzer does", "none; two tiles use the Pmod's 3.3 V"),
+    "amod_a": ("Amplifiers, a Doppler radar, a PLL, a mixer, ultrasound, audio", "circuits that amplify, mix, lock, and sense the room", "USB-C, 5 V"),
+    "amod_c": ("Regulators, switched capacitors, the pieces of an ADC", "how analog becomes digital, and how supplies are made", "USB-C, 5 V"),
+    "amod_m": ("DC, stepper and servo motors, a buck stage, position sensors", "feedback control of something that moves", "USB-C, 5 V, and a motor supply"),
+    "amod_b": ("A brushless motor with its encoder, currents and an IMU", "field-oriented control, one measurement at a time", "USB-C, 5 V, and a 5-12 V motor supply"),
+    "rf_mod": ("Mixers, an LNA, filters and synthesizers, 915 MHz and 2.4 GHz", "radio links and radar at 915 MHz and 2.4 GHz", "USB-C, 5 V"),
+    "phmod": ("Magnetic resonance, the ionosphere, coupled resonators, light", "physics experiments at 1-30 MHz, VLF and with a laser diode", "USB-C, 5 V"),
+    "iq_mod": ("An I/Q modulator and demodulator, 0.4-6 GHz, GNSS, ODMR", "coherent I/Q radio and microwave physics", "USB-C, 5 V"),
+}
+ORDER = ["amod_p", "amod_n", "amod_a", "amod_c", "amod_m", "amod_b", "rf_mod", "phmod", "iq_mod"]
+
+
+def anchor(stem):
+    return BOARDS[stem][0].lower()
+
+
+def readme_panel():
+    """The first thing on the page: every board's rendering, three in a row, each a link to its section."""
+    out = ["<table>"]
+    for k in range(0, len(ORDER), 3):
+        out.append("<tr>")
+        for stem in ORDER[k:k + 3]:
+            name = BOARDS[stem][0]
+            out.append('<td align="center" valign="top" width="33%%"><a href="#%s"><img src="docs/images/%s-render-iso.jpg" alt="%s, rendered: %s"></a><br><b><a href="#%s">%s</a></b><br>%s</td>'
+                       % (anchor(stem), stem, name, esc(CARDS[stem][0]), anchor(stem), name, esc(CARDS[stem][0])))
+        out.append("</tr>")
+    return out + ["</table>"]
+
+
+def readme_chooser():
+    """Which board to take: what for, how many tiles, what feeds it, which tiles want an FPGA's Pmod lines, what its parts cost."""
+    out = ["| board | take it for | tiles | power | tiles that use the Pmod plug | parts, one board |", "|---|---|---|---|---|---|"]
+    for stem in ORDER:
+        meta, mod = load(stem)
+        used = sorted({t for ts in pmod_pins(meta).values() for t in ts}, key=lambda t: int(re.sub(r"\D", "", t) or 0))
+        n = len(meta["tiles"])
+        plug = "no plug" if not any(p["key"] == "PMOD" for t in meta["tiles"] for p in t["parts"]) else "%d: %s" % (len(used), ", ".join(used)) if used else "none"
+        total = sum(float(r.get("Ext $", 0) or 0) for r in bom(stem))
+        out.append("| [**%s**](#%s) | %s | %d | %s | %s | %s |" % (BOARDS[stem][0], anchor(stem), CARDS[stem][1], n, CARDS[stem][2], plug, "$%.0f" % total if total else "-"))
     return out
 
 
+def readme_block(stem, meta):
+    """The README's section for one board: its front, and a row a tile; everything else is in the handbook, a link away."""
+    name, what = BOARDS[stem]
+    docs, pm = tile_docs.DOCS.get(stem, {}), pmod_pins(meta)
+
+    def cell(text):
+        return esc(text or "").replace("|", "\\|")
+    out = ['<a id="%s"></a>' % anchor(stem), "", "### %s: %s" % (name, what), "",
+           '<a href="docs/images/%s-render-top.jpg"><img src="docs/images/%s-render-top.jpg" alt="%s, the front, rendered" width="49%%"></a> <a href="docs/images/%s-render-bottom.jpg"><img src="docs/images/%s-render-bottom.jpg" alt="%s, the back, rendered" width="49%%"></a>'
+           % (stem, stem, name, stem, stem, name), "",
+           "**[%s handbook](docs/HANDBOOK_%s.md)**: how to cable each tile, what to expect, its limits, the experiments, the parts." % (name, stem), "",
+           "| tile | what it does | in numbers |", "|---|---|---|"]
+    for t in tile_rows(meta):
+        d = docs.get(t["id"], {})
+        lines = sorted(int(n.replace("/PMOD", "")) for n, ts in pm.items() if t["id"] in ts)
+        extra = "  Pmod: %s." % ", ".join("IO%d" % k for k in lines) if lines else ""
+        out.append("| [**%s**](docs/HANDBOOK_%s.md#%s) %s | %s | %s |" % (t["id"], stem, t["id"].lower(), cell(t["name"]), cell(d.get("does")), cell(d.get("specs")) + extra))
+    return out + [""]
+
+
+def between(text, mark, lines):
+    a, b = "<!-- %s -->" % mark, "<!-- /%s -->" % mark
+    if a not in text:
+        raise SystemExit("README.md has lost its marker %s" % a)
+    i, j = text.index(a) + len(a), text.index(b)
+    return text[:i] + "\n" + "\n".join(lines) + "\n" + text[j:]
+
+
 def readme(stems):
-    """Rewrite the README's per-board blocks between their markers; everything else in it is written by hand."""
+    """Rewrite what is generated in the README, between its markers; everything else in it is written by hand."""
     path = os.path.join(ROOT, "README.md")
-    text = open(path).read()
+    text = between(between(open(path).read(), "panel", readme_panel()), "chooser", readme_chooser())
     for stem in stems:
-        meta, mod = load(stem)
-        a, b = "<!-- board:%s -->" % stem, "<!-- /board:%s -->" % stem
-        if a not in text:
-            continue
-        i, j = text.index(a) + len(a), text.index(b)
-        text = text[:i] + "\n" + "\n".join(readme_block(stem, meta)) + "\n" + text[j:]
+        text = between(text, "board:" + stem, readme_block(stem, load(stem)[0]))
     with open(path, "w") as fh:
         fh.write(text)
 
 
-# Jason, 2026-11-16: the rev A plugs were drawn to mate with ECP5-2ADC-2DAC rev A's sockets, and both are mirrored
-# against the Pmod specification; rev B follows the specification, the rev A boards are marked non-standard.
-REV_A_PMOD = ("**Rev A: this plug is not a standard Pmod.**  It mates only with ECP5-2ADC-2DAC rev A's sockets (J303, J304), "
-              "which are non-standard the same way; in a standard Pmod host, module or cable its 3.3 V and ground meet I/O lines "
-              "(`bringup/REVB.md` 1.15).  Rev B follows the Pmod specification.")
+# Rev A's plugs were mirrored against the Pmod specification (Jason, 2026-11-16; bringup/REVB.md 1.15).
+PMOD_NOTE = ("**The plug follows the Pmod specification** (rev B): it goes component side up into any standard 12-pin Pmod host, such as "
+             "ECP5-2ADC-2DAC rev B (J303, J304) or the Icepi Zero's Pmod adapter.  Never plug it into ECP5-2ADC-2DAC **rev A**, whose sockets are "
+             "mirrored; and never plug a **rev A** tile board into a standard host: 3.3 V and ground would land on signal lines (`revA/README.md`).")
 
 
 def handbook(stem, meta, mod):
@@ -121,7 +168,7 @@ def handbook(stem, meta, mod):
     lines = ["# %s handbook: %s" % (name, what), "",
              "Generated by `scripts/gen_docs.py` from the tiles' own declarations (`boards/%s.py`); the expected results come from" % stem,
              "the same text the silkscreen quotes.  Rev %s, %s." % (parts.REV, parts.DATE), ""]
-    lines += ["## The board", "", "![front](images/%s-render-top.png)" % stem, ""]
+    lines += ["## The board", "", "![front, rendered](images/%s-render-top.jpg)" % stem, ""]
     intro = getattr(mod, "HANDBOOK_INTRO", None)
     if intro:
         lines += list(intro) + [""]
@@ -131,7 +178,7 @@ def handbook(stem, meta, mod):
     if getattr(mod, "PMOD_NAMES", None):
         pm = pmod_pins(meta)
         names = getattr(mod, "PMOD_NAMES", {})
-        lines += ["### Pmod lines", "", REV_A_PMOD, "", "The 2 x 6 plug on %s (pins 1-4 are IO1-4, 7-10 are IO5-8, 5 and 11 ground, 6 and 12 the FPGA's 3.3 V," % getattr(mod, "PMOD_HOST", "r10's bottom edge"),
+        lines += ["### Pmod lines", "", PMOD_NOTE, "", "The 2 x 6 plug on %s (pins 1-4 are IO1-4, 7-10 are IO5-8, 5 and 11 ground, 6 and 12 the FPGA's 3.3 V," % getattr(mod, "PMOD_HOST", "r10's bottom edge"),
                   getattr(mod, "PMOD_VCC_TEXT", "which the board does not use: every chip here runs from its own 3.3 V, so the lines are 3.3 V CMOS both ways):"), ""]
         for net in sorted(pm, key=lambda n: int(n.replace("/PMOD", ""))):
             k = int(net.replace("/PMOD", ""))
@@ -145,7 +192,7 @@ def handbook(stem, meta, mod):
                   "takes 5 V from its USB-C; its socket along the top edge carries +5, ground, -5, ground, +3.3 V for a breadboard.", ""]
         pm = pmod_pins(meta)
         if pm:
-            lines += ["### Pmod lines", "", REV_A_PMOD, "", "The 2 x 6 plug on the bottom edge (pins 1-4 are IO1-4, 7-10 are IO5-8, 5 and 11 ground, 6 and 12 the FPGA's 3.3 V):", ""]
+            lines += ["### Pmod lines", "", PMOD_NOTE, "", "The 2 x 6 plug on the bottom edge (pins 1-4 are IO1-4, 7-10 are IO5-8, 5 and 11 ground, 6 and 12 the FPGA's 3.3 V):", ""]
             for net in sorted(pm, key=lambda n: int(n.replace("/PMOD", ""))):
                 k = int(net.replace("/PMOD", ""))
                 pin = k if k <= 4 else k + 2
@@ -247,7 +294,7 @@ def manufacturing(stems):
                   "2. PCB assembly: economic, top side, 2 pieces; upload the BOM and placement files; confirm the parts list (check",
                   "   every line against the notes: the DIP switches and the LEDs have printed orientation, the SMA and terminals are",
                   "   through-hole and must be selected for assembly).",
-                  "3. Check the placement preview against `docs/images/%s-render-top.png`: polarised parts (diodes, LEDs, ICs' pin 1)." % stem,
+                  "3. Check the placement preview against `docs/images/%s-render-top.jpg`: polarised parts (diodes, LEDs, ICs' pin 1)." % stem,
                   "4. Pay; keep the order number in the chat log.", ""]
     with open(os.path.join(DOCS, "MANUFACTURING.md"), "w") as fh:
         fh.write("\n".join(lines))
@@ -256,7 +303,7 @@ def manufacturing(stems):
 def design_notes(stems):
     lines = ["# Design notes", "",
              "What the boards are and why they are the way they are, in one place; the decisions with reasons are in `PLAN.md`,",
-             "the night's record in `CLAUDE_CODE_CHAT.md`, the general lessons in `~/OpticsPCBs/CLAUDE_PCB.md`.  Rev %s, %s." % (parts.REV, parts.DATE), ""]
+             "the night's record in `CLAUDE_CODE_CHAT.md`, the general lessons in [ai-pcb-design](https://github.com/gallicchio/ai-pcb-design).  Rev %s, %s." % (parts.REV, parts.DATE), ""]
     for stem in stems:
         name, what = BOARDS[stem]
         try:

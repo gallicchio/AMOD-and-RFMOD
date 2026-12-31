@@ -267,7 +267,7 @@ def export_prints(stem, layers):
                                 ("bottom", "B.Fab,B.Silkscreen,Edge.Cuts", ["--mirror"])):
         raw = os.path.join(d, f"_{stem}-assembly-{side}.pdf")
         kienv.cli("pcb", "export", "pdf", "--mode-single", "--black-and-white", *extra, "--layers", layers, "-o", raw, pcb)
-        cap = "%s rev A, %s, scale {scale}:1" % (name, "top side" if side == "top" else "bottom side seen from below (mirrored)")
+        cap = "%s rev %s, %s, scale {scale}:1" % (name, parts.REV, "top side" if side == "top" else "bottom side seen from below (mirrored)")
         fit_pdf.fit(raw, os.path.join(d, f"{stem}-assembly-{side}.pdf"), "letter", caption=cap)
         os.remove(raw)
     for name in os.listdir(d):
@@ -309,7 +309,7 @@ def pdf_to_png(pdf, png, dpi=PNG_DPI, crop=False):
 
 
 def export_images(stem, layers):
-    """PNGs of the sheet and both sides, plus 3D renders."""
+    """PNGs of the sheet and both sides (scripts/render_boards.py makes the 3D pictures)."""
     pcb, sch = board_files(stem)
     d = os.path.join(OUT, stem)
     os.makedirs(IMAGES, exist_ok=True)
@@ -342,21 +342,6 @@ def export_images(stem, layers):
     png = os.path.join(IMAGES, f"{stem}-schematic.png")
     (made if pdf_to_png(os.path.join(d, f"{stem}-schematic.pdf"), png, 60)
      else skipped).append("schematic")
-
-    renders = (
-        ("render-top", ["--side", "top"]),
-        ("render-bottom", ["--side", "bottom"]),
-        ("render-iso", ["--side", "top", "--perspective",
-                        "--rotate", "-30,0,-20", "--zoom", "0.75"]))
-    for name, extra in renders:
-        out = os.path.join(IMAGES, f"{stem}-{name}.png")
-        # "basic" rather than "high": the raytraced setting samples
-        # stochastically, so an unchanged board renders differently every time
-        # and the image churns in git.  The difference is soft shadows.
-        kienv.cli("pcb", "render", "--width", "1400", "--height", "1150",
-                  "--quality", "basic", "--background", "opaque",
-                  *extra, "-o", out, pcb)
-        made.append(name)
 
     step = os.path.join(d, f"{stem}.step")
     kienv.cli("pcb", "export", "step", "--no-dnp", "--subst-models",

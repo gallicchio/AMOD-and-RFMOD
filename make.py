@@ -120,8 +120,10 @@ def stage_out(stem):
 
 def stage_docs(stem):
     banner("documentation: " + stem)
-    sys_py("tile_thumbs.py", stem)
     sys_py("gen_docs.py", stem)
+    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "render_boards.py"), "--check", stem], capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        print("  the pictures of %s are older than the board: python3 scripts/render_boards.py %s" % (stem, stem))
 
 
 def clean():
