@@ -537,14 +537,15 @@ PASSIVES = {
     "R0603 10k": dict(lcsc="C25804", mpn="0603WAF1002T5E", jlc_type="basic", stock=40711984, price=0.0022),
     "C0603 270pF": dict(lcsc="C501846", mpn="0603CG271J500NT", jlc_type="extended", stock=842, price=0.0131, note="C0G"),
     "C0603 2.2nF": dict(lcsc="C2991172", mpn="0603CG222J500NT", jlc_type="extended", stock=74606, price=0.0142, note="C0G"),
-    "L0603 2.7uH": dict(lcsc="C29946", mpn="SDFL1608Q2R7KTF", jlc_type="extended", stock=3814, price=0.0091, note="multilayer, Q 35 at 10 MHz, SRF 45 MHz, 15 mA"),
     "L0603 330nH": dict(lcsc="C142165", mpn="CS0603-R33J-S", jlc_type="extended", stock=3760, price=0.0634, note="Q 25 at 100 MHz, SRF 900 MHz, 100 mA"),
     "L0603 1uH": dict(lcsc="C22037", mpn="SDFL1608Q1R0KTF", jlc_type="extended", stock=71621, price=0.0269, note="multilayer, Q 35 at 10 MHz, SRF 75 MHz, 25 mA"),
     # --- inductors ---
     "L0805 330nH": dict(lcsc="C98210", mpn="SDWL2012CR33JSTF", jlc_type="extended", stock=9910, price=0.0851, note="wire-wound, Q 40 at 100 MHz, SRF 600 MHz"),
     "L0805 1.5uH": dict(lcsc="C316402", mpn="SDFL2012Q1R5KTF", jlc_type="extended", stock=3868, price=0.0500, note="multilayer, Q 45 at 10 MHz, SRF 60 MHz, 50 mA"),
     "L0805 2.7uH": dict(lcsc="C74318", mpn="SDFL2012Q2R7KTF", jlc_type="extended", stock=2719, price=0.0477, note="multilayer, Q 45 at 10 MHz, SRF 45 MHz, 30 mA"),
-    "L1210 100uH": dict(lcsc="C76836", mpn="NLV32T-101J-PF", jlc_type="extended", stock=66282, price=0.0555, note="TDK, 10 ohm, 40 mA, shielded"),
+    "L1210 330nH": dict(lcsc="C18184930", mpn="AHW3225C-R33JTF", jlc_type="extended", stock=4338, price=0.0713, note="wire on a ceramic core, 0.58 ohm max, 590 mA, SRF 580 MHz: p7's tank (Q 21 at 6 MHz; rev A's CS0603-R33J had 3.9 ohm)"),
+    "L1210 2.7uH": dict(lcsc="C295117", mpn="NLV32T-2R7J-EF", jlc_type="extended", stock=3092, price=0.0443, note="TDK, wire on ferrite, 1.1 ohm, 290 mA, Q 36 at 6 MHz: p7's series coils (rev A's multilayer was rated 15 mA)"),
+    "L1210 100uH": dict(lcsc="C76836", mpn="NLV32T-101J-PF", jlc_type="extended", stock=66282, price=0.0555, note="TDK, 10 ohm DC, 22 ohm at 1 MHz (Q 30, measured on rev A), 40 mA, shielded"),
     "L1210 150uH": dict(lcsc="C250237", mpn="NLCV32T-151K-EF", jlc_type="extended", stock=10151, price=0.0482, note="TDK, 6.1 ohm, 100 mA, shielded"),
     # --- RF-MOD (stock 2026-10-25 08:02): 0402 for the synthesizer, C0G in every signal path ---
     "C0402 100pF": dict(lcsc="C1546", mpn="0402CG101J500NT", jlc_type="basic", stock=3331448, price=0.0033, note="C0G: the RF blocks and the loop filter's C3"),
