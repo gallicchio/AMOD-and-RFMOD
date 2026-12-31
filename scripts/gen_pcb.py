@@ -1315,7 +1315,7 @@ class Board:
                 self._text(self.pads[(ref, k)]["x"] + dx, self.pads[(ref, k)]["y"], word, 0.9, 0.18)
             for k in ("12", "11"):
                 self._text(self.pads[(ref, k)]["x"] + 1.3, self.pads[(ref, k)]["y"], "3V3", 0.8, 0.15, justify="left")
-            self._text(self.pads[(ref, "12")]["x"] + 4.4, (self.pads[(ref, "12")]["y"] + self.pads[(ref, "11")]["y"]) / 2, "standard Pmod", 0.8, 0.15, justify="left")
+            self._text(self.pads[(ref, "12")]["x"] + 4.2, (self.pads[(ref, "12")]["y"] + self.pads[(ref, "11")]["y"]) / 2, "standard Pmod", 0.8, 0.15, justify="left")
 
     def silk_back(self):
         """The back: the name and the makers in the top margin, the user's notes in the bottom margin, the QR code
