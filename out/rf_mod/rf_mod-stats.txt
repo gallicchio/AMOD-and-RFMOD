@@ -9,7 +9,7 @@ Board
 - Width: 100.0000 mm
 - Height: 100.0000 mm
 - Area: 9992.261 mm²
-- Front copper area: 5321.716 mm²
+- Front copper area: 5321.976 mm²
 - Back copper area: 9135.193 mm²
 - Min track clearance: 0.1541 mm
 - Min track width: 0.1500 mm

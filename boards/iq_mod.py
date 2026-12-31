@@ -30,9 +30,11 @@ USB_X = 100.0 - 2.45           # the USB-C's centre, as on RF-MOD and AMOD-A
 def tile_q1():
     """The ADL5375-05 I/Q modulator (LFCSP-24 at (20.0, 9.0), rot 90: the I pair down its left side, the Q pair down its
     right, RFOUT on top, the LO pins along the bottom).  Each baseband input is single-ended from a DAC (+-1 V into 50
-    ohm): the jack sees 68 ohm across 150 ohm into a node that 510 ohm from 5 V and 91 ohm to ground hold at 0.50 V, so
-    +-1 V at the jack is +-0.34 V at the pin (0.16-0.84 V, inside the 0-1 V the pins allow); the negative pin of each
-    pair sits at 0.50 V on 510 / 56 ohm (both nodes 50 ohm Thevenin, so the 41 uA bias currents cancel).  LO in through
+    ohm, 50 ohm source): the jack sees 68 ohm across 150 ohm into a node that 510 ohm from 5 V and 82 ohm to ground hold at
+    0.499 V while the DAC sits at 0 V, so +-1 V at the jack is +-0.32 V at the pin (0.17-0.82 V, inside the 0-1 V the pins
+    allow); the negative pin of each pair sits at 0.497 V on 510 / 56 ohm (both nodes 50.5 ohm Thevenin, so the 41 uA bias
+    currents cancel).  Rev A's 91 ohm balanced only for a source of 0 ohm: with the DAC's 50 the node stood 34 mV high, a carrier
+    17 dB under the signal.  Now 2 mV, and +-8 mV from the resistors' 1 %: about 30 dB under it before trimming.  LO in through
     100 pF to LOIP, LOIN to ground through 100 pF; RFOUT through 100 pF up to the RF OUT jack.  DSOP is grounded (always
     on).  The tile's switched 5 V (VS) is an island on L3 under the chip and both networks; every VS pin and resistor
     reaches it with a via."""
@@ -83,7 +85,7 @@ def tile_q1():
     # I (left): the P node's three resistors in a column, its spine at x 16.4; the N pair below; the jack's line along y 4.75
     r3i = t.add("R", "R0402 150R", "150", 14.9, 6.6, 0, {"1": "JI", "2": "IP"}, label=None)
     r1i = t.add("R", "R0402 510R", "510", 14.9, 7.7, 0, {"1": "VS", "2": "IP"}, label=None)
-    r2i = t.add("R", "R0402 91R", "91", 14.9, 8.8, 0, {"1": "GND", "2": "IP"}, label=None)
+    r2i = t.add("R", "R0402 82R", "82", 14.9, 8.8, 0, {"1": "GND", "2": "IP"}, label=None)
     t.wire("IP", [(r3i, "2"), (16.4, 6.6), (16.4, 8.75), (u, "21")], width=F)
     t.wire("IP", [(r1i, "2"), (16.4, 7.7)], width=F)
     t.wire("IP", [(r2i, "2"), (16.4, 8.8)], width=F)
@@ -104,7 +106,7 @@ def tile_q1():
     # Q (right): the P spine at x 24.1 with its resistors to the right, the N spine at x 23.4 down to theirs below; the jack's
     # line along y 11.7 and down x 31 into the Q IN jack
     r1qp = t.add("R", "R0402 510R", "510", 25.6, 9.5, 0, {"1": "QP", "2": "VS"}, label=None)
-    r2qp = t.add("R", "R0402 91R", "91", 25.6, 10.6, 0, {"1": "QP", "2": "GND"}, label=None)
+    r2qp = t.add("R", "R0402 82R", "82", 25.6, 10.6, 0, {"1": "QP", "2": "GND"}, label=None)
     r3qp = t.add("R", "R0402 150R", "150", 25.6, 11.7, 0, {"1": "QP", "2": "JQ"}, label=None)
     t.wire("QP", [(u, "10"), (24.1, 8.75), (24.1, 11.7), (r3qp, "1")], width=F)
     t.wire("QP", [(24.1, 9.5), (r1qp, "1")], width=F)
@@ -126,11 +128,11 @@ def tile_q1():
     t.text(1.2, 9.4, "q1", 1.0, 0.18, "left")
     t.titles.append("I/Q modulator")
     t.info(["ADL5375 0.4-6 GHz"], near=(1.2, 10.7))
-    t.result = ("about 0 dBm of single-sideband RF at full scale (I and Q +-1 V at 1 V p-p differential equivalent), 0.4-6 GHz, sideband "
-                "and carrier suppression near 40 dB untrimmed; baseband flat to 95 MHz, far past the DACs' 12 MHz")
+    t.result = ("about -3 dBm of single-sideband RF at full scale (I and Q +-1 V, 0.65 V p-p at the chip), 0.4-6 GHz; untrimmed, the image "
+                "about 48 dB down from 0.9 to 3.5 GHz and the carrier about 30 dB; baseband flat to 95 MHz, far past the DACs' 12 MHz")
     t.notes = ["ADI ADL5375-05: two Gilbert-cell mixers and a quadrature LO splitter, 0.4-6 GHz, baseband bias 0.5 V.  Each input is",
-               "single-ended from a DAC: 68 ohm at the jack, 150 ohm into 510 / 91 ohm from 5 V (0.50 V, gain 0.34); the other pin of",
-               "each pair sits at 0.50 V on 510 / 56 ohm.  LO in single-ended through 100 pF (0 dBm; -6 to +6 dBm works); RF out is",
+               "single-ended from a DAC: 68 ohm at the jack, 150 ohm into 510 / 82 ohm from 5 V (0.50 V, gain 0.32); the other pin of",
+               "each pair sits at 0.50 V on 510 / 56 ohm.  The two balance for a 50 ohm source at 0 V: leave no input open.  LO in single-ended through 100 pF (0 dBm; -6 to +6 dBm works); RF out is",
                "50 ohm through 100 pF.  Trim the carrier with small DC offsets on I and Q, the sideband with the DACs' gain and phase."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
@@ -310,13 +312,14 @@ def tile_q6():
     """The AD8318 log detector (LFCSP-16 at (14.0, 6.5), rot 90: the input pins on its left, VOUT and VSET on its right, TADJ
     and VPSO along the top, VPSI along the bottom).  ADI's basic connections: 51 ohm across the input, 1 nF to INHI and from
     INLO to ground, 499 ohm on TADJ, VSET tied to VOUT (measurement mode, -25 mV/dB), CLPF open (10 ns).  VOUT (0.5-2.1 V)
-    through 110 ohm into 91 ohm to ground: a 50 ohm source, 0.23-0.95 V open (inside the ADC's +-1 V), half that into 50 ohm."""
+    through 110 ohm into 91 ohm to ground: a 50 ohm source, 0.23-0.95 V and 11 mV per dB open (inside the ADC's +-1 V), half
+    that into 50 ohm."""
     t = Tile("q6", "log detector", [(1, 0)], supply="+5 V", subtitle="AD8318", sections=[], kind="rf")
     t.top_pour = True
     t.fine = True
     F = 0.15
     jin = t.jack("TL", "IN", "IN", "in", "0 dBm", silk="IN")
-    jout = t.jack("BR", "OUT", "OUT", "out", "0.23-0.95 V open", silk="OUT")
+    jout = t.jack("BR", "OUT", "OUT", "out", "0.23-0.95 V open", silk="OUT HIGH-Z ")            # the space moves the name half a letter left, off the frame's corner
     power_header(t, rail="+5V")
     u = t.add("U", "AD8318", "AD8318", 14.0, 6.5, 90, {"14": "HI", "15": "LO", "16": "VS", "3": "VS", "4": "VS", "9": "VS", "10": "TADJ",
                                                      "6": "VO", "7": "VO", "8": "GND", "1": "GND", "2": "GND", "11": "GND", "12": "GND", "17": "GND"},
@@ -374,7 +377,7 @@ def tile_q6():
     t.result = ("VOUT falls 25 mV per dB of input from -60 to 0 dBm, 1 MHz-8 GHz (2.1 V at -60 dBm, 0.6 V at 0 dBm at the chip); at the jack "
                 "0.45 x that from 50 ohm: 0.27-0.95 V into the ADC's high impedance, half into 50 ohm; 10 ns response")
     t.notes = ["ADI AD8318: a nine-stage log amplifier with detectors, 60 dB of range to 8 GHz, temperature-compensated (499 ohm on TADJ",
-               "suits 0.9-2.2 GHz).  VSET = VOUT: -25 mV/dB with an intercept near +20 dBm.  CLPF is open, so it follows a pulse in 10 ns:",
+               "suits 0.9-2.2 GHz).  VSET = VOUT: -25 mV/dB with an intercept near +20 dBm, -11 mV/dB at OUT.  CLPF is open (10 ns):",
                "a radar's or a pulsed experiment's envelope at the ADC's 65 MS/s.  The 110 / 91 ohm divider keeps the 0.5-2.1 V inside",
                "the ADC's +-1 V and makes the output a 50 ohm source.  A power meter, a scalar network analyzer with q3, antenna patterns."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
@@ -383,7 +386,8 @@ def tile_q6():
 
 # ------------------------------------------------------------------------------------------------------------ q8 --
 def tile_q8():
-    """A GNSS front end for an active antenna: a bias-T on ANT (3.3 V through 10 ohm and 18 nH, for the antenna's own LNA), a
+    """A GNSS front end for an active antenna: a bias-T on ANT (3.3 V through a 50 mA PTC, 4 to 35 ohm, and 18 nH, for the antenna's
+    own LNA; the PTC trips at 150 mA, where rev A's 10 ohm 0402 would have burned at 1 W with ANT shorted), a
     100 pF block, Murata's 1561-1602 MHz SAW, Maxim's MAX2659 LNA (470 pF and 6.8 nH at its input, its own matched, blocked
     output), a second SAW, OUT.  A TPS7A2033 makes the 3.3 V from the tile's switched 5 V."""
     t = Tile("q8", "GNSS front end", [(3, 0)], supply="+5 V", subtitle="MAX2659", sections=[], kind="rf")
@@ -394,6 +398,7 @@ def tile_q8():
     jout = t.jack("BR", "OUT", "OUT", "out", "", silk="OUT")
     power_header(t, rail="+5V")
     # along y 4.75: the block, the first SAW, 470 pF and 6.8 nH, the MAX2659 (rot 180: RFIN top-left, RFOUT bottom-right)
+    fva = t.add("F", "PTC50MA", "50mA", 10.3, 7.9, 90, {"1": "VA", "2": "V33"}, label=None)          # the antenna's fuse, pad 1 down (first: its value label needs the sheet's first row)
     cdc = t.add("C", "C0402 100pF", "100p", 10.6, 4.75, 0, {"1": "ANT", "2": "S1"}, label=None)
     saw1 = t.add("FL", "SAW1G57", "SAW", 12.32, 4.75, 0, {"1": "S1", "4": "S1O", "2": "GND", "3": "GND", "5": "GND"}, hide_value=True, label=None)
     c470 = t.add("C", "C0402 470pF", "470p", 14.04, 4.5, 0, {"1": "S1O", "2": "M1"}, label=None)
@@ -421,18 +426,17 @@ def tile_q8():
     t.gnd_stub(saw2, "3", [(17.75, 9.3), (17.45, 9.3)], sym=(0, 0), width=F, fine=True)
     t.gnd_stub(saw2, "5", (19.3, 9.1), sym=(0, 0), width=F, fine=True)
     t.wire("OUT", [(saw2, "4"), (18.63, 10.0), (16.6, 10.0), (15.25, 11.35), (jout, "1")], width=0.28)
-    # the bias-T under the ANT line: 18 nH down to VA, 10 ohm to 3.3 V, 100 pF at VA
+    # the bias-T under the ANT line: 18 nH down to VA, the PTC to 3.3 V, 100 pF at VA
     lbt = t.add("L", "L0402 18nH", "18n", 9.05, 6.0, 270, {"1": "ANT", "2": "VA"}, label=None)                # pad 1 up
-    rva = t.add("R", "R0402 10R", "10R", 10.3, 7.5, 0, {"1": "VA", "2": "V33"}, label=None)
-    cva = t.add("C", "C0402 100pF", "100p", 10.3, 8.6, 0, {"1": "VA", "2": "GND"}, label=None)
+    cva = t.add("C", "C0402 100pF", "100p", 10.3, 9.95, 180, {"1": "VA", "2": "GND"}, label=None)           # pad 1 right
     t.wire("ANT", [(9.05, 4.75), (lbt, "1")], width=0.25)
-    t.wire("VA", [(lbt, "2"), (9.05, 7.5), (rva, "1")], width=0.25)
-    t.wire("VA", [(9.05, 7.5), (9.05, 8.6), (cva, "1")], width=0.25)
-    t.gnd_stub(cva, "2", (10.78, 9.5), sym=(0, 0), width=0.2, fine=True)
+    t.wire("VA", [(lbt, "2"), (9.05, 8.69), (fva, "1")], width=0.25)
+    t.wire("VA", [(fva, "1"), (10.78, 9.17), (cva, "1")], width=0.2)
+    t.gnd_stub(cva, "2", (9.0, 9.95), sym=(0, 0), width=0.2, fine=True)
     # 3.3 V: the LDO under the chain, its output along y 6.8 to the bias resistor, its own 1 uF and the LNA's 33 nF
     ldo = t.add("U", "TPS7A2033", "3.3V", 13.6, 9.0, 0, {"1": "VS", "2": "GND", "3": "VS", "5": "V33"}, hide_value=False, label=None)
     t.gnd_stub(ldo, "2", (13.6, 9.0), sym=(0, 0))
-    t.wire("V33", [(rva, "2"), (11.2, 6.8), (14.7375, 6.8), (ldo, "5")], width=0.25)
+    t.wire("V33", [(fva, "2"), (10.61, 6.8), (14.7375, 6.8), (ldo, "5")], width=0.25)
     co = t.add("C", "C0402 1uF", "1u", 16.25, 8.3, 270, {"1": "V33", "2": "GND"}, label=None)                 # pad 1 up
     t.wire("V33", [(14.7375, 6.8), (16.25, 6.8), (co, "1")], width=0.25)
     t.wire("V33", [(16.25, 6.8), (17.0, 6.8), (c33, "1")], width=0.2)
@@ -442,15 +446,15 @@ def tile_q8():
     t.wire("VS", [(11.4, 9.95), (11.4, 11.1), (ci, "2")], width=0.25)
     t.gnd_stub(ci, "1", (9.2, 11.1), sym=(0, 0))
     t.wire("VS", [HDR_VS, (8.54, 11.9), (10.98, 11.9), (ci, "2")], width=0.25)
+    t.text(4.75, 9.1, "3.3 V DC", 0.8, 0.15, "center")                          # what the centre pin of ANT, above it, carries
     t.text(5.9, 13.4, "q8", 1.0, 0.18, "left")
     t.titles.append("GNSS preamp")
     t.info(["GPS L1"], near=(9.0, 2.0), reach=6.0)
-    t.result = ("about 19 dB of gain from 1559 to 1606 MHz (GPS L1, Galileo E1, BeiDou B1, GLONASS L1), 1.5 dB noise figure with the first SAW, "
-                "50 dB or more of rejection at 900 MHz and 2.4 GHz; 3.3 V for an active antenna on ANT")
-    t.notes = ["SAW - LNA - SAW, the front end of every GNSS receiver.  Murata's SAFFB1G56 passes 1561, 1575 and 1602 MHz with 1.6 dB of",
-               "loss; Maxim's MAX2659 gives 20.5 dB with a 0.8 dB noise figure at 4 mA, its output matched and DC-blocked inside, its",
-               "input matched by 470 pF and 6.8 nH (the datasheet's values).  The bias-T feeds 3.3 V through 10 ohm and 18 nH to an",
-               "active antenna's LNA (10-30 mA).  OUT to q2's RF IN with q3 at 1575.42 MHz: the satellites' codes at the ADCs."]
+    t.result = ("about 19 dB of gain from 1559 to 1606 MHz (GPS, Galileo, BeiDou, GLONASS), 1.5 dB noise figure, 50 dB or more "
+                "of rejection at 900 MHz and 2.4 GHz; 3.3 V for an active antenna on ANT")
+    t.notes = ["Two Murata SAFFB1G56 SAWs (1561, 1575 and 1602 MHz, 1.6 dB) around a MAX2659 (20.5 dB, 0.8 dB noise figure, 4 mA; 470 pF",
+               "and 6.8 nH match its input).  The bias-T feeds 3.3 V through a 50 mA PTC and 18 nH to an active antenna's LNA (10-30 mA).",
+               "OUT to q2's RF IN with q3 at 1575.42 MHz: the satellites' codes at the ADCs."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -461,7 +465,8 @@ def tile_q7():
     the switched rail VN through 680 ohm, about 8 V across it at 2-3 mA), its noise through 1 nF into an ADL5611 gain block
     (22 dB, the 43 nH choke from VN), then 1 nF and a 20 dB pi pad (62 / 240 / 62 ohm) to the OUT jack.  A TPS22917 load
     switch makes VN from the tile's 5 V when Pmod IO6 is high: off, nothing is biased and OUT is the pad's own 50 ohm at room
-    temperature, the cold state of a Y-factor measurement; on, the hot state.  QOD and CT open: the ADL5611's 94 mA empties
+    temperature, the cold state of a Y-factor measurement; on, the hot state.  100 k beside ON keeps it off with no host (the
+    chip's own pull-down, 750 k, lets go once ON has been high).  QOD and CT open: the ADL5611's 94 mA empties
     VN within microseconds anyway, and the fastest turn-on (about 100 us)."""
     t = Tile("q7", "noise source", [(2, 1)], supply="+5 V", subtitle="ADL5611", sections=[], kind="rf")
     t.top_pour = True
@@ -472,6 +477,9 @@ def tile_q7():
     # the switch: TPS22917 (rot 0: VIN 1, GND 2, ON 3 down the left; VOUT 6 top-right; CT and QOD open); ON is Pmod IO6
     sw = t.add("U", "TPS22917", "TPS22917", 3.2, 3.0, 0, {"1": "VS", "2": "GND", "3": "/PMOD6", "6": "VN"}, hide_value=False, label=None)
     t.gnd_stub(sw, "2", (3.2, 3.0), sym=(0, 0), width=0.25, fine=True)
+    ron = t.add("R", "R0402 100k", "100k", 1.2, 5.65, 90, {"1": "GND", "2": "/PMOD6"}, label=None)              # pad 1 down
+    t.wire("/PMOD6", [(sw, "3"), (1.2, 4.7), (ron, "2")], width=0.2, silk=False)
+    t.gnd_stub(ron, "1", (1.2, 6.9), sym=(0, 0), width=0.2, fine=True)
     cvs = t.add("C", "C0402 1uF", "1u", 3.2, 0.6, 0, {"1": "VS", "2": "GND"}, label=None)
     t.wire("VS", [(sw, "1"), (2.0625, 1.3), (2.72, 0.6)], width=0.25)
     t.gnd_stub(cvs, "2", (4.6, 0.6), sym=(0, 0), width=0.25, fine=True)
@@ -537,7 +545,9 @@ def tile_q11():
     """The SKY13370 absorptive SPDT (DFN-6 at (13.5, 8.0), rot 270: V1, RFC, V2 down its left side, RF1, GND, RF2 down its
     right).  RFC from the top-left jack, RF2 to the left cell's bottom-right jack, RF1 along y 7.5 to the right cell's.  100 pF
     blocks on every port (the switch wants them); V1 and V2 come from Pmod IO5 and IO8 on the back, 100 pF on each: drive one
-    high and the other low.  The throw that is off is terminated in 50 ohm inside the chip."""
+    high and the other low.  The throw that is off is terminated in 50 ohm inside the chip.  With no host, 10 k holds V1 at 0 V and
+    10 k / 20 k from the board's 5 V holds V2 at 3.3 V: RFC to RF2.  (Both low is not a state: the datasheet's table 4 defines only
+    1/0 and 0/1, "0" being 0.2 V at most and the high pin taking up to 85 uA, so 100 k would hold neither.)"""
     t = Tile("q11", "switch", [(2, 3), (3, 3)], subtitle="SKY13370", sections=[], kind="rf")
     t.top_pour = True
     t.fine = True
@@ -569,6 +579,15 @@ def tile_q11():
     cv2 = t.add("C", "C0402 100pF", "100p", 10.8, 16.1, 270, {"1": "GND", "2": "/PMOD8"}, label=None)          # pad 1 up
     t.wire("/PMOD5", [(cv1, "2"), (9.4, 17.4)], width=0.2, silk=False)
     t.wire("/PMOD8", [(cv2, "2"), (10.8, 17.4)], width=0.2, silk=False)
+    rv1 = t.add("R", "R0402 10k", "10k", 8.1, 16.2, 0, {"1": "GND", "2": "/PMOD5"}, label=None)
+    t.wire("/PMOD5", [(rv1, "2"), (9.4, 16.2), (9.4, 17.4)], width=0.2, silk=False)
+    t.gnd_stub(rv1, "1", (6.8, 16.2), sym=(0, 0), width=0.2, fine=True)
+    rv2 = t.add("R", "R0402 10k", "10k", 8.9, 18.6, 0, {"1": "+5V", "2": "/PMOD8"}, label=None)
+    rv3 = t.add("R", "R0402 20k", "20k", 10.8, 18.6, 0, {"1": "/PMOD8", "2": "GND"}, label=None)
+    t.wire("/PMOD8", [(rv2, "2"), (rv3, "1"), (10.8, 18.1), (10.8, 17.4)], width=0.2, silk=False)
+    t.via("+5V", 7.5, 18.6, fine=True)
+    t.wire("+5V", [(rv2, "1"), (7.5, 18.6)], width=0.2, silk=False)
+    t.wire("GND", [(rv3, "2"), (12.71, 18.6), (12.71, 17.79)], width=0.2, silk=False)              # to the jack's leg
     t.gnd_stub(cv1, "1", (6.8, 17.4), sym=(0, 0), width=0.2, fine=True)
     t.gnd_stub(cv2, "1", (10.1, 15.62), sym=(0, 0), width=0.2, fine=True)
     t.text(1.2, 13.0, "q11", 1.0, 0.18, "left")
@@ -576,11 +595,12 @@ def tile_q11():
     t.info(["SKY13370 0.5-6 GHz", "loss 0.7 dB, < +30 dBm"], near=(1.2, 15.9))
     t.text(22.0, 11.0, "IO5: RFC-RF1", 0.8, 0.15, "left")
     t.text(22.0, 12.3, "IO8: RFC-RF2", 0.8, 0.15, "left")
+    t.text(22.0, 13.6, "no host: RF2", 0.8, 0.15, "left")
     t.result = "0.7 dB through, 31 dB of isolation at 2.5 GHz (0.5-6 GHz); the off throw is a 50 ohm load; switches in about 100 ns"
     t.notes = ["Skyworks SKY13370: an absorptive SPDT, both throws matched in every state, so a Dicke radiometer's reference (q7 off: a",
                "room-temperature load) and its antenna see the same receiver.  V1 high and V2 low connects RFC to RF1; the reverse to RF2.",
                "Pmod IO5 drives V1 and IO8 V2 from the FPGA, so the switching is synchronous with the ADC's samples.  A T/R switch for",
-               "one antenna, an antenna switch for two, a Dicke switch, a pulse gate."]
+               "one antenna, an antenna switch for two, a Dicke switch, a pulse gate.  With no host the board itself selects RF2."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -589,14 +609,15 @@ def tile_q11():
 def tile_q3():
     """The synthesizer: RF-MOD's MAX2871 tile (r10) with its own REF IN at the right cell's top-left (its line on the back) and
     RFOUTA- on OUT A- at the right cell's bottom-right, so OUT A+ and OUT A- are the LOs of q1 and q2 without a splitter (Prompt 15).
-    It carries the Pmod plug; the switch's two lines (IO5, IO8), the noise source's (IO6) and the modulator's output disable (IO7)
-    leave its other pads along the bottom margin, below OUT A-'s line."""
+    It carries the Pmod plug; the switch's two lines (IO5, IO8) and the noise source's (IO6) leave its other pads along the bottom
+    margin, below OUT A-'s line.  IO7 is open (q1's output disable, DSOP, is grounded: always on)."""
     t = rf_mod.synth_tile("q3", [(0, 3), (1, 3)], host=True, share_ref=False, ref_slot="TL1", outb_slot="BR1",
                           pmod_lines=(1, 2, 3, 4, 5, 6, 8))
-    t.result = ("any frequency from 23.5 MHz to 6 GHz on OUT A+ and OUT A- (each -4 to +5 dBm, 180 degrees apart), locked to the 25 MHz on "
-                "REF IN (the ECP5 board's CLK OUT or RF-MOD's REF OUT): OUT A+ is q1's LO and OUT A- q2's, one phase for both")
-    t.notes = t.notes[:-1] + ["stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  REF IN is unterminated (3.3 V CMOS): the ECP5",
-                              "board's CLK OUT or RF-MOD's REF OUT.  OUT A+ into q1's LO and OUT A- into q2's at -1 dBm (q1 wants 0, q2 -6 to +6)."]
+    t.result = ("any frequency from 23.5 MHz to 6 GHz on OUT A+ (q1's LO) and OUT A- (q2's), each -4 to +5 dBm, 180 degrees apart, one phase "
+                "for both, locked to the 25 MHz on REF IN")
+    t.notes = ["RF-MOD's r10: a MAX2871 set over SPI from the Pmod, 1 k in each line; loop filter 80-120 kHz at ICP 2.56 mA (RSET 5.1 k, CP = 7).",
+               "Put a 50 ohm terminator on an unused output; RFOUTB is open and must stay disabled.  REF IN (50 ohm, 0.8-3.3 Vpp) from the",
+               "ECP5 board's CLK OUT or RF-MOD's REF OUT.  Set -1 dBm for q1 and q2 (q1 wants 0, q2 -6 to +6)."]
     return t
 
 
@@ -657,9 +678,13 @@ def tile_q5():
 # ----------------------------------------------------------------------------------------------------------- q10 --
 def tile_q10():
     """Power: AMOD-A's a1 without its 3.3 V regulator and rails socket.  USB-C on the right edge (5.1 k CC pull-downs), a
-    2 A PTC, a 5 V TVS, 2 x 10 uF; the LM2776 inverts +5 to -5 V (200 mA) for the demodulator's difference amplifiers and the
+    2.6 A PTC, a 5 V TVS, 2 x 10 uF; the LM2776 inverts +5 to -5 V (200 mA) for the demodulator's difference amplifiers and the
     noise source's junction.  +5 V leaves through a via into the pour that covers L3; -5 V through vias into the island
-    under this tile's bottom half and the gutter strip below row 1.  A green LED on +5 V, a red one on -5 V."""
+    under this tile's bottom half and the gutter strip below row 1.  A green LED on +5 V, a red one on -5 V, a test loop on each.
+    The ADL5375, ADL5380 and ADL5611 are specified from 4.75 to 5.25 V, and every tile on draws 0.92 A.  Worst case from the plug
+    to the ADL5380: the PTC 50 mOhm + the copper 6 mOhm at 0.92 A, 52 mV; the tile's AO3401A 60 mOhm at 0.25 A and its vias, 16 mV:
+    68 mV (rev A, with an 80 mOhm PTC and 20 mOhm of tracks: 108 mV).  USB's 4.75 V minimum then leaves 4.68 V (rev A: 4.64), so the
+    board asks for the kit's 5.1 V 3 A supply: 5.03 V at the chip, and still 4.78 V if the plug is down to 4.85 V."""
     t = Tile("q10", "power", [(3, 1)], subtitle="USB-C 5 V in: +5, -5 out", sections=[])
     t.pwr_flags = ["+5V"]
     ux = USB_X - t.x0
@@ -673,16 +698,15 @@ def tile_q10():
     t.wire("CC2", [(j, "B5"), (19.3, 8.25), (19.3, 9.3), (rc2, "2")], width=0.25)
     t.gnd_stub(rc1, "1", (16.688, 10.4), sym=(0, 0))
     t.gnd_stub(rc2, "1", (15.9, 9.3), sym=(0, 0))
-    t.wire("VBUS", [(j, "B9"), (19.9, 12.45)], width=0.25)
-    t.wire("VBUS", [(j, "A9"), (19.9, 7.55)], width=0.25)
-    t.wire("VBUS", [(19.9, 12.45), (19.9, 7.55)], layer="B.Cu")
-    f = t.add("F", "PTC2A", "2A", 15.5, 6.2, 0, {"1": "+5V", "2": "VBUS"}, label=None)
-    t.wire("VBUS", [(19.9, 7.55), (19.9, 6.2), (f, "2")])
+    t.wire("VBUS", [(j, "B9"), (19.9, 12.45)], width=0.5)
+    t.wire("VBUS", [(j, "A9"), (19.9, 7.55)], width=0.5)
+    t.wire("VBUS", [(19.9, 12.45), (19.9, 7.55)], width=1.2, layer="B.Cu")
+    f = t.add("F", "PTC2A6", "2.6A", 15.5, 6.2, 0, {"1": "+5V", "2": "VBUS"}, label=None)
+    rf_mod.usb_copper(t, f)
     d = t.add("D", "TVS5V", "SMAJ5.0A", 10.6, 7.6, 270, {"1": "+5V", "2": "GND"}, label=None)
     c1 = t.add("C", "C0805 10uF", "10u", 7.0, 6.2, 180, {"1": "+5V", "2": "GND"}, label=None)
     c2 = t.add("C", "C0805 10uF", "10u", 7.0, 8.8, 180, {"1": "+5V", "2": "GND"}, label=None)
-    t.wire("+5V", [(f, "1"), (c1, "1")])
-    t.via("+5V", 9.1, 6.2)
+    t.wire("+5V", [(f, "1"), (c1, "1")], width=1.5)
     t.wire("+5V", [(c1, "1"), (c2, "1")])
     t.gnd_stub(d, "2", (10.6, 11.3), sym=(0, 0))
     t.gnd_stub(c1, "2", (6.05, 4.7), sym=(0, 0))
@@ -713,10 +737,17 @@ def tile_q10():
     t.wire("+5V", [(dg, "2"), (24.6, 0.6)], silk=False)
     t.wire("LEDG", [(dg, "1"), (rg, "1")])
     t.gnd_stub(rg, "2", (26.6, 0.6), sym=(0, 0))
+    # the rails' test loops
+    t.loop("+5V", 3.4, 3.2, 0, "+5 V")
+    t.wire("+5V", [(c1, "1"), (7.95, 3.2), (3.4, 3.2)])
+    t.loop("-5V", 10.35, 18.0, 0, "-5 V", label_at=(-2.4, 0.0, "right", 0.8))
+    t.wire("-5V", [(dr, "1"), (10.35, 18.0)])
+    t.text(14.9, 1.6, "5.1 V 3 A in", 0.8, 0.15, "right")
     t.text(17.4, 1.9, "q10", 1.2, 0.2, "center")
     t.text(18.7, 18.6, "Power", 0.9, 0.17, "right")
     t.result = "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA; the green LED says 5 V is in, the red one that -5 V is up"
-    t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
+    t.notes = ["USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2.6 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.  Use the",
+               "kit's 5.1 V 3 A supply: q1, q2 and q7 want 4.75 V at the chip, and a USB port at its minimum leaves 4.65-4.68 V there.",
                "The LM2776 charge pump makes -5 V for q2's difference amplifiers and q7's noise junction (200 mA available, 25 used).",
                "Every powered tile switches its own +5 V with a slide switch and a P-FET, and regulates its own 3.3 V where it needs one."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
@@ -752,11 +783,11 @@ HANDBOOK_SECTIONS = [
      "   resonance dip, its Zeeman splitting under a magnet (a magnetometer), Rabi oscillations, a Ramsey sequence.",
      "5. **GNSS.**  An active antenna on q8 (bias on its centre pin, the MAX2659 and two SAW filters), q2's LO at 1575.42 MHz minus",
      "   a few MHz, I and Q into the ADCs: GPS L1 C/A acquisition by correlation, Doppler and code phase, then a position fix.",
-     "6. **Power and noise.**  q6 (the AD8318, 25 mV per dB) is a power meter from 1 MHz to 8 GHz on an ADC (antenna patterns, a",
+     "6. **Power and noise.**  q6 (the AD8318, 11 mV per dB at OUT) is a power meter from 1 MHz to 8 GHz on an ADC (antenna patterns, a",
      "   filter's sweep); q7 (IO6) is a switched noise source for the Y-factor noise figure of q4 or the whole receiver, and with q11",
      "   switching between an antenna and a load, a Dicke radiometer (the Sun at 2.4 GHz).",
      "",
-     "Levels to remember: q3 gives -4 to +5 dBm on each output; q5's FWD and REFL are 25 dB below the waves they sample; q1 wants 0 dBm of LO and gives about 0 dBm at",
+     "Levels to remember: q3 gives -4 to +5 dBm on each output; q5's FWD and REFL are 25 dB below the waves they sample; q1 wants 0 dBm of LO and gives about -3 dBm at",
      "full scale; q2's amplified I and Q reach the ADCs' full scale near -10 dBm of RF (measure it) and it wants -6 to +6 dBm of LO; q4 gives 19 dB (no more",
      "than +20 dBm in); q6 reads -60 to 0 dBm; q9 is a through line rated for 1 W from an external amplifier."],
 ]
@@ -796,14 +827,14 @@ import backplots as BP
 BACK = {
     "q1": ["I, Q +-1 V into 50 ohm", "LO 0 dBm from q3", "0.4-6 GHz"],
     "q2": ["RF -4 dBm: +-1 V out", "LO 0 dBm from q3", "pad a strong signal"],
-    "q3": ["OUT A+, A-: -4 to +5 dBm", "REF IN: the host's CLK OUT", "50 ohm on an unused one"],
+    "q3": ["OUT A+, A-: -4 to +5 dBm", "REF IN: the host's CLK OUT", "50 ohm on an unused output"],
     "q4": ["IN < -20 dBm", "+22 dBm BURNS"],
     "q5": ["0.6-3.5 GHz", "FWD, REFL -25 dB", "50 ohm on an unused port", "+35 dBm through"],
-    "q6": ["-60 to 0 dBm", "25 mV per dB", "OUT: high-Z"],
+    "q6": ["-60 to 0 dBm", "OUT: 11 mV per dB", "into high-Z"],
     "q7": ["IO6 high: on", "calibrate ENR"],
     "q8": ["ANT: 3.3 V on", "the centre pin:", "DC block for a", "passive antenna"],
     "q9": ["50 ohm through", "+20 dBm: 50 uT", "no metal near"],
-    "q10": ["USB-C 5 V; -5 V 200 mA"],
+    "q10": ["5.1 V 3 A; -5 V 200 mA"],
     "q11": ["IO5, IO8 opposite", "0.5-6 GHz", "+30 dBm max"],
 }
 BACK_PLOTS = {

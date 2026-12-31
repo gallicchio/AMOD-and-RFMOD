@@ -237,7 +237,7 @@ PARTS = {
                     desc="ADI I/Q modulator, 0.4-6 GHz, baseband 0.5 V bias, 1 V p-p differential for about 0 dBm, 194 mA at 5 V, LFCSP-24 4 x 4"),
     "ADL5380": dict(value="ADL5380", mpn="ADL5380ACPZ-R7", lcsc="C579152", jlc_type="extended", process="SMT", stock=14, price=21.6901,
                     footprint="Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm", symbol="amod:ADL5380", match=["ADL5380"],
-                    stock_exception="14 in stock on 2026-10-25: Jason accepted it (\"14 and 21 in stock isn't great, but I would not consider that level too low to proceed\", Prompt 13)",
+                    stock_exception="14 in stock on 2026-10-25: Jason accepted it (\"14 and 21 in stock isn't great, but I would not consider that level too low to proceed\", Prompt 13); 1 left on 2026-12-30: pre-order it (JLCPCB global sourcing) before the boards",
                     desc="ADI I/Q demodulator, 0.4-6 GHz, 390 MHz of baseband, about 7 dB of voltage gain, 245 mA at 5 V, LFCSP-24 4 x 4"),
     "AD8318": dict(value="AD8318", mpn="AD8318ACPZ-REEL7", lcsc="C578694", jlc_type="extended", process="SMT", stock=152, price=14.4404,
                    footprint="Package_DFN_QFN:QFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm", symbol="amod:AD8318", match=["AD8318"],
@@ -605,7 +605,6 @@ PASSIVES = {
     "R0402 110R": dict(lcsc="C25078", mpn="0402WGF1100TCE", jlc_type="extended", stock=10185, price=0.0017, note="the detector's output divider (50 ohm Thevenin)"),
     "R0402 62R": dict(lcsc="C4962", mpn="0402WGF620JTCE", jlc_type="extended", stock=23081, price=0.0012, note="the noise source's 20 dB pad, shunt arms"),
     "R0402 240R": dict(lcsc="C25094", mpn="0402WGF2400TCE", jlc_type="extended", stock=96104, price=0.0016, note="the noise source's 20 dB pad, series arm"),
-    "R0402 10R": dict(lcsc="C25077", mpn="0402WGF100JTCE", jlc_type="basic", stock=3477549, price=0.0012, note="the GNSS bias-T's series resistor"),
     # --- PhMOD (stock 2026-10-25 15:40) ---
     "R0402 1M": dict(lcsc="C26083", mpn="0402WGF1004TCE", jlc_type="basic", stock=2376615, price=0.0015, note="the +15 V divider (1 M / 88.7 k: 14.9 V)"),
     "R0402 88.7k": dict(lcsc="C25922", mpn="0402WGF8872TCE", jlc_type="extended", stock=83563, price=0.0016),

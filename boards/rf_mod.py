@@ -458,7 +458,7 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     if ref_slot == "TM":
         t.wire(REFN, [(jref, "1"), (20.75, 9.37), (rref, "2")], width=0.25)
     elif ref_slot == "TL1":                                             # down between the jack's legs and across on the back
-        t.wire(REFN, [(jref, "1"), (26.25, 8.8), (21.97, 8.8), (21.4, 9.37)], width=0.25, layer="B.Cu", silk=False)
+        t.wire(REFN, [(jref, "1"), (26.25, 10.2), (22.23, 10.2), (21.4, 9.37)], width=0.25, layer="B.Cu", silk=False)
         t.wire(REFN, [(21.4, 9.37), (rref, "2")], width=0.25)
     else:                                                               # along the back from the jack's pin to a via beside rref
         t.wire(REFN, [(jref, "1"), (36.4, 15.6), (21.4, 15.6), (21.4, 9.37)], width=0.25, layer="B.Cu", silk=False)
@@ -467,8 +467,8 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
         t.wire(REFN, [(20.75, 9.37), (21.4, 9.37)], width=0.25)
         t.via(REFN, 21.4, 9.37, fine=True)                              # down the back and along the bottom margin to r13
     else:                                                               # the line's end: 51 ohm for the 25 MHz, open for DC
-        rtr = t.add("R", "R0402 51R", "51R", 22.6, 9.37, 0, {"1": REFN, "2": "REFT"}, label=None)
-        ctr = t.add("C", "C0402 100nF", "100n", 24.4, 9.37, 0, {"1": "REFT", "2": "GND"}, label=None)
+        rtr = t.add("R", "R0402 51R", "51R", 22.55, 9.37, 0, {"1": REFN, "2": "REFT"}, label=None)
+        ctr = t.add("C", "C0402 100nF", "100n", 24.42, 9.37, 0, {"1": "REFT", "2": "GND"}, label=None)
         t.wire(REFN, [(21.4, 9.37), (rtr, "1")], width=0.25)
         t.wire("REFT", [(rtr, "2"), (ctr, "1")], width=0.25)
         t.gnd_stub(ctr, "2", (25.5, 9.37), sym=(0, 0), fine=True)
@@ -530,8 +530,8 @@ def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), r
     else:
         t.via(MUX, 18.3, 21.0)                                                   # down the back, for a wire along the bottom edge
         t.wire(MUX, [(19.35, 10.13), (18.3, 11.18), (18.3, 21.0)], width=F, layer="B.Cu", silk=False, fine=True)
-    t.loop("V33", 35.6, 8.9, 0, "3.3 V")                                  # the tile's own rail: switch and LDO checked at once
-    t.wire("V33", [(co, "1"), (cox - 0.95, 8.9), (35.6, 8.9)])
+    t.loop("V33", 35.6, 9.4, 0, "3.3 V", label_at=(1.15, 1.65, "center", 0.8))                                  # the tile's own rail: switch and LDO checked at once
+    t.wire("V33", [(co, "1"), (cox - 0.95, 9.4), (35.6, 9.4)])
     t.text(1.2, 13.3, id, 1.0, 0.18, "left")
     t.titles.append("Synthesizer")
     t.info(["MAX2871", "23.5 MHz", "to 6 GHz", "-4 to +5 dBm"] if outb_slot else      # narrow: q3's REF IN jack leaves 10 mm
