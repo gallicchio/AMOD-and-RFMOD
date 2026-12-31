@@ -21,7 +21,7 @@ CHIP_URL = {
     "TPS65131": "https://www.ti.com/product/TPS65131",
     "TPS22917": "https://www.ti.com/product/TPS22917",
     "TRF3722": "https://www.ti.com/product/TRF3722",
-    "SN74LVC1G17": "https://www.ti.com/product/SN74LVC1G17",
+    "SN74LVC2G17": "https://www.ti.com/product/SN74LVC2G17",
     "74HC4046A": "https://www.lcsc.com/product-detail/C546981.html",
     "MC1496": "https://www.lcsc.com/product-detail/C7295.html",
     "PAM8302A": "https://www.diodes.com/assets/Datasheets/PAM8302A.pdf",
@@ -37,7 +37,7 @@ CHIP_URL = {
     "QPL9547": "https://www.qorvo.com/products/p/QPL9547",
     "GALI-84+": "https://www.minicircuits.com/WebStore/dashboard.html?model=GALI-84%2B",
     "SKY13370": "https://www.skyworksinc.com/Products/Switches/SKY13370-374LF",
-    "LFB212G45": "https://www.murata.com/en-us/products/productdetail?partno=LFB212G45SG8A127",
+    "LFB2H2G45": "https://www.murata.com/en-us/products/productdetail?partno=LFB2H2G45SG7A158",
     "SAFFB1G56": "https://www.murata.com/en-us/products/productdetail?partno=SAFFB1G56KB0F0AR1X",
     "B39921B2672": "https://www.lcsc.com/product-detail/C1518004.html",
     "TC32H4 TCXO": "https://www.lcsc.com/product-detail/C5119013.html",
@@ -282,8 +282,8 @@ DOCS["rf_mod"] = {
         needs="Nothing beyond SMA cables (a 50 ohm terminator on an unused output of r10)."),
     "r2": dict(
         does="A 2.4-2.5 GHz band-pass filter (the Wi-Fi and Bluetooth band).",
-        chips=["LFB212G45"], specs="1.7 dB of loss in the band; 30 dB or more below 2.2 GHz and above 2.7 GHz.",
-        limits="A fixed band, about 100 MHz wide: it does not reject an image 20 MHz away.",
+        chips=["LFB2H2G45"], specs="At most 1.2 dB of loss in the band; at least 30 dB down at 0.9 and 1.75 GHz, 35 dB at 1.9 GHz, 25 dB at 4.9 GHz; about 20 dB at 2.1 and 3.5 GHz; +27 dBm at most.",
+        limits="A fixed band, 100 MHz wide, with gentle skirts (about 5 dB at 2.26 and 2.7 GHz): it does not reject an image 20 MHz away.",
         experiments="A transmitter's image and harmonics removed; a receiver preselected; a filter measured with a swept synthesizer.",
         use="In line, either direction.", needs=NOTHING),
     "r4": dict(
@@ -308,7 +308,7 @@ DOCS["rf_mod"] = {
         needs="A 10 dB SMA attenuator after a synthesizer (kit: VAT-10A+)."),
     "r9": dict(
         does="Power from USB-C (+5 V, and +7.8 V boosted for r12) and the board's 25 MHz reference oscillator.",
-        chips=["TC32H4 TCXO", "MT3608", "TPS7A20", "SN74LVC1G17"], specs="TCXO +-2 ppm; REF OUT a 25 MHz square wave, 1.6 V p-p into 50 ohm (3.3 V into a high impedance).",
+        chips=["TC32H4 TCXO", "MT3608", "TPS7A20", "SN74LVC2G17"], specs="TCXO +-2 ppm; REF OUT a 25 MHz square wave, 1.5 V p-p into 50 ohm (3.3 V into a high impedance).  Test loops on 3.3 V, 5 V and 7.8 V.",
         limits="One REF OUT (r10's REF IN passes it on to r13 by a back trace); a second board needs a splitter.",
         experiments="Everything on one reference (the ECP5 board too), so phase means something; the TCXO against GPS.",
         use="Plug in the USB-C; REF OUT to r10's REF IN (r13 takes it from there on the back).",
@@ -317,7 +317,7 @@ DOCS["rf_mod"] = {
     "r10": dict(
         does="A frequency synthesizer: any frequency from 23.5 MHz to 6 GHz, locked to a 25 MHz reference and set over SPI from the FPGA.  Two outputs, OUT A+ and OUT A-, the same frequency and power 180 degrees apart: two mixers' LOs at once.",
         chips=["MAX2871"], specs="-4 to +5 dBm on each of OUT A+ and OUT A-; fractional-N; 80-120 kHz loop; a red LED when locked.",
-        limits="Below 3 GHz the output is divided down: a square-ish wave with strong harmonics (filter it); fractional spurs; about a millisecond to relock.",
+        limits="Below 3 GHz the output is divided down: a square-ish wave with strong harmonics (filter it); fractional spurs; about a millisecond to relock.  REF IN is 50 ohm and wants 0.8 to 3.3 V p-p.",
         experiments="The mixers' LO; a signal generator; a swept source for filters; FSK and chirps by reprogramming; phase noise.",
         use="REF IN from r9's REF OUT; program it over the Pmod (SPI); OUT A+ and OUT A- to two mixers' LOs (r7 and r8, or r8 and r1) or a filter; a 50 ohm terminator on an output left unused.",
         needs="Nothing (the SPI gateware or driver); the kit's 50 ohm terminator for an unused output."),
@@ -334,8 +334,8 @@ DOCS["rf_mod"] = {
 DOCS["iq_mod"] = {
     "q1": dict(
         does="An I/Q modulator with an outside LO: the two DACs' I and Q onto a carrier from 0.4 to 6 GHz.  It shares its LO with q2, so the two work as a coherent pair.",
-        chips=["ADL5375"], specs="I and Q +-1 V into 50 ohm; LO 0 dBm (-6 to +6 dBm); about 0 dBm of RF; sideband and carrier suppression near 40 dB untrimmed; baseband flat to 95 MHz.",
-        limits="Needs an LO (q3's OUT A+); trim the carrier with DC offsets and the sideband with the DACs' gain and phase.",
+        chips=["ADL5375"], specs="I and Q +-1 V into 50 ohm; LO 0 dBm (-6 to +6 dBm); about -3 dBm of RF; untrimmed, the image about 48 dB down (0.9 to 3.5 GHz) and the carrier about 30 dB; baseband flat to 95 MHz.",
+        limits="Needs an LO (q3's OUT A+); trim the carrier with DC offsets and the sideband with the DACs' gain and phase; its bias balances for 50 ohm sources, so leave neither I IN nor Q IN open.",
         experiments="A QPSK, QAM or OFDM transmitter; the source of a network analyzer or a radar; ODMR sweeps.",
         use="DAC 1 to I IN, DAC 2 to Q IN, q3's OUT A+ to LO IN; RF OUT to the antenna, the device under test or q5's IN.", needs=NOTHING),
     "q2": dict(
@@ -346,7 +346,7 @@ DOCS["iq_mod"] = {
         use="RF IN from q4, an antenna, the device under test or q5's REFL; LO IN from q3's OUT A-; I OUT to ADC 1, Q OUT to ADC 2.", needs=NOTHING),
     "q3": dict(
         does="The synthesizer: any frequency from 23.5 MHz to 6 GHz, locked to 25 MHz, set over SPI.  Its two outputs (OUT A+ and OUT A-, 180 degrees apart) are the LOs of q1 and q2 at once.",
-        chips=["MAX2871"], specs="-4 to +5 dBm on each of OUT A+ and OUT A- (set -1 dBm: q1 wants 0, q2 -6 to +6); 80-120 kHz loop; red LED when locked.",
+        chips=["MAX2871"], specs="-4 to +5 dBm on each of OUT A+ and OUT A- (set -1 dBm: q1 wants 0, q2 -6 to +6); 80-120 kHz loop; red LED when locked; REF IN 50 ohm, 0.8 to 3.3 V p-p.",
         limits="Divided-down outputs below 3 GHz have strong harmonics; fractional spurs; about a millisecond to relock.",
         experiments="The coherent LO of the transceiver; stepped-frequency radar and network analysis; a signal generator.",
         use="REF IN from the ECP5 board's CLK OUT (or RF-MOD's REF OUT); program it over the Pmod; OUT A+ to q1's LO IN, OUT A- to q2's LO IN.",
@@ -366,8 +366,8 @@ DOCS["iq_mod"] = {
         use="q1's RF OUT to IN, the device under test on OUT, REFL to q2's RF IN (or q6 for power alone), FWD to q6 or through q11 to q2 for the ratio; terminate whichever coupled port is unused.",
         needs="The kit's 50 ohm terminators (the load, and on an unused port); for calibration AMOD-N's n1 (SHORT, OPEN, LOAD and THRU at the board's surface)."),
     "q6": dict(
-        does="A power meter: a logarithmic detector whose voltage falls 25 mV for every dB of RF from -60 to 0 dBm, 1 MHz to 8 GHz.",
-        chips=["AD8318"], specs="-60 to 0 dBm; 25 mV/dB; 10 ns response; OUT 0.27-0.95 V into a high impedance (half into 50 ohm).",
+        does="A power meter: a logarithmic detector whose output falls 11 mV for every dB of RF from -60 to 0 dBm, 1 MHz to 8 GHz.",
+        chips=["AD8318"], specs="-60 to 0 dBm; 11 mV/dB at OUT (25 at the chip); 10 ns response; OUT 0.27-0.95 V into a high impedance (half into 50 ohm).",
         limits="Power only, no phase; the slope and intercept move with frequency: calibrate at the frequency you use.",
         experiments="Antenna patterns; a filter's response with q3 (a scalar network analyzer); pulse envelopes; path loss with distance.",
         use="RF to IN, OUT to an ADC on high impedance.", needs=NOTHING),
@@ -380,7 +380,7 @@ DOCS["iq_mod"] = {
         needs="For calibration: a 50 ohm load in ice water and in boiling water, or in liquid nitrogen."),
     "q8": dict(
         does="A GNSS (GPS L1) front end: SAW filter, low-noise amplifier, SAW filter, with 3.3 V on the antenna jack for an active antenna.",
-        chips=["MAX2659", "SAFFB1G56"], specs="About 19 dB of gain from 1559 to 1606 MHz (GPS L1, Galileo E1, BeiDou B1, GLONASS L1); 1.5 dB noise figure; 50 dB of rejection at 900 MHz and 2.4 GHz.",
+        chips=["MAX2659", "SAFFB1G56"], specs="About 19 dB of gain from 1559 to 1606 MHz (GPS L1, Galileo E1, BeiDou B1, GLONASS L1); 1.5 dB noise figure; 50 dB of rejection at 900 MHz and 2.4 GHz; 3.3 V on ANT for an antenna of up to 40 mA, behind a resettable fuse.",
         limits="The L1 band only; a passive antenna sees the 3.3 V (put a DC block in line).",
         experiments="GPS acquisition by correlation, Doppler and code phase, then a position fix in software.",
         use="Active antenna on ANT; OUT to q2's RF IN with q3 near 1575.42 MHz; I and Q to the ADCs.",
@@ -394,12 +394,12 @@ DOCS["iq_mod"] = {
         needs="An NV diamond (kit: Thorlabs DNVB14 or DNVB1, per lab), a 532 nm laser (CPS532), a 600 nm long-pass filter, a 0.7-3.5 GHz amplifier (ZRL-3500+), a 1 W 50 ohm load, a magnet, laser goggles."),
     "q10": dict(
         does="Power: 5 V from USB-C and -5 V made from it.",
-        chips=["LM2776"], specs="+5 V up to 1.5 A; -5 V at 200 mA (25 used).", limits="-", experiments="-",
-        use="Plug in the USB-C; switch on each tile you use.", needs="A 5 V USB-C supply (kit: Raspberry Pi 5.1 V 3 A supply)."),
+        chips=["LM2776"], specs="+5 V up to 1.5 A; -5 V at 200 mA (25 used); a test loop on each.", limits="q1, q2 and q7 are specified from 4.75 V at the chip; a USB port at its 4.75 V minimum leaves them 4.65 to 4.68 V.", experiments="-",
+        use="Plug in the USB-C; switch on each tile you use.", needs="The kit's 5.1 V 3 A USB-C supply (Raspberry Pi), rather than a computer's port."),
     "q11": dict(
         does="An RF switch (single pole, double throw): connects RFC to RF1 or to RF2 under FPGA control; the unused throw is terminated in 50 ohm.",
         chips=["SKY13370"], specs="0.5-6 GHz; 0.7 dB through; 31 dB isolation at 2.5 GHz; switches in about 100 ns; up to +30 dBm.",
-        limits="Pmod IO5 and IO8 must be opposite (one high, one low).",
+        limits="Pmod IO5 and IO8 must be opposite (one high, one low); with no host the board selects RF2.",
         experiments="A transmit/receive switch for one antenna; an antenna switch for direction finding; a Dicke radiometer (antenna against q7's load); pulse gating.",
         use="IO5 high and IO8 low: RFC to RF1; IO5 low and IO8 high: RFC to RF2.", needs=NOTHING),
 }

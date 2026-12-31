@@ -1,6 +1,6 @@
 PCB statistics report
 =====================
-- Date: 2026-10-25
+- Date: 2026-12-30
 - Project: rf_mod
 - Board name: rf_mod
 
@@ -9,21 +9,21 @@ Board
 - Width: 100.0000 mm
 - Height: 100.0000 mm
 - Area: 9992.261 mm²
-- Front copper area: 5279.391 mm²
-- Back copper area: 9170.115 mm²
+- Front copper area: 5321.976 mm²
+- Back copper area: 9135.193 mm²
 - Min track clearance: 0.1541 mm
 - Min track width: 0.1500 mm
 - Min drill diameter: 0.2500 mm
 - Board stackup thickness: 1.6000 mm
 
-- Front footprint area: 2758.715 mm²
+- Front footprint area: 2840.582 mm²
 - Back footprint area: 616.446 mm²
-- Front component density: 27.61 %
+- Front component density: 28.43 %
 - Back component density: 6.17 %
 Pads
 ----
 - Through hole: 136
-- SMD: 495
+- SMD: 528
 - Connector: 0
 - NPTH: 14
 - Castellated: 0
@@ -31,7 +31,7 @@ Pads
 
 Vias
 ----
-- Through vias: 363
+- Through vias: 390
 - Blind vias: 0
 - Buried vias: 0
 - Micro vias: 0
@@ -42,18 +42,18 @@ Components
 |              | Front Side | Back Side | Total |
 |--------------|------------|-----------|-------|
 |THT:          |         25 |         0 |    25 |
-|SMD:          |        143 |         0 |   143 |
+|SMD:          |        161 |         0 |   161 |
 |Unspecified:  |          0 |         0 |     0 |
-|Total:        |        168 |         0 |   168 |
+|Total:        |        186 |         0 |   186 |
 
 Drill holes
 -----------
 
 | Count | Shape |    X Size |    Y Size | Plated | Via/Pad | Start Layer | Stop Layer |
 |-------|-------|-----------|-----------|--------|---------|-------------|------------|
-|   282 | Round | 0.3000 mm | 0.3000 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|   293 | Round | 0.3000 mm | 0.3000 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|    97 | Round | 0.2500 mm | 0.2500 mm |    PTH |     Via |        F.Cu |       B.Cu |
 |    96 | Round | 1.5000 mm | 1.5000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
-|    81 | Round | 0.2500 mm | 0.2500 mm |    PTH |     Via |        F.Cu |       B.Cu |
 |    24 | Round | 1.3500 mm | 1.3500 mm |    PTH |     Pad |        F.Cu |       B.Cu |
 |    12 |  Slot | 0.9000 mm | 1.4500 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
 |    12 | Round | 1.1000 mm | 1.1000 mm |    PTH |     Pad |        F.Cu |       B.Cu |

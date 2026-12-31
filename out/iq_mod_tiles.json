@@ -350,7 +350,7 @@
    "result": "VOUT falls 25 mV per dB of input from -60 to 0 dBm, 1 MHz-8 GHz (2.1 V at -60 dBm, 0.6 V at 0 dBm at the chip); at the jack 0.45 x that from 50 ohm: 0.27-0.95 V into the ADC's high impedance, half into 50 ohm; 10 ns response",
    "notes": [
     "ADI AD8318: a nine-stage log amplifier with detectors, 60 dB of range to 8 GHz, temperature-compensated (499 ohm on TADJ",
-    "suits 0.9-2.2 GHz).  VSET = VOUT: -25 mV/dB with an intercept near +20 dBm.  CLPF is open, so it follows a pulse in 10 ns:",
+    "suits 0.9-2.2 GHz).  VSET = VOUT: -25 mV/dB with an intercept near +20 dBm, -11 mV/dB at OUT.  CLPF is open (10 ns):",
     "a radar's or a pulsed experiment's envelope at the ADC's 65 MS/s.  The 110 / 91 ohm divider keeps the 0.5-2.1 V inside",
     "the ADC's +-1 V and makes the output a 50 ohm source.  A power meter, a scalar network analyzer with q3, antenna patterns."
    ],
@@ -380,7 +380,7 @@
      "x": 15.25,
      "y": 15.25,
      "label_at": null,
-     "silk": "OUT",
+     "silk": "OUT HIGH-Z ",
      "launch": true
     }
    ],
@@ -1421,8 +1421,8 @@
    "voids": [],
    "back": [
     "-60 to 0 dBm",
-    "25 mV per dB",
-    "OUT: high-Z"
+    "OUT: 11 mV per dB",
+    "into high-Z"
    ],
    "back_plot": null
   },
@@ -2239,12 +2239,11 @@
    "y0": 7.75,
    "w": 20.0,
    "h": 20.0,
-   "result": "about 19 dB of gain from 1559 to 1606 MHz (GPS L1, Galileo E1, BeiDou B1, GLONASS L1), 1.5 dB noise figure with the first SAW, 50 dB or more of rejection at 900 MHz and 2.4 GHz; 3.3 V for an active antenna on ANT",
+   "result": "about 19 dB of gain from 1559 to 1606 MHz (GPS, Galileo, BeiDou, GLONASS), 1.5 dB noise figure, 50 dB or more of rejection at 900 MHz and 2.4 GHz; 3.3 V for an active antenna on ANT",
    "notes": [
-    "SAW - LNA - SAW, the front end of every GNSS receiver.  Murata's SAFFB1G56 passes 1561, 1575 and 1602 MHz with 1.6 dB of",
-    "loss; Maxim's MAX2659 gives 20.5 dB with a 0.8 dB noise figure at 4 mA, its output matched and DC-blocked inside, its",
-    "input matched by 470 pF and 6.8 nH (the datasheet's values).  The bias-T feeds 3.3 V through 10 ohm and 18 nH to an",
-    "active antenna's LNA (10-30 mA).  OUT to q2's RF IN with q3 at 1575.42 MHz: the satellites' codes at the ADCs."
+    "Two Murata SAFFB1G56 SAWs (1561, 1575 and 1602 MHz, 1.6 dB) around a MAX2659 (20.5 dB, 0.8 dB noise figure, 4 mA; 470 pF",
+    "and 6.8 nH match its input).  The bias-T feeds 3.3 V through a 50 mA PTC and 18 nH to an active antenna's LNA (10-30 mA).",
+    "OUT to q2's RF IN with q3 at 1575.42 MHz: the satellites' codes at the ADCs."
    ],
    "top_pour": true,
    "fine": true,
@@ -2334,6 +2333,20 @@
      },
      "label": null,
      "hide_value": true
+    },
+    {
+     "ref": "F801",
+     "key": "PTC50MA",
+     "value": "50mA",
+     "x": 10.3,
+     "y": 7.9,
+     "rot": 90,
+     "pins": {
+      "1": "/q8_VA",
+      "2": "/q8_V33"
+     },
+     "label": null,
+     "hide_value": false
     },
     {
      "ref": "C801",
@@ -2458,26 +2471,12 @@
      "hide_value": false
     },
     {
-     "ref": "R801",
-     "key": "R0402 10R",
-     "value": "10R",
-     "x": 10.3,
-     "y": 7.5,
-     "rot": 0,
-     "pins": {
-      "1": "/q8_VA",
-      "2": "/q8_V33"
-     },
-     "label": null,
-     "hide_value": false
-    },
-    {
      "ref": "C804",
      "key": "C0402 100pF",
      "value": "100p",
      "x": 10.3,
-     "y": 8.6,
-     "rot": 0,
+     "y": 9.95,
+     "rot": 180,
      "pins": {
       "1": "/q8_VA",
       "2": "GND"
@@ -2840,10 +2839,10 @@
       ],
       [
        9.05,
-       7.5
+       8.69
       ],
       [
-       "R801",
+       "F801",
        "1"
       ]
      ],
@@ -2856,19 +2855,19 @@
      "/q8_VA",
      [
       [
-       9.05,
-       7.5
+       "F801",
+       "1"
       ],
       [
-       9.05,
-       8.6
+       10.78,
+       9.17
       ],
       [
        "C804",
        "1"
       ]
      ],
-     0.25,
+     0.2,
      "F.Cu",
      true,
      false
@@ -2877,11 +2876,11 @@
      "/q8_V33",
      [
       [
-       "R801",
+       "F801",
        "2"
       ],
       [
-       11.2,
+       10.61,
        6.8
       ],
       [
@@ -3168,8 +3167,8 @@
       "2"
      ],
      [
-      10.78,
-      9.5
+      9.0,
+      9.95
      ],
      [
       0,
@@ -3228,6 +3227,15 @@
     ]
    ],
    "texts": [
+    [
+     4.75,
+     9.1,
+     "3.3 V DC",
+     0.8,
+     0.15,
+     "center",
+     0
+    ],
     [
      5.9,
      13.4,
@@ -3905,6 +3913,20 @@
      "hide_value": false
     },
     {
+     "ref": "R701",
+     "key": "R0402 100k",
+     "value": "100k",
+     "x": 1.2,
+     "y": 5.65,
+     "rot": 90,
+     "pins": {
+      "1": "GND",
+      "2": "/PMOD6"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "C701",
      "key": "C0402 1uF",
      "value": "1u",
@@ -3961,7 +3983,7 @@
      "hide_value": false
     },
     {
-     "ref": "R701",
+     "ref": "R702",
      "key": "R0402 680R",
      "value": "680",
      "x": 3.0,
@@ -4060,7 +4082,7 @@
      "hide_value": false
     },
     {
-     "ref": "R702",
+     "ref": "R703",
      "key": "R0402 62R",
      "value": "62",
      "x": 18.6,
@@ -4074,7 +4096,7 @@
      "hide_value": false
     },
     {
-     "ref": "R703",
+     "ref": "R704",
      "key": "R0402 240R",
      "value": "240",
      "x": 17.08,
@@ -4088,7 +4110,7 @@
      "hide_value": false
     },
     {
-     "ref": "R704",
+     "ref": "R705",
      "key": "R0402 62R",
      "value": "62",
      "x": 18.6,
@@ -4139,6 +4161,27 @@
      0.35,
      "F.Cu",
      true,
+     false
+    ],
+    [
+     "/PMOD6",
+     [
+      [
+       "U701",
+       "3"
+      ],
+      [
+       1.2,
+       4.7
+      ],
+      [
+       "R701",
+       "2"
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
      false
     ],
     [
@@ -4301,7 +4344,7 @@
      "/q7_NE",
      [
       [
-       "R701",
+       "R702",
        "2"
       ],
       [
@@ -4440,7 +4483,7 @@
        "2"
       ],
       [
-       "R702",
+       "R703",
        "1"
       ]
      ],
@@ -4457,7 +4500,7 @@
        9.05
       ],
       [
-       "R703",
+       "R704",
        "1"
       ]
      ],
@@ -4470,11 +4513,11 @@
      "/q7_OUT",
      [
       [
-       "R703",
+       "R704",
        "2"
       ],
       [
-       "R704",
+       "R705",
        "1"
       ]
      ],
@@ -4487,7 +4530,7 @@
      "GND",
      [
       [
-       "R702",
+       "R703",
        "2"
       ],
       [
@@ -4521,7 +4564,7 @@
      "/q7_OUT",
      [
       [
-       "R703",
+       "R704",
        "2"
       ],
       [
@@ -4576,7 +4619,7 @@
      "/q7_VN",
      [
       [
-       "R701",
+       "R702",
        "1"
       ],
       [
@@ -4619,6 +4662,22 @@
       0
      ],
      0.25,
+     true
+    ],
+    [
+     [
+      "R701",
+      "1"
+     ],
+     [
+      1.2,
+      6.9
+     ],
+     [
+      0,
+      0
+     ],
+     0.2,
      true
     ],
     [
@@ -4735,7 +4794,7 @@
     ],
     [
      [
-      "R704",
+      "R705",
       "2"
      ],
      [
@@ -4800,7 +4859,8 @@
    "h": 20.0,
    "result": "+5 V from the USB-C (up to 1.5 A), -5 V at 200 mA; the green LED says 5 V is in, the red one that -5 V is up",
    "notes": [
-    "USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.",
+    "USB-C power only: 5.1 k on each CC asks any source for 5 V.  A 2.6 A PTC, a 5 V TVS (clamps at 9.2 V) and 20 uF.  Use the",
+    "kit's 5.1 V 3 A supply: q1, q2 and q7 want 4.75 V at the chip, and a USB port at its minimum leaves 4.65-4.68 V there.",
     "The LM2776 charge pump makes -5 V for q2's difference amplifiers and q7's noise junction (200 mA available, 25 used).",
     "Every powered tile switches its own +5 V with a slide switch and a P-FET, and regulates its own 3.3 V where it needs one."
    ],
@@ -4861,8 +4921,8 @@
     },
     {
      "ref": "F1001",
-     "key": "PTC2A",
-     "value": "2A",
+     "key": "PTC2A6",
+     "value": "2.6A",
      "x": 15.5,
      "y": 6.2,
      "rot": 0,
@@ -5016,6 +5076,37 @@
      },
      "label": null,
      "hide_value": false
+    },
+    {
+     "ref": "TP1001",
+     "key": "TP",
+     "value": "+5 V",
+     "x": 3.4,
+     "y": 3.2,
+     "rot": 0,
+     "pins": {
+      "1": "+5V"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "TP1002",
+     "key": "TP",
+     "value": "-5 V",
+     "x": 10.35,
+     "y": 18.0,
+     "rot": 0,
+     "pins": {
+      "1": "-5V"
+     },
+     "label": [
+      -2.4,
+      0.0,
+      "right",
+      0.8
+     ],
+     "hide_value": false
     }
    ],
    "wires": [
@@ -5115,7 +5206,7 @@
        12.45
       ]
      ],
-     0.25,
+     0.5,
      "F.Cu",
      true,
      false
@@ -5132,7 +5223,7 @@
        7.55
       ]
      ],
-     0.25,
+     0.5,
      "F.Cu",
      true,
      false
@@ -5149,7 +5240,7 @@
        7.55
       ]
      ],
-     0.35,
+     1.2,
      "B.Cu",
      true,
      false
@@ -5162,7 +5253,24 @@
        7.55
       ],
       [
-       19.9,
+       19.7,
+       6.9
+      ],
+      [
+       19.2,
+       6.2
+      ]
+     ],
+     0.7,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q10_VBUS",
+     [
+      [
+       19.2,
        6.2
       ],
       [
@@ -5170,7 +5278,7 @@
        "2"
       ]
      ],
-     0.35,
+     1.6,
      "F.Cu",
      true,
      false
@@ -5187,7 +5295,7 @@
        "1"
       ]
      ],
-     0.35,
+     1.5,
      "F.Cu",
      true,
      false
@@ -5293,13 +5401,69 @@
      "F.Cu",
      true,
      false
+    ],
+    [
+     "+5V",
+     [
+      [
+       "C1001",
+       "1"
+      ],
+      [
+       7.95,
+       3.2
+      ],
+      [
+       3.4,
+       3.2
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "-5V",
+     [
+      [
+       "LED1001",
+       "1"
+      ],
+      [
+       10.35,
+       18.0
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     true,
+     false
     ]
    ],
    "vias": [
     [
      "+5V",
-     9.1,
-     6.2,
+     9.05,
+     5.75,
+     false
+    ],
+    [
+     "+5V",
+     9.05,
+     6.65,
+     false
+    ],
+    [
+     "+5V",
+     12.1,
+     5.75,
+     false
+    ],
+    [
+     "+5V",
+     12.1,
+     6.65,
      false
     ],
     [
@@ -5539,6 +5703,15 @@
    ],
    "texts": [
     [
+     14.9,
+     1.6,
+     "5.1 V 3 A in",
+     0.8,
+     0.15,
+     "right",
+     0
+    ],
+    [
      17.4,
      1.9,
      "q10",
@@ -5564,7 +5737,7 @@
    "slots": [],
    "voids": [],
    "back": [
-    "USB-C 5 V; -5 V 200 mA"
+    "5.1 V 3 A; -5 V 200 mA"
    ],
    "back_plot": null
   },
@@ -5589,11 +5762,11 @@
    "y0": 50.75,
    "w": 41.5,
    "h": 20.0,
-   "result": "about 0 dBm of single-sideband RF at full scale (I and Q +-1 V at 1 V p-p differential equivalent), 0.4-6 GHz, sideband and carrier suppression near 40 dB untrimmed; baseband flat to 95 MHz, far past the DACs' 12 MHz",
+   "result": "about -3 dBm of single-sideband RF at full scale (I and Q +-1 V, 0.65 V p-p at the chip), 0.4-6 GHz; untrimmed, the image about 48 dB down from 0.9 to 3.5 GHz and the carrier about 30 dB; baseband flat to 95 MHz, far past the DACs' 12 MHz",
    "notes": [
     "ADI ADL5375-05: two Gilbert-cell mixers and a quadrature LO splitter, 0.4-6 GHz, baseband bias 0.5 V.  Each input is",
-    "single-ended from a DAC: 68 ohm at the jack, 150 ohm into 510 / 91 ohm from 5 V (0.50 V, gain 0.34); the other pin of",
-    "each pair sits at 0.50 V on 510 / 56 ohm.  LO in single-ended through 100 pF (0 dBm; -6 to +6 dBm works); RF out is",
+    "single-ended from a DAC: 68 ohm at the jack, 150 ohm into 510 / 82 ohm from 5 V (0.50 V, gain 0.32); the other pin of",
+    "each pair sits at 0.50 V on 510 / 56 ohm.  The two balance for a 50 ohm source at 0 V: leave no input open.  LO in single-ended through 100 pF (0 dBm; -6 to +6 dBm works); RF out is",
     "50 ohm through 100 pF.  Trim the carrier with small DC offsets on I and Q, the sideband with the DACs' gain and phase."
    ],
    "top_pour": true,
@@ -5886,8 +6059,8 @@
     },
     {
      "ref": "R103",
-     "key": "R0402 91R",
-     "value": "91",
+     "key": "R0402 82R",
+     "value": "82",
      "x": 14.9,
      "y": 8.8,
      "rot": 0,
@@ -5956,8 +6129,8 @@
     },
     {
      "ref": "R108",
-     "key": "R0402 91R",
-     "value": "91",
+     "key": "R0402 82R",
+     "value": "82",
      "x": 25.6,
      "y": 10.6,
      "rot": 0,
@@ -9414,14 +9587,11 @@
    "y0": 72.25,
    "w": 41.5,
    "h": 20.0,
-   "result": "any frequency from 23.5 MHz to 6 GHz on OUT A+ and OUT A- (each -4 to +5 dBm, 180 degrees apart), locked to the 25 MHz on REF IN (the ECP5 board's CLK OUT or RF-MOD's REF OUT): OUT A+ is q1's LO and OUT A- q2's, one phase for both",
+   "result": "any frequency from 23.5 MHz to 6 GHz on OUT A+ (q1's LO) and OUT A- (q2's), each -4 to +5 dBm, 180 degrees apart, one phase for both, locked to the 25 MHz on REF IN",
    "notes": [
-    "MAX2871 as CostasLink built it: fractional-N PLL with four VCOs, programmed over SPI from the Pmod (SCLK, SDATA,",
-    "LE; MUXOUT back).  The loop filter is third order, 80-120 kHz with 61 degrees of margin for both 915 MHz (VCO / 4)",
-    "and 2.4 GHz (VCO / 2) at ICP 2.56 mA (RSET 5.1 k, CP = 7).  RFOUTA+ and RFOUTA- each feed a jack through 27 nH to",
-    "3.3 V and 100 pF: two outputs, 180 degrees apart; put a 50 ohm terminator on one that is unused.  RFOUTB is open and must",
-    "stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  REF IN is unterminated (3.3 V CMOS): the ECP5",
-    "board's CLK OUT or RF-MOD's REF OUT.  OUT A+ into q1's LO and OUT A- into q2's at -1 dBm (q1 wants 0, q2 -6 to +6)."
+    "RF-MOD's r10: a MAX2871 set over SPI from the Pmod, 1 k in each line; loop filter 80-120 kHz at ICP 2.56 mA (RSET 5.1 k, CP = 7).",
+    "Put a 50 ohm terminator on an unused output; RFOUTB is open and must stay disabled.  REF IN (50 ohm, 0.8-3.3 Vpp) from the",
+    "ECP5 board's CLK OUT or RF-MOD's REF OUT.  Set -1 dBm for q1 and q2 (q1 wants 0, q2 -6 to +6)."
    ],
    "top_pour": true,
    "fine": true,
@@ -9444,7 +9614,7 @@
      "label": "REF IN",
      "net": "/q3_REF",
      "role": "in",
-     "limit": "25 MHz, 3.3 V CMOS",
+     "limit": "25 MHz, 0.8-3.3 Vpp",
      "ref": "J302",
      "x": 26.25,
      "y": 4.75,
@@ -9577,9 +9747,9 @@
      "y": 10.5,
      "rot": 270,
      "pins": {
-      "1": "/PMOD3",
-      "2": "/PMOD2",
-      "3": "/PMOD4",
+      "1": "/q3_SCK",
+      "2": "/q3_SDA",
+      "3": "/q3_LEN",
       "4": "/q3_V33",
       "6": "/q3_V33",
       "7": "/q3_CP",
@@ -9603,7 +9773,7 @@
       "27": "GND",
       "28": "/q3_V33",
       "29": "/q3_REFI",
-      "30": "/PMOD1",
+      "30": "/q3_MUXO",
       "31": "GND",
       "32": "/q3_V33",
       "33": "GND"
@@ -9683,6 +9853,48 @@
     },
     {
      "ref": "R303",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 14.65,
+     "y": 5.5,
+     "rot": 90,
+     "pins": {
+      "1": "/q3_LEN",
+      "2": "/PMOD4"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R304",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 15.69,
+     "y": 5.5,
+     "rot": 90,
+     "pins": {
+      "1": "/q3_SDA",
+      "2": "/PMOD2"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R305",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 16.73,
+     "y": 5.5,
+     "rot": 90,
+     "pins": {
+      "1": "/q3_SCK",
+      "2": "/PMOD3"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R306",
      "key": "R0402 100k",
      "value": "100k",
      "x": 14.3,
@@ -9710,6 +9922,20 @@
      "hide_value": false
     },
     {
+     "ref": "R307",
+     "key": "R0402 1k",
+     "value": "1k",
+     "x": 18.0,
+     "y": 10.13,
+     "rot": 0,
+     "pins": {
+      "1": "/q3_MUXO",
+      "2": "/PMOD1"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "C307",
      "key": "C0402 100nF",
      "value": "100n",
@@ -9718,13 +9944,55 @@
      "rot": 0,
      "pins": {
       "1": "/q3_REFI",
+      "2": "/q3_REFC"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R308",
+     "key": "R0402 470R",
+     "value": "470",
+     "x": 20.3,
+     "y": 9.88,
+     "rot": 90,
+     "pins": {
+      "1": "/q3_REFC",
       "2": "/q3_REF"
      },
      "label": null,
      "hide_value": false
     },
     {
+     "ref": "R309",
+     "key": "R0402 51R",
+     "value": "51R",
+     "x": 22.55,
+     "y": 9.37,
+     "rot": 0,
+     "pins": {
+      "1": "/q3_REF",
+      "2": "/q3_REFT"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "C308",
+     "key": "C0402 100nF",
+     "value": "100n",
+     "x": 24.42,
+     "y": 9.37,
+     "rot": 0,
+     "pins": {
+      "1": "/q3_REFT",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "C309",
      "key": "C0402 100nF",
      "value": "100n",
      "x": 19.5,
@@ -9738,9 +10006,9 @@
      "hide_value": false
     },
     {
-     "ref": "R304",
-     "key": "R0402 1k",
-     "value": "1k",
+     "ref": "R310",
+     "key": "R0402 4.7k",
+     "value": "4.7k",
      "x": 18.3,
      "y": 14.0,
      "rot": 270,
@@ -9780,7 +10048,7 @@
      "hide_value": false
     },
     {
-     "ref": "C309",
+     "ref": "C310",
      "key": "C0402 100pF",
      "value": "100p",
      "x": 8.9,
@@ -9822,7 +10090,7 @@
      "hide_value": true
     },
     {
-     "ref": "C310",
+     "ref": "C311",
      "key": "C0402 100pF",
      "value": "100p",
      "x": 8.5,
@@ -9836,7 +10104,7 @@
      "hide_value": false
     },
     {
-     "ref": "C311",
+     "ref": "C312",
      "key": "C0402 100nF",
      "value": "100n",
      "x": 10.8,
@@ -9850,7 +10118,7 @@
      "hide_value": false
     },
     {
-     "ref": "C312",
+     "ref": "C313",
      "key": "C0402 1uF",
      "value": "1u",
      "x": 11.6,
@@ -9864,7 +10132,7 @@
      "hide_value": false
     },
     {
-     "ref": "C313",
+     "ref": "C314",
      "key": "C0603 100pF",
      "value": "100p",
      "x": 13.0,
@@ -9878,7 +10146,7 @@
      "hide_value": false
     },
     {
-     "ref": "R305",
+     "ref": "R311",
      "key": "R0402 5.1k",
      "value": "5.1k",
      "x": 14.4,
@@ -9892,7 +10160,7 @@
      "hide_value": false
     },
     {
-     "ref": "C314",
+     "ref": "C315",
      "key": "C0402 1uF",
      "value": "1u",
      "x": 15.6,
@@ -9906,7 +10174,7 @@
      "hide_value": false
     },
     {
-     "ref": "C315",
+     "ref": "C316",
      "key": "C0402 1uF",
      "value": "1u",
      "x": 16.8,
@@ -9941,6 +10209,24 @@
      },
      "label": null,
      "hide_value": true
+    },
+    {
+     "ref": "TP301",
+     "key": "TP",
+     "value": "3.3 V",
+     "x": 35.6,
+     "y": 9.4,
+     "rot": 0,
+     "pins": {
+      "1": "/q3_V33"
+     },
+     "label": [
+      1.15,
+      1.65,
+      "center",
+      0.8
+     ],
+     "hide_value": false
     }
    ],
    "wires": [
@@ -10306,12 +10592,33 @@
        7.5
       ],
       [
-       14.6,
-       6.65
+       13.6,
+       6.9
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q3_LEN",
+     [
+      [
+       "U302",
+       "3"
       ],
       [
-       14.6,
-       5.0
+       14.25,
+       7.5
+      ],
+      [
+       14.65,
+       7.1
+      ],
+      [
+       "R303",
+       "1"
       ]
      ],
      0.15,
@@ -10323,16 +10630,12 @@
      "/PMOD4",
      [
       [
-       "U302",
-       "3"
+       "R303",
+       "2"
       ],
       [
-       14.25,
-       7.5
-      ],
-      [
-       15.1,
-       6.65
+       14.65,
+       4.75
       ],
       [
        15.1,
@@ -10345,23 +10648,23 @@
      false
     ],
     [
-     "/PMOD3",
+     "/q3_SDA",
      [
       [
        "U302",
-       "1"
+       "2"
       ],
       [
-       15.25,
+       14.75,
        7.5
       ],
       [
-       16.1,
-       6.65
+       15.69,
+       6.5600000000000005
       ],
       [
-       16.1,
-       5.6
+       "R304",
+       "1"
       ]
      ],
      0.15,
@@ -10373,24 +10676,58 @@
      "/PMOD2",
      [
       [
-       "U302",
+       "R304",
        "2"
       ],
       [
-       14.75,
+       15.69,
+       3.21
+      ],
+      [
+       16.5,
+       2.4
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q3_SCK",
+     [
+      [
+       "U302",
+       "1"
+      ],
+      [
+       15.25,
        7.5
       ],
       [
-       15.6,
-       6.65
+       16.73,
+       6.02
       ],
       [
-       15.6,
-       3.4
+       "R305",
+       "1"
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/PMOD3",
+     [
+      [
+       "R305",
+       "2"
       ],
       [
-       16.6,
-       2.4
+       16.73,
+       4.1
       ]
      ],
      0.15,
@@ -10410,7 +10747,7 @@
        3.4
       ],
       [
-       "R303",
+       "R306",
        "2"
       ]
      ],
@@ -10462,7 +10799,7 @@
      false
     ],
     [
-     "/PMOD1",
+     "/q3_MUXO",
      [
       [
        "U302",
@@ -10473,12 +10810,50 @@
        9.75
       ],
       [
-       17.4,
-       10.55
+       16.98,
+       10.13
       ],
       [
-       18.3,
-       10.55
+       "R307",
+       "1"
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/PMOD1",
+     [
+      [
+       "R307",
+       "2"
+      ],
+      [
+       19.35,
+       10.13
+      ]
+     ],
+     0.15,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q3_REFC",
+     [
+      [
+       "C307",
+       "2"
+      ],
+      [
+       20.3,
+       11.3
+      ],
+      [
+       "R308",
+       "1"
       ]
      ],
      0.15,
@@ -10520,19 +10895,15 @@
       ],
       [
        26.25,
-       9.6
+       10.2
       ],
       [
-       21.45,
-       9.6
+       22.23,
+       10.2
       ],
       [
-       20.75,
-       10.3
-      ],
-      [
-       20.75,
-       11.3
+       21.4,
+       9.37
       ]
      ],
      0.25,
@@ -10544,12 +10915,46 @@
      "/q3_REF",
      [
       [
-       20.75,
-       11.3
+       21.4,
+       9.37
       ],
       [
-       "C307",
+       "R308",
        "2"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q3_REF",
+     [
+      [
+       21.4,
+       9.37
+      ],
+      [
+       "R309",
+       "1"
+      ]
+     ],
+     0.25,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
+     "/q3_REFT",
+     [
+      [
+       "R309",
+       "2"
+      ],
+      [
+       "C308",
+       "1"
       ]
      ],
      0.25,
@@ -10573,7 +10978,7 @@
        13.35
       ],
       [
-       "C308",
+       "C309",
        "1"
       ]
      ],
@@ -10586,7 +10991,7 @@
      "/q3_V33",
      [
       [
-       "C308",
+       "C309",
        "1"
       ],
       [
@@ -10636,7 +11041,7 @@
        13.49
       ],
       [
-       "R304",
+       "R310",
        "1"
       ]
      ],
@@ -10649,7 +11054,7 @@
      "/q3_LEDA",
      [
       [
-       "R304",
+       "R310",
        "2"
       ],
       [
@@ -10742,7 +11147,7 @@
      "/q3_OUTA",
      [
       [
-       "C309",
+       "C310",
        "1"
       ],
       [
@@ -10804,7 +11209,7 @@
        12.3
       ],
       [
-       "C310",
+       "C311",
        "1"
       ]
      ],
@@ -10817,7 +11222,7 @@
      "/q3_OUTAN",
      [
       [
-       "C310",
+       "C311",
        "2"
       ],
       [
@@ -10875,7 +11280,7 @@
        13.6
       ],
       [
-       "C311",
+       "C312",
        "1"
       ]
      ],
@@ -10900,7 +11305,7 @@
        14.21
       ],
       [
-       "C311",
+       "C312",
        "1"
       ]
      ],
@@ -10942,7 +11347,7 @@
        14.65
       ],
       [
-       "C312",
+       "C313",
        "1"
       ]
      ],
@@ -10967,7 +11372,7 @@
        13.75
       ],
       [
-       "C313",
+       "C314",
        "1"
       ]
      ],
@@ -10992,7 +11397,7 @@
        13.65
       ],
       [
-       "R305",
+       "R311",
        "1"
       ]
      ],
@@ -11017,7 +11422,7 @@
        14.35
       ],
       [
-       "C314",
+       "C315",
        "1"
       ]
      ],
@@ -11042,7 +11447,7 @@
        15.05
       ],
       [
-       "C315",
+       "C316",
        "1"
       ]
      ],
@@ -11066,6 +11471,27 @@
      0.35,
      "F.Cu",
      false,
+     false
+    ],
+    [
+     "/q3_V33",
+     [
+      [
+       "C302",
+       "1"
+      ],
+      [
+       30.55,
+       9.4
+      ],
+      [
+       35.6,
+       9.4
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     true,
      false
     ]
    ],
@@ -11101,27 +11527,21 @@
      true
     ],
     [
-     "/q3_V33",
-     14.6,
-     5.0,
-     true
-    ],
-    [
      "/PMOD4",
      15.1,
      4.3,
      true
     ],
     [
-     "/PMOD3",
-     16.1,
-     5.6,
+     "/PMOD2",
+     16.5,
+     2.4,
      true
     ],
     [
-     "/PMOD2",
-     16.6,
-     2.4,
+     "/PMOD3",
+     16.73,
+     4.1,
      true
     ],
     [
@@ -11132,8 +11552,8 @@
     ],
     [
      "/PMOD1",
-     18.3,
-     10.55,
+     19.35,
+     10.13,
      true
     ],
     [
@@ -11405,7 +11825,7 @@
     ],
     [
      [
-      "R303",
+      "R306",
       "1"
      ],
      [
@@ -11437,6 +11857,22 @@
     ],
     [
      [
+      "C308",
+      "2"
+     ],
+     [
+      25.5,
+      9.37
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     true
+    ],
+    [
+     [
       "LED301",
       "1"
      ],
@@ -11453,7 +11889,7 @@
     ],
     [
      [
-      "C311",
+      "C312",
       "2"
      ],
      [
@@ -11469,7 +11905,7 @@
     ],
     [
      [
-      "C312",
+      "C313",
       "2"
      ],
      [
@@ -11485,7 +11921,7 @@
     ],
     [
      [
-      "C313",
+      "C314",
       "2"
      ],
      [
@@ -11501,7 +11937,7 @@
     ],
     [
      [
-      "R305",
+      "R311",
       "2"
      ],
      [
@@ -11558,7 +11994,7 @@
    "back": [
     "OUT A+, A-: -4 to +5 dBm",
     "REF IN: the host's CLK OUT",
-    "50 ohm on an unused one"
+    "50 ohm on an unused output"
    ],
    "back_plot": null
   },
@@ -11588,7 +12024,7 @@
     "Skyworks SKY13370: an absorptive SPDT, both throws matched in every state, so a Dicke radiometer's reference (q7 off: a",
     "room-temperature load) and its antenna see the same receiver.  V1 high and V2 low connects RFC to RF1; the reverse to RF2.",
     "Pmod IO5 drives V1 and IO8 V2 from the FPGA, so the switching is synchronous with the ADC's samples.  A T/R switch for",
-    "one antenna, an antenna switch for two, a Dicke switch, a pulse gate."
+    "one antenna, an antenna switch for two, a Dicke switch, a pulse gate.  With no host the board itself selects RF2."
    ],
    "top_pour": true,
    "fine": true,
@@ -11761,6 +12197,48 @@
      "pins": {
       "1": "GND",
       "2": "/PMOD8"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R1101",
+     "key": "R0402 10k",
+     "value": "10k",
+     "x": 8.1,
+     "y": 16.2,
+     "rot": 0,
+     "pins": {
+      "1": "GND",
+      "2": "/PMOD5"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R1102",
+     "key": "R0402 10k",
+     "value": "10k",
+     "x": 8.9,
+     "y": 18.6,
+     "rot": 0,
+     "pins": {
+      "1": "+5V",
+      "2": "/PMOD8"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
+     "ref": "R1103",
+     "key": "R0402 20k",
+     "value": "20k",
+     "x": 10.8,
+     "y": 18.6,
+     "rot": 0,
+     "pins": {
+      "1": "/PMOD8",
+      "2": "GND"
      },
      "label": null,
      "hide_value": false
@@ -11969,6 +12447,90 @@
      "F.Cu",
      false,
      false
+    ],
+    [
+     "/PMOD5",
+     [
+      [
+       "R1101",
+       "2"
+      ],
+      [
+       9.4,
+       16.2
+      ],
+      [
+       9.4,
+       17.4
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "/PMOD8",
+     [
+      [
+       "R1102",
+       "2"
+      ],
+      [
+       "R1103",
+       "1"
+      ],
+      [
+       10.8,
+       18.1
+      ],
+      [
+       10.8,
+       17.4
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "+5V",
+     [
+      [
+       "R1102",
+       "1"
+      ],
+      [
+       7.5,
+       18.6
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
+    ],
+    [
+     "GND",
+     [
+      [
+       "R1103",
+       "2"
+      ],
+      [
+       12.71,
+       18.6
+      ],
+      [
+       12.71,
+       17.79
+      ]
+     ],
+     0.2,
+     "F.Cu",
+     false,
+     false
     ]
    ],
    "vias": [
@@ -11995,6 +12557,12 @@
      10.8,
      17.4,
      true
+    ],
+    [
+     "+5V",
+     7.5,
+     18.6,
+     true
     ]
    ],
    "routes": [],
@@ -12014,6 +12582,22 @@
       0
      ],
      0.15,
+     true
+    ],
+    [
+     [
+      "R1101",
+      "1"
+     ],
+     [
+      6.8,
+      16.2
+     ],
+     [
+      0,
+      0
+     ],
+     0.2,
      true
     ],
     [
@@ -12081,6 +12665,15 @@
      22.0,
      12.3,
      "IO8: RFC-RF2",
+     0.8,
+     0.15,
+     "left",
+     0
+    ],
+    [
+     22.0,
+     13.6,
+     "no host: RF2",
      0.8,
      0.15,
      "left",

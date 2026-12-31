@@ -301,17 +301,18 @@ def saw_1411():
     return name, f
 
 
-def lfb212():
-    """Murata LFB212G45SG8A127 2.45 GHz band-pass (LCSC C341536), 2.0 x 1.25: pads 1 and 3 are 1.6 x 0.35 along the long sides at y = -+0.574
-    (ground), 2 and 4 are 0.35 x 0.30 at the ends x = +-0.9 (in and out), as JLCPCB draws it."""
-    name = "Filter_LTCC_2012_LFB212"
-    f = fp_header(name, "2.4-2.5 GHz LTCC band-pass filter, 2.0 x 1.25 mm, 4 pads: Murata LFB212G45SG8A127 (LCSC C341536)", "LTCC filter", "smd", 1.8)
-    f.add(smd_pad("1", 0, -0.574, 1.6, 0.35, f"{name}/p1"), smd_pad("2", 0.9, 0, 0.35, 0.30, f"{name}/p2"),
-          smd_pad("3", 0, 0.574, 1.6, 0.35, f"{name}/p3"), smd_pad("4", -0.9, 0, 0.35, 0.30, f"{name}/p4"))
-    rect_lines(f, -1.0, -0.625, 1.0, 0.625, "F.Fab", FAB_W, f"{name}/fab")
-    rect_lines(f, -1.3, -0.95, 1.3, 0.95, "F.CrtYd", CRT_W, f"{name}/crt")
-    f.add(circle(-1.2, -0.85, 0.08, "F.SilkS", SILK_W, f"{name}/silk/p1", fill=True))
-    model(f, "Filter_2012.wrl")
+def lfb2h():
+    """Murata LFB2H2G45SG7A158 2.45 GHz band-pass (LCSC C86162), 2.5 x 2.0 x 0.9: pads 1 and 3 are 2.50 x 0.60 along the long sides at
+    y = -+0.953 (ground), 2 and 4 are 0.60 x 0.60 at the ends x = +-1.25 (out and in), as JLCPCB draws it; Murata's LFB2H_SG7 series
+    sheet p.1 numbers them the same way ((1)(3) GND, (2) OUT, (4) IN)."""
+    name = "Filter_LTCC_2520_LFB2H"
+    f = fp_header(name, "2.4-2.5 GHz LTCC band-pass filter, 2.5 x 2.0 mm, 4 pads: Murata LFB2H2G45SG7A158 (LCSC C86162)", "LTCC filter", "smd", 2.3)
+    f.add(smd_pad("1", 0, -0.953, 2.5, 0.6, f"{name}/p1"), smd_pad("2", 1.25, 0, 0.6, 0.6, f"{name}/p2"),
+          smd_pad("3", 0, 0.953, 2.5, 0.6, f"{name}/p3"), smd_pad("4", -1.25, 0, 0.6, 0.6, f"{name}/p4"))
+    rect_lines(f, -1.25, -1.0, 1.25, 1.0, "F.Fab", FAB_W, f"{name}/fab")
+    rect_lines(f, -1.8, -1.5, 1.8, 1.5, "F.CrtYd", CRT_W, f"{name}/crt")
+    f.add(circle(-1.65, -0.95, 0.08, "F.SilkS", SILK_W, f"{name}/silk/p1", fill=True))
+    model(f, "Filter_2520.wrl")
     return name, f
 
 
@@ -563,7 +564,7 @@ def lfcn():
 
 
 MAKERS = [adp2_1, at224, lfcn, sma_vertical, testloop, lambda: dip(2), lambda: dip(4), lambda: dip(6), lambda: dip(8), lambda: kf301(2), lambda: kf301(3),
-          pmod_plug, kcr455, hc49s_smd, pd70, led_side, led_0805, pj320a, saw_1411, lfb212, l_4x4, adl5350, slot,
+          pmod_plug, kcr455, hc49s_smd, pd70, led_side, led_0805, pj320a, saw_1411, lfb2h, l_4x4, adl5350, slot,
           max2659, saw_1109, sky13370, adex10l, hhm22137, barrel_dc005, l_6x6, slot_motor]
 
 

@@ -66,6 +66,9 @@ SYMBOLS = [
     # TMP235 (TI TMP235A4DBZR, SOT-23-3; datasheet pin functions): 1 VDD, 2 VOUT, 3 GND
     box("TMP235", "U", [("1", "VDD", "power_in"), ("3", "GND", "power_in")], [("2", "VOUT", "output")],
         "Package_TO_SOT_SMD:SOT-23", "analog temperature sensor, 10 mV/K + 500 mV", width=10.16),
+    # SN74LVC2G17 (TI SN74LVC2G17DBVR, SOT-23-6; SCES381O table 4-1): 1 1A, 2 GND, 3 2A, 4 2Y, 5 VCC, 6 1Y
+    box("LVC2G17", "U", [("1", "1A", "input"), ("3", "2A", "input"), ("2", "GND", "power_in")], [("6", "1Y", "output"), ("4", "2Y", "output"), ("5", "VCC", "power_in")],
+        "Package_TO_SOT_SMD:SOT-23-6", "dual Schmitt-trigger buffer", width=10.16),
     # LM2776 (TI LM2776DBVR, SOT-23-6; SNVSA56B pin functions): 1 VOUT, 2 GND, 3 VIN, 4 EN, 5 C1+, 6 C1-
     box("LM2776", "U", [("3", "VIN", "power_in"), ("4", "EN", "input"), ("5", "C1+", "passive"), ("6", "C1-", "passive")],
         [("1", "VOUT", "power_out"), ("2", "GND", "power_in")],
@@ -280,9 +283,9 @@ SYMBOLS = [
     # LFCN-1000+ (Mini-Circuits, FV1206): 1 RF in, 3 RF out, 2 and 4 ground
     box("LFCN", "FL", [("1", "IN", "passive"), ("2", "GND", "power_in")], [("3", "OUT", "passive"), ("4", "GND", "power_in")],
         "amod:Filter_LTCC_1206_LFCN", "LFCN-series LTCC low-pass filter, 1206", width=10.16),
-    # LFB212G45SG8A127 2.45 GHz LTCC (Murata, 2.0 x 1.25, 4 pads): 4 IN, 2 OUT, 1 / 3 ground (JLCPCB's numbering)
+    # LFB2H2G45SG7A158 2.45 GHz LTCC (Murata, 2.5 x 2.0, 4 pads; the LFB2H_SG7 series sheet p.1): 4 IN, 2 OUT, 1 / 3 ground
     box("LTCC2G4", "FL", [("4", "IN", "passive"), ("1", "GND", "power_in")], [("2", "OUT", "passive"), ("3", "GND", "power_in")],
-        "amod:Filter_LTCC_2012_LFB212", "2.4-2.5 GHz LTCC band-pass filter, 2.0 x 1.25 mm", width=10.16),
+        "amod:Filter_LTCC_2520_LFB2H", "2.4-2.5 GHz LTCC band-pass filter, 2.5 x 2.0 mm", width=10.16),
 ]
 
 def main():
