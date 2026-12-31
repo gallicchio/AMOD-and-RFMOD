@@ -264,8 +264,8 @@ for fclk in (1e6, 500e3):
     T += [bode("c4", "IN", "OUT", (1e3, 4e4, 25), 0.5, butter(5, fclk / 100),
                [G(1.5e3, 1.0), Corner(0.08), Check("gain two corners up", lambda r, f=fclk: r.gain(2 * f / 100), "dB", lo=-50, hi=-22)],
                name="clock %g kHz" % (fclk / 1e3), host=(_USE_C, H("clock", "IO3", fclk)), why="corner = clock / 100")]
-T += [bode("c5", "IN", "OUT", (2e2, 5e3, 11), 0.1, Lin(lambda f, load: -100.0 / (1 + 1j * f / 15.9)), [G(1e3, 1.5), G(3e3, 1.5)],
-           host=(_USE_C, H("two_phase", "IO4", "IO8", 100e3)), why="R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f",
+T += [bode("c5", "IN", "OUT", (2e2, 5e3, 11), 0.1, Lin(lambda f, load: 100.0 / (1 + 1j * f / 15.9)), [G(1e3, 1.5), G(3e3, 1.5)],
+           host=(_USE_C, H("two_phase", "IO4", "IO8", 100e3)), why="R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f, not inverting: C501 is charged by IN and then turned over onto the op amp",
            predict="REVB 1.7: the TMUX4053 runs below its 5 V minimum; expected to work with more on-resistance")]
 T += [seq("c6", "ones density against IN", [dict(host=[_USE_C, H("clock", "IO1", 1e6)])] +
           [dict(gen={"in": ("dc", 0, 0, v)}, wait=0.3, read={"density@%g" % (2 * v): ("host", "density", "IO7")}) for v in (-0.5, 0.0, 0.5)] +

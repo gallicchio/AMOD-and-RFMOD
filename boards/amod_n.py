@@ -1,4 +1,4 @@
-"""AMOD-N: the second passive board, rev A (Prompt 17).  Eleven tiles on sixteen cells: the RF and analog blocks the
+"""AMOD-N: the second passive board, rev B (rev A: Prompt 17).  Eleven tiles on sixteen cells: the RF and analog blocks the
 other boards lacked or dropped, every one passive except two that run on the Pmod's own 3.3 V (no USB): a step
 attenuator set by hand on a switch or by the FPGA over three Pmod lines, and a one-transistor oscillator.  Prompt 18 gave
 the attenuator a second cell for its switch and dropped P15 (two Smith-chart loads): n1's 25 ohm standard and n11's
@@ -112,32 +112,47 @@ def tile_n2():
     t.result = "-6.0 dB from IN to each OUT, DC to 6 GHz, every port 50 ohm; OUT 1 to OUT 2 also -6 dB (no isolation)"
     t.notes = ["Three 16.9 ohm (50 / 3) from a star to the three ports: each port sees 16.9 + (16.9 + 50) / 2 = 50 ohm, and each",
                "output gets half the input's voltage.  Symmetric, so any port is IN.  Compare n3's transformer splitter (3 dB, 25 dB",
-               "of isolation, 0.5-400 MHz)."]
+               "of isolation, 5 MHz-1 GHz)."]
     return t
 
 
 def tile_n3():
-    """A transformer splitter: Mini-Circuits ADP-2-1+ (case CD636, 0.5-400 MHz, 3 dB plus 0.3, 25 dB between the outputs),
-    turned 270 at the tile's middle so SUM faces the top jack and ports 1 and 2 the bottom corners on lines of the same
-    length; pins 2 and 5 joined by a track under the body and kept off ground, as Mini-Circuits' layout PL-116 does."""
+    """A transformer splitter: Mini-Circuits TCP-2-10+ (case DB714, 5-1000 MHz, 3 dB plus 0.3 to 0.5, 21-25 dB between the
+    outputs), turned 270 between the two bottom jacks so SUM faces the top one and both ports leave straight into theirs on
+    lines of the same length.  Outside the part, as its sheet asks (page 2, "Pin Connections" and the demo board TB-232):
+    100 ohm across the two ports, pins 2 and 5 joined under the body, 1.5 pF from each of them to ground.  The chip's PORT 2
+    is the jack PORT 1 and the other way round, so no line crosses: the two are the same within 0.14 dB (page 2's table).
+    Rev A had the ADP-2-1+ (0.5-400 MHz, the 100 ohm inside), which JLCPCB sold out of."""
     t = rf_tile("n3", "transformer splitter", [(2, 1), (3, 1)])
     js = t.jack("TL1", "SUM", "S", "in", "+20 dBm")
     j1 = t.jack("BR0", "PORT 1", "P1", "out", "")
     j2 = t.jack("BR1", "PORT 2", "P2", "out", "")
-    u = t.add("U", "ADP2_1", "ADP-2-1+", 26.0, 12.71, 270, {"1": "S", "3": "P1", "4": "P2", "6": "GND", "2": "TIE", "5": "TIE"},
+    ux, uy = 26.25, 13.98                        # the ports' pads at y 15.25, level with their jacks' pins
+    u = t.add("U", "TCP2_10", "TCP-2-10+", ux, uy, 270, {"6": "S", "4": "P1", "3": "P2", "1": "GND", "2": "TIE", "5": "TIE"},
               hide_value=True, label=None)
-    t.rf("S", [(js, "1"), (26.25, 8.85), (23.461, 8.85), (u, "1")])
-    t.rf("P1", [(u, "3"), (j1, "1")])
-    t.rf("P2", [(u, "4"), (j2, "1")])
-    t.wire("TIE", [(u, "2"), (u, "5")], width=0.6, silk=False)
-    t.gnd_stub(u, "6", (30.6, 10.17), sym=(0, 0))
+    rx = t.add("R", "R0402 100R", "100", ux, 17.3, 0, {"1": "P1", "2": "P2"}, label=None)                  # across the ports
+    c5 = t.add("C", "C0402 1.5pF", "1.5p", 22.55, uy, 180, {"1": "TIE", "2": "GND"}, label=None)            # pad 1 right, at pin 5
+    c2 = t.add("C", "C0402 1.5pF", "1.5p", 29.95, uy, 0, {"1": "TIE", "2": "GND"}, label=None)              # pad 1 left, at pin 2
+    t.rf("S", [(js, "1"), (26.25, 9.6), (24.66, 11.2), (u, "6")])
+    t.rf("P1", [(u, "4"), (j1, "1")])
+    t.rf("P2", [(u, "3"), (j2, "1")])
+    t.wire("P1", [(u, "4"), (24.66, 16.6), (rx, "1")], width=0.29)
+    t.wire("P2", [(u, "3"), (27.84, 16.6), (rx, "2")], width=0.29)
+    t.wire("TIE", [(u, "2"), (u, "5")], width=0.5, silk=False)
+    t.wire("TIE", [(u, "5"), (c5, "1")], width=0.29)
+    t.wire("TIE", [(u, "2"), (c2, "1")], width=0.29)
+    t.gnd_stub(c5, "2", (21.0, uy), sym=(0, 0))
+    t.gnd_stub(c2, "2", (31.5, uy), sym=(0, 0))
+    t.gnd_stub(u, "1", (29.6, 12.3), sym=(0, 0))
     t.titles.append("Transformer splitter")
     t.text(10.0, 2.4, "n3", 0.9, 0.17, "center")
-    t.info(["ADP-2-1+", "0.5-400 MHz", "-3.2 dB each", "isolation 25 dB"], near=(1.2, 5.0))
-    t.result = "-3.1 to -3.4 dB from SUM to each port, 0.5-400 MHz; 25-34 dB between port 1 and port 2 (the datasheet)"
-    t.notes = ["Mini-Circuits ADP-2-1+: a transformer splitter (a centre-tapped winding with a resistor across its ends), so the two",
-               "ports are isolated from each other: a combiner for two generators (the two DACs into one amplifier, for a two-tone",
-               "intermodulation test) as well as a splitter.  Pins 2 and 5 are joined and must not be grounded."]
+    t.info(["TCP-2-10+", "5 MHz-1 GHz", "-3.3 dB each", "isolation 25 dB"], near=(1.2, 5.0))
+    t.info(["100 ohm takes", "the difference"], near=(31.0, 5.0), reach=6.0)
+    t.result = "-3.1 to -3.7 dB from SUM to each port, 5 MHz-1 GHz; 21-32 dB between port 1 and port 2 (the datasheet's typical data)"
+    t.notes = ["Mini-Circuits TCP-2-10+: a transformer splitter, so the two ports are isolated from each other: a combiner for two",
+               "generators (the two DACs into one amplifier, for a two-tone intermodulation test) as well as a splitter.  The",
+               "100 ohm across the ports is what isolates them: two equal signals put no voltage on it, the difference is burnt in",
+               "it.  Pins 2 and 5 are joined, with 1.5 pF each to ground (Mini-Circuits' demo board).  Below 5 MHz use n2."]
     return t
 
 
@@ -183,35 +198,39 @@ def tile_n5():
 
 # ------------------------------------------------------------------------------------------------------- n6, n7 --
 def tile_n6():
-    """A diode detector: 51 ohm across IN (the match), 10 nF in series, a Skyworks SMS7630-006LF pair as a voltage doubler
-    (pin 2, an anode, on ground; pin 3, the joint, the RF; pin 1, a cathode, the output), 100 pF and 100 k on the output.
-    Zero-bias Schottky: square law below about -20 dBm (the output in volts goes as the power), linear above (as the
-    amplitude); 0.9 us of video time constant, so an AM envelope or a pulse comes through."""
+    """A diode detector: 51 ohm across IN (the match), 10 nF in series, a Skyworks SMS7630-005LF pair as a voltage doubler
+    (pin 1, an anode, on ground; pin 3, the joint, the RF; pin 2, a cathode, the output), 100 pF and 100 k on the output.
+    Rev A had the -006LF, sold out since: the same two diodes with pins 1 and 2 the other way round (sheet 200041W, Table 1),
+    so the output now leaves by the upper pin.  Zero-bias Schottky: square law below about -20 dBm (the output in volts goes
+    as the power), linear above (as the amplitude); 0.9 us of video time constant, so an AM envelope or a pulse comes
+    through.  The numbers printed are computed from Table 5's Is 5 uA and n 1.05: each diode's average current
+    Is (I0(Vp / n VT) exp(-V / n VT) - 1) equal to the 100 k's: 1.7 mV at -30 dBm, 15 mV at -20, 0.11 V at -10, 0.48 V at 0."""
     t = rf_tile("n6", "detector", [(2, 2)])
     jin = t.jack("TL", "IN", "IN", "in", "+10 dBm")
-    jout = t.jack("BR", "OUT", "V", "out", "")
+    jout = t.jack("BR", "OUT", "V", "out", "", silk="OUT HIGH-Z")
     r = t.add("R", "R0402 51R", "51", 6.3, 11.3, 270, {"1": "IN", "2": "GND"}, label=None)
     c = t.add("C", "C0402 10nF", "10n", 7.7, 10.0, 0, {"1": "IN", "2": "X"}, label=None)
-    d = t.add("D", "SMS7630", "SMS7630", 10.6, 9.8, 180, {"3": "X", "2": "GND", "1": "V"}, hide_value=True, label=None)
-    cv = t.add("C", "C0402 100pF", "100p", 13.4, 9.3, 90, {"1": "V", "2": "GND"}, label=None)
-    rl = t.add("R", "R0402 100k", "100k", 14.6, 9.3, 90, {"1": "V", "2": "GND"}, label=None)
+    d = t.add("D", "SMS7630", "SMS7630", 10.6, 9.8, 180, {"3": "X", "1": "GND", "2": "V"}, hide_value=True, label=None)
+    cv = t.add("C", "C0402 100pF", "100p", 13.4, 7.4, 90, {"1": "V", "2": "GND"}, label=None)
+    rl = t.add("R", "R0402 100k", "100k", 14.6, 7.4, 90, {"1": "V", "2": "GND"}, label=None)
     t.rf("IN", [(jin, "1"), (4.75, 10.0), (c, "1")])
     t.wire("IN", [(6.3, 10.0), (r, "1")], width=0.29)
     t.gnd_stub(r, "2", (6.3, 12.8), sym=(0, 0))
     t.wire("X", [(c, "2"), (d, "3")], width=0.29)
-    t.gnd_stub(d, "2", (11.54, 7.4), sym=(0, 0))
-    t.wire("V", [(d, "1"), (11.54, 10.75), (15.25, 10.75), (jout, "1")])
-    t.wire("V", [(13.4, 10.75), (cv, "1")])
-    t.wire("V", [(14.6, 10.75), (rl, "1")])
-    t.gnd_stub(cv, "2", (13.4, 7.6), sym=(0, 0))
-    t.gnd_stub(rl, "2", (14.6, 7.6), sym=(0, 0))
+    t.gnd_stub(d, "1", (11.0, 12.1), sym=(0, 0))
+    t.wire("V", [(d, "2"), (15.25, 8.85), (jout, "1")])
+    t.wire("V", [(13.4, 8.85), (cv, "1")])
+    t.wire("V", [(14.6, 8.85), (rl, "1")])
+    t.gnd_stub(cv, "2", (13.4, 5.7), sym=(0, 0))
+    t.gnd_stub(rl, "2", (14.6, 5.7), sym=(0, 0))
     t.titles.append("Detector")
     t.text(15.8, 2.4, "n6", 0.9, 0.17, "center")
-    t.info(["SMS7630 x 2", "zero bias", "OUT to a", "high-Z ADC"], near=(1.2, 14.0))
-    t.result = "about 1 mV out for -30 dBm in and 0.1 V for -10 dBm (square law, then linear toward 1 V at +10 dBm), 10 MHz to 6 GHz"
+    t.info(["SMS7630 x 2", "zero bias", "-10 dBm:", "0.1 V"], near=(1.2, 14.0))
+    t.result = "1.7 mV out for -30 dBm in, 15 mV for -20 dBm (square law), 0.11 V for -10 dBm and 0.5 V for 0 dBm (toward linear), 10 MHz to 6 GHz, OUT at high impedance"
     t.notes = ["A voltage doubler of two zero-bias Schottky diodes (SMS7630: Is 5 uA, so about 5 k of video resistance each with",
                "no bias).  Below about -20 dBm the output voltage is proportional to the RF power; above it, to the amplitude.",
-               "Read OUT with the ADC at high impedance: 50 ohm would short it.  Compare the AD8318's log output on IQ-MOD."]
+               "Read OUT with the ADC at high impedance: 50 ohm would short it.  Above about +4 dBm the diodes may break down in",
+               "reverse (1 V at least each), which holds the output back.  Compare the AD8318's log output on IQ-MOD."]
     return t
 
 
@@ -334,6 +353,14 @@ def tile_n8():
     t.via("/PMOD4", 2.6, 19.7, fine=True)
     t.wire(VCC, [(rle, "2"), (2.6, 17.3)], width=F)
     t.via(VCC, 2.6, 17.3, fine=True)
+    # 100 k from SI and CLK to ground beside the chip: nothing drives them while the FPGA's pins float or the bits are set by
+    # hand, and a CMOS input left open can sit at mid-rail and draw current (rev A had only LE's pull-up)
+    rsi = t.add("R", "R0402 100k", "100k", 26.05, 13.6, 90, {"1": "/PMOD2", "2": "GND"}, label=None)       # pad 1 down
+    rck = t.add("R", "R0402 100k", "100k", 27.35, 13.6, 90, {"1": "/PMOD3", "2": "GND"}, label=None)       # pad 1 down
+    t.wire("/PMOD2", [(25.3, cy - 1.25), (26.05, 14.5), (rsi, "1")], width=F)
+    t.wire("/PMOD3", [(24.6, cy - 0.75), (25.65, cy - 0.75), (26.9, 14.5), (27.35, 14.11), (rck, "1")], width=F)
+    t.gnd_stub(rsi, "2", (26.7, 12.7), sym=(0, 0), fine=True)
+    t.gnd_stub(rck, "2", (26.7, 12.7), sym=(0, 0), fine=True)
     t.titles.append("Attenuator")
     t.text(9.0, 10.0, "n8", 0.9, 0.17, "center")
     t.info(["PE43711", "9 kHz-6 GHz", "0-31.75 dB"], near=(6.2, 11.6), reach=4.0)
@@ -351,13 +378,17 @@ def tile_n9():
     """A one-transistor oscillator on the Pmod's 3.3 V (switched): a Clapp (series-tuned Colpitts) on an MMBT3904 as an
     emitter follower, 10 uH in series with a BB133 varactor from the base (through 1 nF) to ground, 220 pF base to emitter
     and 220 pF emitter to ground, 100 k from the supply to the base (about 1.5 mA), 680 ohm in the emitter.  The varactor's
-    cathode sits at (3.3 V + TUNE) / 2 through two 100 k, so TUNE's -2..+2 V moves it from 9.6 to 11.5 MHz (about 10.5 MHz
-    at 0 V); 2.2 pF from TUNE to the same node lets a tone near the oscillator's frequency pull it into lock.  OUT through
+    cathode sits at (3.3 V + TUNE) / 2 through two 100 k, so TUNE's -2..+2 V moves it from 9.1 to 10.6 MHz (about 9.8 MHz
+    at 0 V); 2.2 pF from TUNE to the same node lets a tone near the oscillator's frequency pull it into lock.  1 k from TUNE
+    to ground makes an open jack 0 V (rev A had nothing there, so with TUNE open the cathode stood at 3.3 V and the tile ran
+    fast; 100 k would leave it at 2.2 V, as TUNE = +1.1 V: it is in series with the two 100 k).  The frequencies are
+    backplots.clapp's, which since rev B counts the 2.2 pF and the inductor's own 2 pF (NLV32T-100J: self-resonant at 30 MHz
+    or above): rev A's 10.5 MHz left both out.  OUT through
     22 pF from the emitter (about -22 dBm into 50 ohm).  The transistor stands over the switch's FET (collector down, to
     the supply); the tank fills the top-right quarter; the supply reaches the bias and the tank, and the output reaches the
     OUT jack's centre pin, on the back."""
     t = rf_tile("n9", "oscillator", [(3, 0)], supply="3.3 V")
-    jt = t.jack("TL", "TUNE", "TUNE", "in", "+-2 V")
+    jt = t.jack("TL", "TUNE", "TUNE", "in", "+-2 V", silk="TUNE 1K")
     jo = t.jack("BR", "OUT", "OUT", "out", "")
     power_header(t, rail=VCC, local="VS", pour=True)
     q = t.add("Q", "MMBT3904", "MMBT3904", 9.0, 13.6, 270, {"1": "B", "2": "E", "3": "VS"}, hide_value=True, label=None)
@@ -373,6 +404,7 @@ def tile_n9():
     ci = t.add("C", "C0402 2.2pF", "2.2p", 15.6, 3.4, 270, {"1": "TUNE", "2": "T"}, label=None)
     ra = t.add("R", "R0402 100k", "100k", 18.4, 3.4, 270, {"1": "VS", "2": "T"}, label=None)
     cd = t.add("C", "C0402 100nF", "100n", 10.3, 16.4, 270, {"1": "VS", "2": "GND"}, label=None)
+    rt = t.add("R", "R0402 1k", "1k", 11.6, 3.4, 270, {"1": "TUNE", "2": "GND"}, label=None)               # an open TUNE is 0 V
     # the transistor: collector straight up from the FET's drain, the emitter's parts to its left, the base's up and right
     t.wire("VS", [HDR_VS, (9.0, 17.6), (q, "3")])
     t.wire("VS", [(9.0, 15.6), (10.3, 15.6), (cd, "1")])
@@ -395,6 +427,8 @@ def tile_n9():
     t.gnd_stub(d1, "2", (18.2, 10.0), sym=(0, 0))
     t.wire("TUNE", [(jt, "1"), (9.0, 4.75), (9.0, 2.0), (17.0, 2.0), (rb, "1")])
     t.wire("TUNE", [(15.6, 2.0), (ci, "1")])
+    t.wire("TUNE", [(11.6, 2.0), (rt, "1")])
+    t.gnd_stub(rt, "2", (11.6, 5.2), sym=(0, 0))
     # the supply on the back round the OUT jack's bottom and right to a via beside R1, then on the front to the base's bias
     # and up the tile's right edge to the tank's
     t.wire("VS", [HDR_VS, (9.4, 19.35), (10.9, 19.35)])
@@ -406,10 +440,10 @@ def tile_n9():
     t.wire("OUT", [(5.0, 10.2), (9.6, 14.8), (10.05, 15.25), (jo, "1")], layer="B.Cu", silk=False)
     t.titles.append("Oscillator")
     t.text(1.2, 9.6, "n9", 0.9, 0.17, "left")
-    t.result = "about 10.5 MHz with TUNE at 0 V, 9.6 MHz at -2 V and 11.5 MHz at +2 V; about -22 dBm into 50 ohm; locks to a tone on TUNE within a few kHz of it"
+    t.result = "about 9.8 MHz with TUNE open or at 0 V, 9.1 MHz at -2 V and 10.6 MHz at +2 V (calculated, within 10 %); about -22 dBm into 50 ohm; locks to a tone on TUNE within a few kHz of it"
     t.notes = ["A Clapp oscillator: the emitter follower's 220 pF / 220 pF divider feeds back what the series LC (10 uH and the",
                "BB133) passes at its resonance, f = 1 / (2 pi sqrt(L C)) with C the three capacitors in series.  The varactor's",
-               "cathode is at (3.3 V + TUNE) / 2, so TUNE tunes it (an FM transmitter from a DAC, or the control of a PLL closed in",
+               "cathode is at (3.3 V + TUNE) / 2 (an open TUNE is 0 V: 1 k to ground), so TUNE tunes it (an FM transmitter from a DAC, or the control of a PLL closed in",
                "the FPGA); a tone on TUNE near f also couples through 2.2 pF and the oscillator locks to it over a range that grows",
                "with the tone's amplitude (Adler's equation).  Compare its phase noise with the MAX2871's.  The switch turns it off."]
     return t
@@ -493,9 +527,9 @@ HANDBOOK_SECTIONS = [
      "   same part, so a tile measured afterwards is measured from its pads.",
      "2. **Impedance.**  n1's 25 OHM standard and n11's transformer with its 200 ohm or 49.9 ohm load on PhMOD's",
      "   reflection bridge (h7) or the VNA: points on the Smith chart, a match across a band, the turns ratio squared.",
-     "3. **Splitting and combining.**  n2 (resistive, DC-6 GHz, no isolation) against n3 (transformer, 0.5-400 MHz, 25 dB",
-     "   of isolation).  The two DACs combined through n3 into an amplifier make a two-tone intermodulation test, with n8",
-     "   setting the level in 0.25 dB steps, by hand on its switch or from the FPGA.",
+     "3. **Splitting and combining.**  n2 (resistive, DC-6 GHz, no isolation) against n3 (transformer, 5 MHz-1 GHz, 25 dB",
+     "   of isolation).  The two DACs combined through n3 into an amplifier make a two-tone intermodulation test (both tones",
+     "   above 5 MHz), with n8 setting the level in 0.25 dB steps, by hand on its switch or from the FPGA.",
      "4. **Power.**  n8 makes a known level; n6 turns power into volts (square law at the bottom) to set against IQ-MOD's",
      "   AD8318 (log); compression points and IP3 of every amplifier and mixer on the boards follow.",
      "5. **Lines and filters.**  n4's stub and n5's low-pass swept by RF-MOD's synthesizer into a detector, or on the VNA.",
@@ -530,18 +564,19 @@ import backplots as BP
 BACK = {
     "n1": ["SHORT, OPEN,", "LOAD at the pin", "25 OHM: VSWR 2", "THRU 115 ps", "tiles measure", "from their pads"],
     "n2": ["DC-6 GHz", "-6 dB each way", "no isolation", "IN max +20 dBm"],
-    "n3": ["0.5-400 MHz", "-3.2 dB each way", "isolation 25 dB", "a combiner too"],
+    "n3": ["5 MHz-1 GHz", "-3.3 dB each way", "isolation 25 dB", "a combiner too"],
     "n4": ["notch 2.45 GHz", "and 7.35 GHz", "50 ohm"],
     "n5": ["DC-1 GHz", "-3 dB 1.3 GHz", "-30 dB 1.9-5 G"],
     "n6": ["IN < +10 dBm", "OUT to a", "HIGH-Z ADC", "square law", "below -20 dBm"],
     "n7": ["DC 16 V max", "100 mA max", "RF+DC has DC:", "mind its load"],
     "n8": ["NEEDS THE PMOD'S 3.3 V", "by hand: SPI off, bits on", "FPGA: bits off, SPI on", "IN max +23 dBm, +9.5 dBm", "below 0.5 MHz"],
-    "n9": ["Pmod 3.3 V", "slide up: on", "TUNE +-2 V", "OUT -22 dBm"],
+    "n9": ["Pmod 3.3 V", "slide up: on", "TUNE +-2 V,", "open: 0 V", "OUT -22 dBm"],
     "n10": ["OUT floats", "0.4-500 MHz", "0.25 W, 30 mA"],
     "n11": ["3-800 MHz", "OUT: 2x V,", "4x the Z", "1: 200, 2: 49.9"],
 }
 BACK_PLOTS = {
-    "n3": BP.points([(0.5e6, -30.1), (10e6, -34.5), (120e6, -28.2), (200e6, -25.6), (400e6, -25.4)], ylim=(-40.0, 0.0),
+    "n3": BP.points([(5e6, -32.4), (10e6, -32.9), (40e6, -31.8), (120e6, -29.5), (200e6, -27.5), (400e6, -23.8), (600e6, -21.8), (800e6, -21.0),
+                      (1000e6, -21.7)], ylim=(-40.0, 0.0),
                      yt=("0", "-40 dB"), name="isolation"),
     "n4": BP.open_stub(2.45e9),
     "n5": BP.points([(10e6, -0.1), (500e6, -0.3), (1000e6, -0.8), (1300e6, -3.0), (1500e6, -25.9), (2000e6, -49.5), (5000e6, -30.0),

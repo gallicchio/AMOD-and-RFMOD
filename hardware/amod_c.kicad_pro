@@ -286,6 +286,30 @@
       ],
       "/c5_OA": [
         "Fine"
+      ],
+      "/c7_IN": [
+        "Fine"
+      ],
+      "/c7_OUT": [
+        "Fine"
+      ],
+      "/c7_G": [
+        "Fine"
+      ],
+      "/c7_VS": [
+        "Fine"
+      ],
+      "/PMOD5": [
+        "Fine"
+      ],
+      "/c7_CH": [
+        "Fine"
+      ],
+      "/c7_OA": [
+        "Fine"
+      ],
+      "/c7_HB": [
+        "Fine"
       ]
     },
     "netclass_patterns": [
@@ -327,14 +351,6 @@
       },
       {
         "netclass": "Fine",
-        "pattern": "unconnected-(U502-*"
-      },
-      {
-        "netclass": "Fine",
-        "pattern": "unconnected-(C504-*"
-      },
-      {
-        "netclass": "Fine",
         "pattern": "unconnected-(R502-*"
       },
       {
@@ -343,11 +359,87 @@
       },
       {
         "netclass": "Fine",
+        "pattern": "unconnected-(U502-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C504-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R504-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R505-*"
+      },
+      {
+        "netclass": "Fine",
         "pattern": "unconnected-(C505-*"
       },
       {
         "netclass": "Fine",
         "pattern": "unconnected-(C506-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(J701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(J702-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(SW701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(Q701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(U701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(U702-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C701-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R702-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R703-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(R704-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C702-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C703-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C704-*"
+      },
+      {
+        "netclass": "Fine",
+        "pattern": "unconnected-(C705-*"
       }
     ]
   },

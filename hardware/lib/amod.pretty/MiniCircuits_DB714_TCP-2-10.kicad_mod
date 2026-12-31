@@ -1,0 +1,219 @@
+(footprint "MiniCircuits_DB714_TCP-2-10"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "TCP-2-10+ 2-way splitter, Mini-Circuits case DB714: JLCPCB's land pattern for C879853")
+	(tags "splitter transformer")
+	(property "Reference" "REF**"
+		(at 0 3.4 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "4e9e1581-10bd-5efe-bd0b-c2f0f9c7cbdf")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "MiniCircuits_DB714_TCP-2-10"
+		(at 0 -3.4 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "391913b6-afab-5b10-a65d-62ad86e727e7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 -3.4 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "31119f80-5484-57d5-8ddf-81eb53814aa1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "TCP-2-10+ 2-way splitter, Mini-Circuits case DB714: JLCPCB's land pattern for C879853"
+		(at 0 -3.4 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "49a8f39a-124b-5d21-ad59-feb786bd1e44")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -2 -2)
+		(end -2 2)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a6da5d80-a300-522d-bff4-8511cab8bf53")
+	)
+	(fp_line
+		(start 2 -2)
+		(end 2 2)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "78608e8c-dc03-5087-8fb7-110fb5c09e6e")
+	)
+	(fp_circle
+		(center -2 -2.35)
+		(end -1.9 -2.35)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "48021af0-2c52-55c3-bc70-9a39d3556b8d")
+	)
+	(fp_line
+		(start -2.15 -2.65)
+		(end 2.15 -2.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7f52ef51-4df6-5264-8159-1c98c99540ea")
+	)
+	(fp_line
+		(start -2.15 2.65)
+		(end -2.15 -2.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "1f1fc051-fb32-58e0-a3bd-768c494c5fbb")
+	)
+	(fp_line
+		(start 2.15 -2.65)
+		(end 2.15 2.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "6253d92d-2e0e-5303-b6a5-02c3e1e3fb1b")
+	)
+	(fp_line
+		(start 2.15 2.65)
+		(end -2.15 2.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e49a1629-c845-5542-b1ad-aad5fad204cf")
+	)
+	(fp_line
+		(start -1.905 -2.03)
+		(end 1.905 -2.03)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "4f54c2d4-8ac8-5bff-a013-2032eeb31fa3")
+	)
+	(fp_line
+		(start -1.905 2.03)
+		(end -1.905 -2.03)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e157cd4b-a414-5e78-b3cb-d58086059ae6")
+	)
+	(fp_line
+		(start 1.905 -2.03)
+		(end 1.905 2.03)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a584b1f3-73ab-509f-8871-7832b563137d")
+	)
+	(fp_line
+		(start 1.905 2.03)
+		(end -1.905 2.03)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e6634c64-69ec-5f3d-a2e0-e02cc2116156")
+	)
+	(pad "1" smd rect
+		(at -1.27 -1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e93d50ac-ee73-550b-9829-151e6b521b49")
+	)
+	(pad "2" smd rect
+		(at 0 -1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "07edcfbe-3ee7-514b-bdaa-13ba5551ff51")
+	)
+	(pad "3" smd rect
+		(at 1.27 -1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "584f7afe-b856-5e02-b4e5-7b959e301364")
+	)
+	(pad "4" smd rect
+		(at 1.27 1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "a2361a28-189a-56ae-86f4-67499aae40b6")
+	)
+	(pad "5" smd rect
+		(at 0 1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "8ee29a98-1782-5b3d-ac85-337917c0a858")
+	)
+	(pad "6" smd rect
+		(at -1.27 1.59)
+		(size 0.8 1.65)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e2d4773b-33a0-5720-85f2-443f9a27fc7c")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/amod.3dshapes/MiniCircuits_DB714.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 0.393701 0.393701 0.393701)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
