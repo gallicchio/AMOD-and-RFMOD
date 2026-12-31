@@ -74,12 +74,12 @@ SYMBOLS = [
     box("LM2663", "U", [("8", "V+", "power_in"), ("1", "SD", "input"), ("7", "OSC", "input"), ("6", "LV", "input"), ("2", "CAP+", "passive"), ("4", "CAP-", "passive")],
         [("5", "OUT", "power_out"), ("3", "GND", "power_in")],
         "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "switched-capacitor voltage inverter, 200 mA, SOIC-8"),
-    # TMUX4053 (TI, TSSOP-16; datasheet Table 6-3): 1 S2B, 2 S2A, 3 S3B, 4 D3, 5 S3A, 6 EN-bar, 7 VSS, 8 GND, 9 SEL3,
-    # 10 SEL2, 11 SEL1, 12 S1A, 13 S1B, 14 D1, 15 D2, 16 VDD (SELx low: Dx to SxA)
-    box("TMUX4053", "U", [("11", "SEL1", "input"), ("10", "SEL2", "input"), ("9", "SEL3", "input"), ("6", "~{EN}", "input"),
-                          ("12", "S1A", "passive"), ("13", "S1B", "passive"), ("2", "S2A", "passive"), ("1", "S2B", "passive"), ("5", "S3A", "passive"), ("3", "S3B", "passive")],
-        [("16", "V+", "power_in"), ("7", "V-", "power_in"), ("8", "GND", "power_in"), ("14", "D1", "passive"), ("15", "D2", "passive"), ("4", "D3", "passive")],
-        "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "three SPDT analog switches, +-5 V, TSSOP-16", width=12.7),
+    # CD74HC4053 (TI SCHS122O, Table 4-3): 1 B1, 2 B0, 3 C1, 4 C, 5 C0, 6 E-bar, 7 VEE, 8 GND, 9 S2, 10 S1, 11 S0, 12 A0,
+    # 13 A1, 14 A, 15 B, 16 VCC (S0 sets A, S1 sets B, S2 sets C; low: to A0, B0, C0).  The TMUX4053's pinout, pin for pin
+    box("HC4053", "U", [("11", "S0", "input"), ("10", "S1", "input"), ("9", "S2", "input"), ("6", "~{E}", "input"),
+                        ("12", "A0", "passive"), ("13", "A1", "passive"), ("2", "B0", "passive"), ("1", "B1", "passive"), ("5", "C0", "passive"), ("3", "C1", "passive")],
+        [("16", "VCC", "power_in"), ("7", "VEE", "power_in"), ("8", "GND", "power_in"), ("14", "A", "passive"), ("15", "B", "passive"), ("4", "C", "passive")],
+        "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "three SPDT analog switches, VCC to VEE 10 V at most, TSSOP-16", width=12.7),
     # TLC555CDR (TI, SOIC-8): 1 GND, 2 TRIG, 3 OUT, 4 RESET, 5 CONT, 6 THRES, 7 DISCH, 8 VDD
     box("TLC555", "U", [("2", "TRIG", "input"), ("6", "THRES", "input"), ("7", "DISCH", "open_collector"), ("5", "CONT", "passive"), ("4", "~{RESET}", "input")],
         [("8", "VDD", "power_in"), ("3", "OUT", "output"), ("1", "GND", "power_in")], "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "CMOS 555 timer, SOIC-8", width=10.16),

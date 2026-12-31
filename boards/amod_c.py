@@ -1,4 +1,4 @@
-"""AMOD-C: conversion, rev A (Prompt 19).  Sixteen cells, four layers, USB-C power on c1 as AMOD-A's a1.  Power
+"""AMOD-C: conversion, rev B (rev A: Prompt 19).  Sixteen cells, four layers, USB-C power on c1 as AMOD-A's a1.  Power
 conversion (a buck and an LDO under an electronic load, a charge pump the FPGA clocks) and data conversion (a
 second-order delta-sigma with its integrators on jacks, a track-and-hold, a comparator that makes the host's DAC a SAR
 or tracking ADC), the switched capacitors both use (a filter chip and a capacitor-and-two-switches resistor), and the
@@ -11,7 +11,8 @@ something like a switched capacitor filter or details of their Delta - Sigma Mod
 worth it."
 
 L1 the parts and the drawn wires, L2 ground, L3 the rails (+5 V under the board; -5 V in the gutter under row 0, down
-the left margin and along the bottom margin; +3.3 V in the gutters under rows 1 and 2, joined down the right margin),
+the left margin and along the bottom margin; +3.3 V in the gutter under row 1 and from it to c8, c5 and c7; c6's own
+switched 3.3 V under it),
 L4 ground with the Pmod lines and the back-side text.  Every powered tile has the standard header
 (tiles.power_header): a slide switch and a P-FET, so its rail is dead until the slider is up.
 """
@@ -92,6 +93,9 @@ def tile_c4():
     t.gnd_stub(rp, "1", (15.9, 8.4), sym=(0, 0))
     t.gnd_stub(b, "3", (15.7, 3.6), sym=(0, 0))
     t.via("/PMOD3", 15.6, 2.3)
+    rpd = t.add("R", "R0402 100k", "100k", 14.5, 1.9, 0, {"1": "GND", "2": "/PMOD3"}, label=None)          # IO3 low while the host's pin floats
+    t.wire("/PMOD3", [(rpd, "2"), (15.6, 2.3)], width=W)
+    t.gnd_stub(rpd, "1", (13.2, 1.9), sym=(0, 0))
     t.wire("/PMOD3", [(15.6, 2.3), (16.0, 2.7), (b, "2")], width=W)
     # VS: up the back from the header to the chip's VDD capacitor, and on along the bottom and up the right edge to SHDN
     t.wire("VS", [HDR_VS, (8.54, 18.5), (10.4, 18.5)])
@@ -105,7 +109,8 @@ def tile_c4():
     t.text(6.0, 10.6, "c4", 1.5, 0.3, "center")
     t.titles.append("SC filter")
     t.result = "a 5th-order Butterworth low-pass at fCLK / 100 (up to 15 kHz from a 1.5 MHz clock on IO3); the clock's images near fCLK"
-    t.notes = ["MAX7410: a switched-capacitor ladder whose corner is the clock divided by 100, clocked from IO3 through an SN74LV1T34.",
+    t.notes = ["MAX7410: a switched-capacitor ladder whose corner is the clock divided by 100, clocked from IO3 through an SN74LV1T34",
+               "(its clock pin asks for 4.5 V and gets about 4.54 on a 4.64 V supply: use a USB supply that holds 5 V).",
                "IN and OUT sit at COM (2.5 V), so both are AC-coupled.  Sweep the clock and watch the corner follow; alias a tone."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
@@ -113,33 +118,42 @@ def tile_c4():
 
 # ------------------------------------------------------------------------------------------------------------ c5 --
 def tile_c5():
-    """A switched-capacitor resistor and integrator, two cells along the top: a TMUX4053 (three SPDTs on +-5 V, 3.3 V logic)
+    """A switched-capacitor resistor and integrator, two cells along the top: a CD74HC4053 (three SPDTs)
     switches 1 nF between IN and ground on one side (phi1, Pmod IO4) and between ground and the integrator's summing node on
     the other (phi2, IO8): the parasitic-insensitive integrator, whose resistor is 1 / (f C).  An OPA810 with 10 nF (C0G)
     and 1 M across it integrates; OUT through 49.9 ohm.  The FPGA makes the two phases, so it can make them overlap on
-    purpose.  The third switch is grounded.  The chip turned 180 in the right cell's top-left quarter (SEL3, SEL2, SEL1, S1A,
-    S1B, D1, D2, VDD down its left at 24.14; GND, VSS, EN, S3A, D3, S3B, S2A, S2B down its right at 29.86), its grounds
-    joined under its body; IN along y 4.75 from the jack; the capacitor standing left of D1 and D2.  The integrator below
-    (the OPA810 at rot 270: +IN, V-, OUT along its top, -IN and V+ along its bottom), the summing node coming down from S2B
+    purpose, and it chooses the sign.  Phases that take turns: the capacitor charges to IN with its bottom plate on ground,
+    then its top plate goes to ground and its bottom plate, at -IN, to the summing node: OUT rises for a positive IN.  Both
+    lines driven together: IN charges the capacitor straight into the summing node, and OUT falls.
+    The switch runs on the board's +3.3 V and -5 V, not on the tile's 5 V (TI SCHS122O, sections 5.1 and 5.3: 10 V from VCC to
+    VEE at most and +-5 V here is up to 10.5; logic high from 0.7 VCC, which a 3.3 V line does not reach at VCC 5 V): 8.5 V in
+    all, IN from -5 to +3.3 V, IO4 and IO8 at full levels.  Rev A's TMUX4053 starts at 5 V on
+    either rail and had 4.6 to 5.2 (REVB 1.7); the pinout is the same.
+    100 k pulls IO4 and IO8 low while the host's pins float (the capacitor then sits across ground and OUT at 0).
+    The third switch is grounded.  The chip turned 180 in the right cell's top-left quarter (S2, S1, S0, A0,
+    A1, A, B, VCC down its left at 24.14; GND, VEE, E, C0, C, C1, B0, B1 down its right at 29.86), its grounds
+    joined under its body; IN along y 4.75 from the jack; the capacitor standing left of A and B.  The integrator below
+    (the OPA810 at rot 270: +IN, V-, OUT along its top, -IN and V+ along its bottom), the summing node coming down from B1
     to a column on its left, the feedback pair lying under it, OUT over to the right and on to the jack between its top
-    legs.  VS up the back from the header; -5 V on the back to the right edge and the gutter."""
-    t = Tile("c5", "SC integrator", [(1, 0), (2, 0)], supply="+-5 V", subtitle="TMUX4053", sections=["Switched capacitors"])
+    legs.  VS along the bottom from the header; -5 V on the back to the right edge and the gutter; +3.3 V on the back from the
+    strip under row 1, through c6."""
+    t = Tile("c5", "SC integrator", [(1, 0), (2, 0)], supply="+-5 V", subtitle="CD74HC4053", sections=["Switched capacitors"])
     t.jack("TL0", "IN", "IN", "in", "±1 V", silk="IN 50R")
     t.jack("BR1", "OUT", "OUT", "out", "")
     power_header(t)
     t.fine = True
     W = 0.25
-    u = t.add("U", "TMUX4053", "TMUX4053", 27.0, 5.0, 180, {"9": "GND", "10": "/PMOD8", "11": "/PMOD4", "12": "GND", "13": "IN", "14": "CT",
-                                                            "15": "CB", "16": "VS", "8": "GND", "7": "-5V", "6": "GND", "5": "GND", "4": "GND",
+    u = t.add("U", "HC4053", "CD74HC4053", 27.0, 5.0, 180, {"9": "GND", "10": "/PMOD8", "11": "/PMOD4", "12": "GND", "13": "IN", "14": "CT",
+                                                            "15": "CB", "16": "+3V3", "8": "GND", "7": "-5V", "6": "GND", "5": "GND", "4": "GND",
                                                             "3": "GND", "2": "GND", "1": "VG"}, hide_value=False, label=None)
     rt = t.add("R", "R0402 49.9R", "49.9", 9.4, 5.3, 90, {"1": "GND", "2": "IN"}, label=None)              # pad 2 up, on the line
-    cs = t.add("C", "C0603 1nF", "1n", 21.6, 6.75, 270, {"1": "CT", "2": "CB"}, label=None)               # pad 1 up, level with D1
-    cdd = t.add("C", "C0402 100nF", "100n", 24.1375, 8.7, 270, {"1": "VS", "2": "GND"}, label=None)       # pad 1 up, under VDD
+    cs = t.add("C", "C0603 1nF", "1n", 21.6, 6.75, 270, {"1": "CT", "2": "CB"}, label=None)               # pad 1 up, level with A
+    cdd = t.add("C", "C0402 100nF", "100n", 24.1375, 8.7, 270, {"1": "+3V3", "2": "GND"}, label=None)     # pad 1 up, under VCC
     css = t.add("C", "C0402 100nF", "100n", 31.7, 4.2, 270, {"1": "-5V", "2": "GND"}, label=None)         # pad 1 up
     t.wire("IN", [("J%d01" % t.idx, "1"), (22.6, 4.75), (23.15, 5.325), (u, "13")])
     t.wire("IN", [(9.4, 4.75), (rt, "2")])
     t.gnd_stub(rt, "1", (9.4, 6.8), sym=(0, 0))
-    # the grounds: SEL3 and S1A to a bus under the chip's left row, GND, EN and the unused switches to one under its right
+    # the grounds: S2 and A0 to a bus under the chip's left row, GND, E and the unused switch to one under its right
     t.wire("GND", [(u, "9"), (25.4, 2.725), (25.4, 4.675), (u, "12")], width=W, silk=False)
     t.gnd_stub(u, "9", [(25.4, 2.725), (25.4, 3.7)], sym=(0, 0), width=W)
     t.wire("GND", [(u, "8"), (28.6, 2.725), (28.6, 6.625), (u, "2")], width=W, silk=False)
@@ -153,10 +167,18 @@ def tile_c5():
     t.via("/PMOD8", 22.9, 2.75)
     t.wire("/PMOD4", [(u, "11"), (23.0, 4.025), (22.1, 3.9)], width=W)
     t.wire("/PMOD8", [(u, "10"), (23.3, 3.375), (22.9, 2.75)], width=W)
+    rp4 = t.add("R", "R0402 100k", "100k", 20.7, 3.85, 0, {"1": "GND", "2": "/PMOD4"}, label=None)
+    rp8 = t.add("R", "R0402 100k", "100k", 21.1, 2.75, 0, {"1": "GND", "2": "/PMOD8"}, label=None)
+    t.wire("/PMOD4", [(rp4, "2"), (22.1, 3.9)], width=W)
+    t.wire("/PMOD8", [(rp8, "2"), (22.9, 2.75)], width=W)
+    t.gnd_stub(rp4, "1", (19.3, 3.3), sym=(0, 0), width=W)
+    t.gnd_stub(rp8, "1", (19.3, 3.3), sym=(0, 0), width=W)
     t.wire("CT", [(u, "14"), (cs, "1")], width=W)
     t.wire("CB", [(u, "15"), (22.5, 6.625), (cs, "2")], width=W)
-    t.wire("VS", [(u, "16"), (cdd, "1")], width=W)
-    t.wire("VS", [(23.0, 8.22), (cdd, "1")], width=W)
+    t.wire("+3V3", [(u, "16"), (cdd, "1")], width=W)
+    t.wire("+3V3", [(23.0, 8.22), (cdd, "1")], width=W)
+    # +3.3 V: a via in the strip under row 1, up the back through c6 and the gutter to the capacitor under VCC
+    t.wire("+3V3", [(21.2, 42.0), (21.2, 20.0), (23.0, 18.2), (23.0, 8.22)], layer="B.Cu", silk=False)
     t.gnd_stub(cdd, "2", (25.2, 9.18), sym=(0, 0))
     # the integrator
     oa = t.add("U", "OPA810", "OPA810", 26.0, 13.3, 270, {"1": "OA", "2": "-5V", "3": "GND", "4": "VG", "5": "VS"}, hide_value=False, label=None)
@@ -182,20 +204,21 @@ def tile_c5():
     t.wire("-5V", [(29.6, 11.6), (30.3, 10.9), (40.9, 10.9), (40.9, 20.5)], layer="B.Cu", silk=False)
     t.wire("-5V", [(32.6, 3.375), (40.9, 3.375), (40.9, 20.5)], layer="B.Cu", silk=False)
     t.via("-5V", 40.9, 20.5)
-    # VS: the FET's drain to a via, along the back under the cells' bottom and up to the switch's capacitor; a branch to a
-    # via under V+, with its capacitor on the way
-    t.wire("VS", [HDR_VS, (8.54, 18.5), (10.6, 18.5)])
-    t.wire("VS", [(10.6, 18.5), (22.4, 18.5), (22.4, 8.7), (23.0, 8.22)], layer="B.Cu", silk=False)
-    t.wire("VS", [(22.4, 15.75), (26.95, 15.75)], layer="B.Cu", silk=False)
+    # VS: the FET's drain along the cells' bottom to a via under the feedback pair, up the back to a via under V+; its
+    # capacitor beside the way
+    t.wire("VS", [HDR_VS, (8.54, 19.0), (26.95, 19.0)], silk=False)
+    t.wire("VS", [(26.95, 19.0), (26.95, 15.75)], layer="B.Cu", silk=False)
     t.wire("VS", [(oa, "5"), (26.95, 15.75)], width=W)
-    t.wire("VS", [(cvp, "2"), (22.4, 15.75)], width=W)
+    t.wire("VS", [(21.6, 19.0), (21.6, 15.75), (cvp, "2")], width=W, silk=False)
     t.gnd_stub(cvp, "1", (19.2, 15.75), sym=(0, 0))
     t.text(6.0, 10.6, "c5", 1.5, 0.3, "center")
     t.titles.append("SC integrator")
     t.info(["R = 1 / f C", "IO4, IO8"], near=(36.0, 3.0), reach=6.0)
-    t.result = "an integrator whose input resistor is 1 / (f x 1 nF): 1 M at 1 kHz, 1 k at 1 MHz; OUT = -(1 / R C) x the integral of IN"
+    t.result = "an integrator whose input resistor is 1 / (f x 1 nF): 1 M at 1 kHz, 1 k at 1 MHz; IO4 and IO8 taking turns: OUT = +(1 / R C) x the integral of IN; driven together: -(1 / R C)"
     t.notes = ["phi1 (IO4) connects the 1 nF's top plate to IN, phi2 (IO8) its bottom plate to the summing node: C x Vin per cycle at f,",
-               "a resistor of 1 / (f C).  Make the phases non-overlapping, or overlap them and watch IN leak through.  1 M sets the DC gain."]
+               "a resistor of 1 / (f C).  Phases that take turns carry the charge over upside down: OUT rises for a positive IN (gain",
+               "+1 M / R at DC).  The same phase on both lines pushes it straight through: OUT falls.  Leave a gap between the phases, or",
+               "overlap them and watch IN leak through.  1 M sets the DC gain."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -208,8 +231,11 @@ def tile_c6():
     from +3.3 V into the first node cancels IN's own offset from VMID.  IN through 10 k into 220 pF, the first output
     through 6.8 k into 680 pF; a TLV3501 compares the second output (through 10 k, which limits the current into its
     input clamps when an integrator rails) with VMID; a 74LVC1G79 registers it on the FPGA's clock
-    (Pmod IO1) and hands the bit to IO7 and to both switches (the first wired the other way round, so both loops are
-    negative).  INT1 and INT2 on their jacks through 3.3 k / 1 k (read at high impedance: about a quarter, offset by 0.38
+    (Pmod IO1) and hands the bit to both switches (the first wired the other way round, so both loops are
+    negative) and through 1 k to IO7: a host that drives IO7 by mistake then meets 3.3 mA at most, not the register's output.
+    100 k holds IO1 low while the host's pin floats.  Everything on 3.3 V here hangs on V3, the board's +3.3 V behind a second
+    P-FET on the slide switch's gate line, a pour of its own on L3: in rev A it stayed on with the switch off and pushed about
+    0.3 mA through the resistors into the dead OPA2810's inputs.  INT1 and INT2 on their jacks through 3.3 k / 1 k (read at high impedance: about a quarter, offset by 0.38
     V).  Full scale +-1.65 V; clock 1 MHz.  The OPA2810 (SOIC-8 at rot 0: OUT A, -IN A, +IN A, V- down its left at 24.5;
     V+, OUT B, -IN B, +IN B down its right at 29.5) in the right cell's top-left quarter: the first integrator's parts on
     a column left of it, the second's right of it; OUT A crosses under the body and out of its bottom to the 6.8 k and
@@ -219,19 +245,26 @@ def tile_c6():
     and up the back; the bit and IO1 leave on the back for the Pmod plug."""
     t = Tile("c6", "delta-sigma", [(1, 1), (2, 1)], supply="+-5 V", subtitle="second order", sections=["Trading speed for bits"])
     t.jack("TL0", "IN", "IN", "in", "±1 V", silk="IN 10K")
-    t.jack("BR0", "INT1", "I1J", "out", "", silk="INT1 /4")
+    t.jack("BR0", "INT1", "I1J", "out", "", silk="INT1 /4 HIGH-Z")
     t.jack("BR1", "INT2", "I2J", "out", "", silk="INT2 /4")
     power_header(t)
-    t.pwr_flags.append("VM")
+    t.pwr_flags += ["VM", "V3"]
     W = 0.25
     WF = 0.2
+    # ---- V3: +3.3 V from the strip in the gutter below to a P-FET (gate with the header's) and into the pour under the tile
+    q3 = t.add("Q", "PFET", "AO3401A", 11.6, 8.6, 0, {"1": "G", "2": "+3V3", "3": "V3"}, hide_value=True)
+    t.wire("+3V3", [(10.9, 20.5), (10.9, 11.0)], layer="B.Cu", silk=False)
+    t.wire("+3V3", [(10.9, 11.0), (10.66, 10.4), (q3, "2")])
+    t.wire("V3", [(q3, "3"), (14.0, 8.6)])
+    t.via("V3", 14.0, 8.6)
+    t.wire("G", [("Q%d01" % t.idx, "1"), (6.66, 16.6), (9.5, 13.8), (9.5, 8.6), (q3, "1")], width=W, silk=False)
     # ---- the integrators
     u = t.add("U", "OPA2810", "OPA2810", 27.0, 5.0, 0, {"1": "I1", "2": "S1", "3": "VM", "4": "-5V", "5": "VM", "6": "S2", "7": "I2", "8": "VS"},
               hide_value=False, label=None)
     c1 = t.add("C", "C0402 220pF", "220p", 22.6, 3.73, 90, {"1": "S1", "2": "I1"}, label=None)              # pad 2 up
     rin = t.add("R", "R0402 10k", "10k", 21.8, 5.6, 0, {"1": "IN", "2": "S1"}, label=None)
     rd1 = t.add("R", "RP0603 10k", "10k", 21.8, 7.3, 0, {"1": "D1", "2": "S1"}, label=None)
-    roff = t.add("R", "RP0603 10k", "10k", 21.8, 9.0, 0, {"1": "+3V3", "2": "S1"}, label=None)
+    roff = t.add("R", "RP0603 10k", "10k", 21.8, 9.0, 0, {"1": "V3", "2": "S1"}, label=None)
     cu1n = t.add("C", "C0402 100nF", "100n", 21.3, 2.35, 0, {"1": "GND", "2": "-5V"}, label=None)
     # 680 pF, not the 330 pF the loop's arithmetic first gave: the comparator sees only the sign of OUT B, so scaling the
     # second integrator changes no bit, and half the swing keeps OUT B inside the TLV3501's 3.3 V input range up to an
@@ -255,7 +288,7 @@ def tile_c6():
     t.wire("I1", [(27.0, 8.4), (ro1, "2")], width=WF)
     t.wire("I1J", [(ro1, "1"), (27.0, 12.2), (19.6, 12.2), (19.6, 15.25), ("J%d02" % t.idx, "1")])
     t.wire("I1J", [(19.6, 15.25), (rg1, "2")])
-    t.gnd_stub(rg1, "1", (20.9, 17.2), sym=(0, 0))
+    t.gnd_stub(rg1, "1", (19.6, 18.4), sym=(0, 0))
     # +IN A and +IN B on vias under the body, joined on the back; V- to a via under the body, on the back to the -5 V strip
     t.via("VM", 26.1, 5.635)
     t.via("VM", 27.9, 6.905)
@@ -278,8 +311,8 @@ def tile_c6():
     t.gnd_stub(cu1p, "2", (33.6, 3.1), sym=(0, 0))
     # ---- the decision: TLV3501 (SOT-23-6 at rot 0: -IN, V-, +IN down its left; SHDN, OUT, V+ up its right) right of the
     # second integrator, OUT under its body to the register below; V- and SHDN joined under the body
-    cmp_ = t.add("U", "TLV3501", "TLV3501", 36.4, 4.2, 0, {"1": "VM", "2": "GND", "3": "I2C", "4": "+3V3", "5": "DEC", "6": "GND"}, hide_value=False, label=None)
-    ccmp = t.add("C", "C0402 100nF", "100n", 39.75, 5.5, 90, {"1": "GND", "2": "+3V3"}, label=None)       # pad 2 up
+    cmp_ = t.add("U", "TLV3501", "TLV3501", 36.4, 4.2, 0, {"1": "VM", "2": "GND", "3": "I2C", "4": "V3", "5": "DEC", "6": "GND"}, hide_value=False, label=None)
+    ccmp = t.add("C", "C0402 100nF", "100n", 39.75, 5.5, 90, {"1": "GND", "2": "V3"}, label=None)       # pad 2 up
     # OUT B reaches +IN through 10 k lying between the capacitor and the comparator: past full scale (or with the tile
     # switched off) the integrators sit near a rail, and 10 k holds the current into the comparator's input clamps under
     # 0.5 mA.  INT2's divider takes OUT B from ahead of it (a via above the I2 track, below)
@@ -290,58 +323,51 @@ def tile_c6():
     t.wire("VM", [(34.5, 2.3), (cmp_, "1")], width=WF)
     t.wire("GND", [(cmp_, "2"), (35.925, 4.2), (36.875, 3.25), (cmp_, "6")], width=WF, silk=False)
     t.gnd_stub(cmp_, "6", (38.9, 3.25), sym=(0, 0))
-    t.wire("+3V3", [(cmp_, "4"), (ccmp, "2")], width=W)
+    t.wire("V3", [(cmp_, "4"), (ccmp, "2")], width=W)
     t.gnd_stub(ccmp, "1", (38.9, 5.9), sym=(0, 0))
-    t.via("+3V3", 40.9, 5.0)
-    t.wire("+3V3", [(40.9, 5.0), (ccmp, "2")], width=W)
-    rail(t, "+3V3", (40.9, 5.0), "below")
+    t.via("V3", 40.9, 5.0)
+    t.wire("V3", [(40.9, 5.0), (ccmp, "2")], width=W)
     # the register (SOT-23-5 at rot 0: D, CLK, GND down its left; VCC, Q up its right) below the comparator
-    ff = t.add("U", "LVC1G79", "74LVC1G79", 37.1, 8.0, 0, {"1": "DEC", "2": "/PMOD1", "3": "GND", "4": "/PMOD7", "5": "+3V3"}, hide_value=False, label=None)
-    cff = t.add("C", "C0402 100nF", "100n", 39.75, 8.6, 90, {"1": "GND", "2": "+3V3"}, label=None)        # pad 2 up
+    ff = t.add("U", "LVC1G79", "74LVC1G79", 37.1, 8.0, 0, {"1": "DEC", "2": "/PMOD1", "3": "GND", "4": "BIT", "5": "V3"}, hide_value=False, label=None)
+    cff = t.add("C", "C0402 100nF", "100n", 39.75, 8.6, 90, {"1": "GND", "2": "V3"}, label=None)        # pad 2 up
     t.wire("DEC", [(cmp_, "5"), (36.875, 4.2), (36.4, 4.9), (36.4, 6.5), (ff, "1")], width=WF, silk=False)
     t.gnd_stub(ff, "3", (34.9, 9.9), sym=(0, 0))
-    t.wire("+3V3", [(ff, "5"), (39.75, 7.05), (cff, "2")], width=W)
-    t.wire("+3V3", [(39.75, 7.05), (40.9, 7.05), (40.9, 5.0)], width=W)
+    t.wire("V3", [(ff, "5"), (39.75, 7.05), (cff, "2")], width=W)
+    t.wire("V3", [(39.75, 7.05), (40.9, 7.05), (40.9, 5.0)], width=W)
     t.gnd_stub(cff, "1", (39.75, 10.0), sym=(0, 0))
     # the second switch (SOT-23-6 at rot 0: B2, GND, B1 down its left; S, VCC, A up its right) under the second
     # integrator: A under its body and up to DAC2's 10 k
-    sw2 = t.add("U", "LVC1G3157", "74LVC1G3157", 32.0, 10.0, 0, {"1": "+3V3", "2": "GND", "3": "GND", "4": "D2", "5": "+3V3", "6": "/PMOD7"},
+    sw2 = t.add("U", "LVC1G3157", "74LVC1G3157", 32.0, 10.0, 0, {"1": "V3", "2": "GND", "3": "GND", "4": "D2", "5": "V3", "6": "BIT"},
                 hide_value=True, label=None)
     t.wire("D2", [(sw2, "4"), (32.15, 10.95), (32.15, 6.9), (33.41, 6.9), (rd2, "2")], width=WF, silk=False)
-    t.via("+3V3", 34.4, 10.6)
-    t.wire("+3V3", [(sw2, "5"), (34.4, 10.6)], width=WF)
-    t.wire("+3V3", [(34.4, 10.6), (34.9, 11.1), (40.9, 11.1), (40.9, 20.5)], layer="B.Cu", silk=False, width=W)
-    t.via("+3V3", 29.6, 9.05)
-    t.wire("+3V3", [(29.6, 9.05), (sw2, "1")], width=WF)
-    rail(t, "+3V3", (29.6, 9.05), "below")
+    t.via("V3", 34.4, 10.6)
+    t.wire("V3", [(sw2, "5"), (34.4, 10.6)], width=WF)
+    t.via("V3", 29.6, 9.05)
+    t.wire("V3", [(29.6, 9.05), (sw2, "1")], width=WF)
     t.wire("GND", [(sw2, "2"), (sw2, "3")], width=WF)
     t.gnd_stub(sw2, "3", (30.5, 12.0), sym=(0, 0))
     # the first switch (rot 90: B2, GND, B1 along its bottom; S, VCC, A along its top) beside DAC1's 10 k; B1 straight to
-    # the offset resistor's +3.3 V end, A to DAC1's 10 k
-    sw1 = t.add("U", "LVC1G3157", "74LVC1G3157", 18.3, 7.6, 90, {"1": "GND", "2": "GND", "3": "+3V3", "4": "D1", "5": "+3V3", "6": "/PMOD7"},
+    # the offset resistor's 3.3 V end, A to DAC1's 10 k
+    sw1 = t.add("U", "LVC1G3157", "74LVC1G3157", 18.3, 7.6, 90, {"1": "GND", "2": "GND", "3": "V3", "4": "D1", "5": "V3", "6": "BIT"},
                 hide_value=True, label=None)
-    csw1 = t.add("C", "C0402 100nF", "100n", 19.5, 5.0, 0, {"1": "+3V3", "2": "GND"}, label=None)
+    csw1 = t.add("C", "C0402 100nF", "100n", 19.5, 5.0, 0, {"1": "V3", "2": "GND"}, label=None)
     t.wire("D1", [(sw1, "4"), (19.6, 6.6), (rd1, "1")], width=WF)
-    t.wire("+3V3", [(sw1, "3"), (roff, "1")], width=WF)
-    t.via("+3V3", 18.0, 5.0)
-    t.wire("+3V3", [(sw1, "5"), (18.3, 5.6), (18.0, 5.0), (csw1, "1")], width=WF)
+    t.wire("V3", [(sw1, "3"), (roff, "1")], width=WF)
+    t.via("V3", 18.0, 5.0)
+    t.wire("V3", [(sw1, "5"), (18.3, 5.6), (18.0, 5.0), (csw1, "1")], width=WF)
     t.gnd_stub(csw1, "2", (20.4, 6.0), sym=(0, 0))
     t.wire("GND", [(sw1, "1"), (sw1, "2")], width=WF)
     t.gnd_stub(sw1, "2", (18.3, 10.0), sym=(0, 0))
-    t.via("+3V3", 20.2, 9.9)
-    t.wire("+3V3", [(roff, "1"), (20.2, 9.9)], width=WF)
-    t.wire("+3V3", [(18.0, 5.0), (19.5, 6.5), (19.5, 9.2), (20.2, 9.9), (20.2, 20.5)], layer="B.Cu", silk=False)
-    t.via("+3V3", 20.2, 20.5)
+    t.via("V3", 20.2, 9.9)
+    t.wire("V3", [(roff, "1"), (20.2, 9.9)], width=WF)
     # VMID in the right cell's bottom-left quarter: 10 k / 10 k (0.1 %) from +3.3 V with 1 uF; +IN B's via comes down the back
-    rv1 = t.add("R", "RP0603 10k", "10k", 24.4, 18.2, 0, {"1": "+3V3", "2": "VM"}, label=None)
+    rv1 = t.add("R", "RP0603 10k", "10k", 24.4, 18.2, 0, {"1": "V3", "2": "VM"}, label=None)
     rv2 = t.add("R", "RP0603 10k", "10k", 27.6, 18.2, 0, {"1": "VM", "2": "GND"}, label=None)
     cvm = t.add("C", "C0603 1uF", "1u", 28.1, 16.4, 0, {"1": "VM", "2": "GND"}, label=None)
     t.wire("VM", [(rv1, "2"), (rv2, "1")], width=W)
     t.wire("VM", [(26.0, 18.2), (26.6, 17.4), (cvm, "1")], width=W)
-    t.via("+3V3", 22.5, 17.4)
-    t.wire("+3V3", [(22.5, 17.4), (rv1, "1")], width=W)
-    t.wire("+3V3", [(22.5, 17.4), (22.5, 20.5)], layer="B.Cu", silk=False)
-    t.via("+3V3", 22.5, 20.5)
+    t.via("V3", 22.5, 17.4)
+    t.wire("V3", [(22.5, 17.4), (rv1, "1")], width=W)
     t.gnd_stub(rv2, "2", (30.3, 18.2), sym=(0, 0))
     t.gnd_stub(cvm, "2", (30.3, 16.4), sym=(0, 0))
     t.via("VM", 27.4, 15.4)
@@ -363,14 +389,28 @@ def tile_c6():
     # the register, the switches and them
     t.via("/PMOD7", 41.1, 1.9)
     t.via("/PMOD1", 41.1, 3.1)
-    for net, a2, b2 in (("/PMOD7", (ff, "4"), (sw2, "6")), ("/PMOD7", (sw2, "6"), (sw1, "6")), ("/PMOD7", (ff, "4"), (41.1, 1.9)),
-                        ("/PMOD1", (ff, "2"), (41.1, 3.1))):
+    rio7 = t.add("R", "R0402 1k", "1k", 39.3, 1.8, 0, {"1": "BIT", "2": "/PMOD7"}, label=None)             # between the register and IO7
+    rio1 = t.add("R", "R0402 100k", "100k", 39.95, 3.2, 0, {"1": "GND", "2": "/PMOD1"}, label=None)       # IO1 low while the host's pin floats
+    t.wire("/PMOD7", [(rio7, "2"), (41.1, 1.9)], width=W)
+    t.wire("/PMOD1", [(rio1, "2"), (41.1, 3.1)], width=W)
+    t.gnd_stub(rio1, "1", (38.9, 3.25), sym=(0, 0), width=W)
+    # the clock under the register's body and up the back to IO1's via; the bit up the back to IO7's 1 k
+    t.via("/PMOD1", 38.75, 8.0)
+    t.wire("/PMOD1", [(ff, "2"), (38.75, 8.0)], width=0.2, silk=False)
+    t.wire("/PMOD1", [(38.75, 8.0), (40.6, 8.0), (41.75, 6.85), (41.75, 3.75), (41.1, 3.1)], layer="B.Cu", silk=False, width=W)
+    t.via("BIT", 37.9, 9.95)
+    t.via("BIT", 37.75, 1.8)
+    t.wire("BIT", [(ff, "4"), (37.9, 9.95)], width=W, silk=False)
+    t.wire("BIT", [(37.9, 9.95), (37.75, 9.8), (37.75, 1.8)], layer="B.Cu", silk=False, width=W)
+    t.wire("BIT", [(37.75, 1.8), (rio7, "1")], width=W, silk=False)
+    for net, a2, b2 in (("BIT", (37.9, 9.95), (sw2, "6")), ("BIT", (sw2, "6"), (sw1, "6"))):
         t.route(net, [a2, b2], width=W)
     # I2: a via above the track from OUT B to the capacitor, down the back left of the INT2 jack's legs to its 3.3 k
     t.via("I2", 30.9, 3.75)
     t.wire("I2", [(30.9, 3.75), (30.9, 4.47)], width=WF, silk=False)
     t.wire("I2", [(30.9, 3.75), (30.9, 6.5), (32.7, 8.3), (32.7, 13.6), (31.09, 14.3)], layer="B.Cu", silk=False, width=WF)
     t.wire("I2", [(31.09, 14.3), (ro2, "1")], width=WF)
+    t.text(33.6, 19.62, "HIGH-Z", 0.8, 0.15, "right")                # INT2's, on the frame left of its name: right of it there is no room
     t.text(6.0, 10.6, "c6", 1.5, 0.3, "center")
     t.titles.append("Delta-sigma")
     t.result = "a one-bit stream on IO7 whose density follows IN (+-1.65 V full scale), its noise shaped at 40 dB per decade"
@@ -386,9 +426,11 @@ def tile_c2():
     light load) from the switched 5 V with 2.2 uH, 10 uF in and out, its feedback 100 k / 20 k (3.6 V) and TRIM (a DAC)
     through 100 k into the feedback node, so the buck's output moves 2.2-5 V and the LDO can be pushed into dropout;
     BUCK~ is its output AC-coupled (1 uF, 49.9 ohm) for the ripple.  Right: the TPS7A2033 LDO (3.3 V) from the buck,
-    LDO~ its output AC-coupled likewise; an OPA810 holds 10 ohm at LOAD's voltage through an AO3400A: 100 mA per volt from
+    LDO~ its output AC-coupled likewise; a TLV9061 holds 10 ohm at LOAD's voltage through an AO3400A: 100 mA per volt from
     the LDO's output (LOAD terminated in 49.9 ohm), its loop closed slowly through 1 k and 1 nF so the FET's gate cannot
-    make it ring.  The buck (SOT-23-5 at rot 0: EN, GND, SW down its left; VIN, FB up its right) in the left cell's
+    make it ring.  (Rev A had an OPA810 there, specified from 4.75 V on a supply of 4.64 to 5.25; the TLV9061 is, from 1.8 to
+    5.5 V, its inputs and output to both rails, and has the same pins.  Its V- stays on ground: on -5 V the slowed loop would
+    wind up to -5 V whenever LOAD is at 0 and answer a load step some microseconds late.)  The buck (SOT-23-5 at rot 0: EN, GND, SW down its left; VIN, FB up its right) in the left cell's
     top-right quarter, EN to VIN under its body, the inductor under SW, the feedback network stacked right of FB; its
     output along y 9.8 to BUCK~'s coupling in the gutter and on the back to the LDO in the right cell's top-right quarter
     (turned 0: IN, GND, EN down its left; OUT up its right), whose output goes right and down to LDO~'s coupling over its
@@ -451,12 +493,12 @@ def tile_c2():
     t.wire("VL", [(38.6, 8.2), (38.6, 9.15), (cac2, "2")], width=W)
     t.wire("LA", [(cac2, "1"), (rac2, "1")], width=W)
     t.wire("LJ", [(rac2, "2"), ("J%d04" % t.idx, "1")])
-    # ---- the load in the right cell's bottom-left quarter: the OPA810 (rot 270: +IN, V-, OUT along its top; -IN, V+ along
+    # ---- the load in the right cell's bottom-left quarter: the TLV9061 (rot 270: +IN, V-, OUT along its top; -IN, V+ along
     # its bottom) with 1 nF under it from OUT to -IN, 1 k from the shunt to -IN on its left, the FET and its shunt right
-    ua = t.add("U", "OPA810", "OPA810", 25.4, 13.0, 270, {"1": "OG", "2": "GND", "3": "LIN", "4": "FBK", "5": "VS"}, hide_value=False, label=None)
+    ua = t.add("U", "TLV9061", "TLV9061", 25.4, 13.0, 270, {"1": "OG", "2": "GND", "3": "LIN", "4": "FBK", "5": "VS"}, hide_value=False, label=None)
     rtl = t.add("R", "R0402 49.9R", "49.9", 27.3, 9.5, 0, {"1": "LOAD", "2": "GND"}, label=None)
     # 1 k between LOAD and +IN: the op amp's negative rail is ground, so a DAC swinging below 0 V (or any input with the
-    # tile switched off) would drive its input clamp from 25 ohm; 1 k holds that under 0.5 mA (its FET input draws nothing)
+    # tile switched off) would drive its input clamp from 25 ohm; 1 k holds that under 2 mA (its CMOS input draws nothing)
     rli = t.add("R", "R0402 1k", "1k", 24.45, 9.98, 270, {"1": "LOAD", "2": "LIN"}, label=None)             # pad 1 up
     cc = t.add("C", "C0603 1nF", "1n", 25.6, 16.4, 0, {"1": "FBK", "2": "OG"}, label=None)
     rc = t.add("R", "R0402 1k", "1k", 23.2, 15.8, 90, {"1": "SH", "2": "FBK"}, label=None)                  # pad 2 up
@@ -494,8 +536,9 @@ def tile_c2():
     t.result = "BUCK~ shows the buck's 1.5 MHz ripple (a few mV, pulse-skipping below about 150 mA); LDO~ the same after the LDO, 40 dB smaller; LOAD sets 100 mA per volt"
     t.notes = ["TLV62568: 3.6 V from 100 k / 20 k; TRIM through 100 k into the feedback node moves it (0 V: 4.2 V, +1 V: 3.2 V, open: 3.6 V).",
                "TPS7A2033: 3.3 V, about 92 dB of PSRR at 1 kHz and 40 dB at 1 MHz; below 3.5 V in it drops out (lower TRIM's voltage).",
-               "The load: an OPA810 servos 10 ohm to LOAD's voltage through an AO3400A (1 k and 1 nF slow its loop): a square on LOAD",
-               "is a load step.  Keep it under 100 mA for long (the shunt is 1/8 W), steps can be larger.  Both outputs are AC-coupled."]
+               "The load: a TLV9061 servos 10 ohm to LOAD's voltage through an AO3400A (1 k and 1 nF slow its loop): a square on LOAD",
+               "is a load step.  Keep it to 1 V (100 mA): the shunt is 1/8 W, and above it the LDO heads for its thermal shutdown.  Give",
+               "TRIM a negative voltage only with the tile switched on (off, -2 V takes the buck's FB pin to its limit)."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -548,6 +591,9 @@ def tile_c3():
     t.wire("CK", [(b, "4"), (13.6, 9.85), (13.6, 10.11), (rosc, "1")], width=W)
     t.via("/PMOD6", 10.2, 9.2)
     t.wire("/PMOD6", [(10.2, 9.2), (b, "2")], width=W)
+    rpd = t.add("R", "R0402 100k", "100k", 9.9, 8.05, 90, {"1": "/PMOD6", "2": "GND"}, label=None)         # pad 1 down; IO6 low while the host's pin floats
+    t.wire("/PMOD6", [(rpd, "1"), (10.2, 9.2)], width=W)
+    t.gnd_stub(rpd, "2", (8.95, 7.85), sym=(0, 0), width=W)
     t.gnd_stub(b, "3", (10.3, 10.4), sym=(0, 0))
     # VS: the FET's drain right to a via, up the back left of the OUT jack's legs to a via under the buffer's VCC, on
     # under the chip and up to a via by V+
@@ -557,6 +603,8 @@ def tile_c3():
     t.wire("VS", [(12.84, 7.85), (b, "5")], width=W)
     t.wire("VS", [(17.9, 2.2), (u, "8")], width=W)
     t.wire("VS", [(17.9, 2.2), (cv, "2")], width=W)
+    t.text(5.3, 9.85, "HIGH-Z", 0.8, 0.15, "left")                     # CAP's; OUT's stands beside its jack
+    t.text(10.7, 14.7, "HIGH-Z", 0.8, 0.15, "center", angle=90)
     t.text(2.4, 9.6, "c3", 1.2, 0.24, "center")
     t.titles.append("Charge pump")
     t.result = "about -5 V on the output, falling with load as 1 / (f C) + the switches: 2 k at 1 kHz, 80 ohm at 100 kHz (the pump at half IO6's clock)"
@@ -568,56 +616,94 @@ def tile_c3():
 
 # ------------------------------------------------------------------------------------------------------------ c7 --
 def tile_c7():
-    """A track-and-hold: the LF398 on +-5 V (its minimum), 1 nF C0G as the hold capacitor, LOGIC from Pmod IO5 (high:
-    track; TTL threshold 1.4 V, so 3.3 V drives it), LOGIC REF grounded; IN terminated in 49.9 ohm, OUT through 49.9 ohm.
-    The SOIC-14 turned 90 low in the cell (IN, V-, OUT along its bottom at y 10.08; OFFSET, V+, LOGIC, LOGIC REF, CH along
-    its top at 5.13), the hold capacitor, V+'s capacitor and the logic's via in the band above it; IN down the left to
-    pin 1, its termination below; OUT round the right edge to its 49.9 ohm and in between the jack's right legs; V- to a
-    via under the body and on the back to its capacitor in the strip left of the jack and the bottom margin; VS up the
-    back on the left."""
-    t = Tile("c7", "track and hold", [(3, 3)], supply="+-5 V", subtitle="LF398", sections=["Trading speed for bits"])
-    t.jack("TL", "IN", "IN", "in", "±1 V", silk="IN 50R")
+    """A track-and-hold made of its parts, each one to be seen: a switch (one section of a CD74HC4053), 1 nF C0G that holds
+    and an OPA810 that reads it without draining it.  IN terminated in 49.9 ohm; IO5 high joins IN to the capacitor (track),
+    low lets go (hold: 100 k pulls IO5 low while the FPGA's pin floats); OUT through 49.9 ohm.  Rev A had an LF398, whose
+    sheet starts at +-5 V while this board's rails are 4.6 to 5.2 V: it promised nothing beyond IN = -0.8 to +1.2 V, and hid
+    all three parts.  The switch's numbers (TI SCHS122O): VCC the board's +3.3 V, so the FPGA's levels meet its 0.7 VCC;
+    VEE -5 V; 8.5 V between them (10 at most), so IN may go from -5 to +3.3 V.  45 ohm typical, 130 at most (page 9, at +-4.5 V):
+    with the 25 ohm of a terminated source and 1 nF, tau is 70 ns, 0.5 us to 0.1 %; at the worst corner 155 ns, 1.1 us.  Its
+    leakage is 0.1 uA at most at 25 C (page 10), so the droop is promised only below 100 mV/ms; a real part leaks far less (1
+    nA is 1 mV/ms), the op amp's 2 pA nothing.  The switch and its two rails are on whenever the board is; the slide switch
+    powers the op amp, and 1 k between the capacitor and its input holds the clamp current while it is off.
+    The chip turned 180 in the top-right quarter (S2, S1, S0, A0, A1, A, B, VCC down its left at 11.34; GND, VEE, E, C0, C, C1,
+    B0, B1 down its right at 17.06), the two unused sections grounded on a bus under its body; IN on A, so that the open throw
+    A0 never touches the capacitor; the hold node from A1 under the body and out of its bottom to the capacitor and the 1 k;
+    the follower (rot 0) below the chip's right side, its 49.9 ohm on the right edge, OUT in between the jack's right legs.  +3.3 V comes from the gutter above on the
+    back, -5 V from the bottom margin left of the jack, VS round the jack's legs up the right edge."""
+    t = Tile("c7", "track and hold", [(3, 3)], supply="+-5 V", subtitle="CD74HC4053", sections=["Trading speed for bits"])
+    t.jack("TL", "IN", "IN", "in", "±2 V", silk="IN 50R")
     t.jack("BR", "OUT", "OUT", "out", "")
     power_header(t)
+    t.fine = True
     W = 0.25
-    u = t.add("U", "LF398", "LF398", 13.8, 7.6, 90, {"1": "IN", "3": "-5V", "7": "OA", "8": "CH", "10": "GND", "11": "/PMOD5", "12": "VS"},
-              hide_value=False, label=None)
-    rt = t.add("R", "R0402 49.9R", "49.9", 8.6, 12.0, 270, {"1": "IN", "2": "GND"}, label=None)            # pad 1 up
-    ch = t.add("C", "C0603 1nF", "1n", 17.6, 2.9, 0, {"1": "GND", "2": "CH"}, label=None)
+    u = t.add("U", "HC4053", "CD74HC4053", 14.2, 5.0, 180, {"11": "/PMOD5", "14": "IN", "13": "CH", "16": "+3V3", "7": "-5V",
+                                                           "10": "GND", "9": "GND", "8": "GND", "6": "GND", "5": "GND", "4": "GND", "3": "GND",
+                                                           "2": "GND", "1": "GND", "15": "GND"}, hide_value=False, label=None)
+    oa = t.add("U", "OPA810", "OPA810", 17.1, 9.85, 0, {"1": "OA", "2": "-5V", "3": "HB", "4": "OA", "5": "VS"}, hide_value=False, label=None)
+    rt = t.add("R", "R0402 49.9R", "49.9", 8.95, 4.24, 90, {"1": "IN", "2": "GND"}, label=None)            # pad 1 down, on the line
+    ch = t.add("C", "C0603 1nF", "1n", 11.2, 9.9, 0, {"1": "GND", "2": "CH"}, label=None)
+    rb = t.add("R", "R0402 1k", "1k", 14.05, 10.8, 0, {"1": "CH", "2": "HB"}, label=None)
     ro = t.add("R", "R0402 49.9R", "49.9", 19.55, 12.8, 90, {"1": "OUT", "2": "OA"}, label=None)           # pad 2 up, clear of the leg
-    cvp = t.add("C", "C0402 100nF", "100n", 11.6, 2.75, 0, {"1": "VS", "2": "GND"}, label=None)
-    cvn = t.add("C", "C0402 100nF", "100n", 10.3, 12.4, 90, {"1": "GND", "2": "-5V"}, label=None)          # pad 2 up
-    t.wire("IN", [("J%d01" % t.idx, "1"), (8.8, 4.75), (8.8, 10.075), (u, "1")])
-    t.wire("IN", [(8.8, 10.075), (8.8, 11.49), (rt, "1")])
-    t.gnd_stub(rt, "2", (8.6, 13.4), sym=(0, 0))
-    # the band above the chip: CH to the hold capacitor, LOGIC REF to ground, LOGIC to IO5's via, V+ to its capacitor
-    t.wire("CH", [(u, "8"), (17.61, 4.0), (ch, "2")], width=W)
-    t.gnd_stub(u, "10", [(15.07, 3.6), (15.6, 3.2)], sym=(0, 0))
-    t.gnd_stub(ch, "1", (15.6, 3.2), sym=(0, 0))
-    t.via("/PMOD5", 13.8, 3.2)
-    t.wire("/PMOD5", [(13.8, 3.2), (u, "11")], width=W)
-    t.wire("VS", [(cvp, "1"), (11.12, 3.6), (12.53, 3.9), (u, "12")], width=W)
-    t.gnd_stub(cvp, "2", (12.9, 2.3), sym=(0, 0))
-    # OUT round the right edge to the 49.9 ohm and into the jack between its right legs
-    t.wire("OA", [(u, "7"), (19.55, 10.075), (ro, "2")], width=W)
+    rpd = t.add("R", "R0402 100k", "100k", 9.85, 2.35, 90, {"1": "/PMOD5", "2": "GND"}, label=None)          # pad 1 down
+    cdd = t.add("C", "C0402 100nF", "100n", 10.5, 8.4, 0, {"1": "GND", "2": "+3V3"}, label=None)
+    css = t.add("C", "C0402 100nF", "100n", 18.9, 4.2, 270, {"1": "-5V", "2": "GND"}, label=None)          # pad 1 up, by VEE
+    cvn = t.add("C", "C0402 100nF", "100n", 14.05, 8.4, 0, {"1": "GND", "2": "-5V"}, label=None)
+    cvp = t.add("C", "C0402 100nF", "100n", 19.0, 6.6, 90, {"1": "VS", "2": "GND"}, label=None)            # pad 1 down, by V+
+    # IN: right from the jack, its termination standing on the line, down to A
+    t.wire("IN", [("J%d01" % t.idx, "1"), (8.95, 4.75), (9.4, 5.2), (9.9, 5.975), (u, "14")])
+    t.wire("IN", [(8.95, 4.75), (rt, "1")])
+    t.gnd_stub(rt, "2", (8.95, 2.15), sym=(0, 0))
+    # IO5: a via under the body to S0, on out of the other side to its pull-down
+    t.via("/PMOD5", 12.7, 4.15)
+    t.wire("/PMOD5", [(12.7, 4.15), (12.3, 4.025), (u, "11")], width=0.2, silk=False)
+    t.wire("/PMOD5", [(u, "11"), (10.55, 4.0), (9.85, 3.3), (rpd, "1")], width=0.2)
+    t.gnd_stub(rpd, "2", (8.95, 2.15), sym=(0, 0), width=W)
+    # the grounds: S2 and S1 to a via under the body; the right side on a bus under it; B out to the left
+    t.wire("GND", [(u, "10"), (12.9, 3.375), (12.9, 2.725)], width=W, silk=False)
+    t.gnd_stub(u, "9", [(12.9, 2.725), (13.5, 3.05)], sym=(0, 0), width=W)
+    t.wire("GND", [(u, "8"), (15.8, 2.725), (15.8, 7.275), (u, "1")], width=W, silk=False)
+    for pin, y in (("6", 4.025), ("5", 4.675), ("4", 5.325), ("3", 5.975), ("2", 6.625)):
+        t.wire("GND", [(u, pin), (15.8, y)], width=W, silk=False)
+    t.gnd_stub(u, "8", [(15.8, 2.725), (15.8, 5.0)], sym=(0, 0), width=W)
+    t.gnd_stub(u, "15", [(10.2, 6.625), (9.8, 6.9)], sym=(0, 0), width=W)
+    # the hold node: A1 under the body, out of its bottom to the capacitor, and through 1 k to the follower
+    t.wire("CH", [(u, "13"), (12.9, 5.325), (12.9, 9.9), (ch, "2")], width=W)
+    t.wire("CH", [(12.9, 9.9), (12.9, 10.8), (rb, "1")], width=W)
+    t.gnd_stub(ch, "1", (9.3, 9.9), sym=(0, 0))
+    t.wire("HB", [(rb, "2"), (oa, "3")], width=W)
+    t.wire("OA", [(oa, "1"), (17.1, 8.9), (17.1, 10.8), (oa, "4")], width=W, silk=False)
+    t.wire("OA", [(oa, "4"), (19.1, 10.8), (19.55, 11.25), (ro, "2")], width=W)
     t.wire("OUT", [(ro, "1"), (19.55, 15.25), ("J%d02" % t.idx, "1")])
-    # -5 V: a via under the body, on the back to a via by its capacitor and down to the bottom margin
-    t.via("-5V", 12.53, 8.6)
-    t.wire("-5V", [(u, "3"), (12.53, 8.6)], width=W, silk=False)
-    t.wire("-5V", [(12.53, 8.6), (11.2, 9.9), (11.2, 11.7)], layer="B.Cu", silk=False, width=W)
-    t.wire("-5V", [(11.2, 11.7), (cvn, "2")], width=W)
-    rail(t, "-5V", (11.2, 11.7), "margin")
-    t.gnd_stub(cvn, "1", (10.5, 13.9), sym=(0, 0))
-    # VS: the FET's drain right to a via and up the back on the left to a via by V+'s capacitor
-    t.wire("VS", [HDR_VS, (8.54, 18.5), (9.8, 18.5)])
-    t.wire("VS", [(9.8, 18.5), (9.8, 3.0)], layer="B.Cu", silk=False)
-    t.wire("VS", [(9.8, 3.0), (cvp, "1")], width=W)
+    # +3.3 V: from its strip in the gutter above, on the back to a via under VCC
+    t.via("+3V3", 14.4, -0.75)
+    t.wire("+3V3", [(14.4, -0.75), (14.4, 6.0), (12.2, 8.2)], layer="B.Cu", silk=False)
+    t.wire("+3V3", [(12.2, 8.2), (11.9, 7.7), (u, "16")], width=W)
+    t.wire("+3V3", [(12.2, 8.2), (11.9, 8.4), (cdd, "2")], width=W)
+    t.gnd_stub(cdd, "1", (9.1, 8.4), sym=(0, 0))
+    # -5 V: up from the bottom margin left of the jack's legs to the op amp's V-, on to VEE
+    t.via("-5V", 10.4, 21.0)
+    t.wire("-5V", [(10.4, 21.0), (10.4, 12.55), (13.1, 9.85), (14.6, 9.85)], layer="B.Cu", silk=False)
+    t.wire("-5V", [(14.6, 9.85), (oa, "2")], width=W)
+    t.wire("-5V", [(14.6, 9.85), (cvn, "2")], width=W)
+    t.wire("-5V", [(14.6, 9.85), (17.8, 6.65), (17.8, 3.7), (18.7, 2.8)], layer="B.Cu", silk=False)
+    t.wire("-5V", [(18.7, 2.8), (css, "1")], width=W)
+    t.wire("-5V", [(u, "7"), (18.4, 3.375), (css, "1")], width=W)
+    t.gnd_stub(cvn, "1", (14.5, 7.1), sym=(0, 0))
+    t.gnd_stub(css, "2", (18.95, 5.4), sym=(0, 0))
+    t.gnd_stub(cvp, "2", (18.95, 5.4), sym=(0, 0))
+    # VS: the FET's drain along the bottom to a via, on the back under the jack's legs and up the right edge to V+
+    t.wire("VS", [HDR_VS, (8.54, 18.5), (11.4, 18.5), (11.4, 19.4)])
+    t.wire("VS", [(11.4, 19.4), (19.5, 19.4), (19.5, 8.3)], layer="B.Cu", silk=False)
+    t.wire("VS", [(19.5, 8.3), (oa, "5")], width=W)
+    t.wire("VS", [(19.5, 8.3), (cvp, "1")], width=W)
     t.text(6.0, 10.6, "c7", 1.5, 0.3, "center")
     t.titles.append("Track/hold")
-    t.result = "OUT follows IN while IO5 is high and holds when it falls: 4 us to acquire, about 30 mV/s of droop, a few mV of hold step"
-    t.notes = ["LF398 on +-5 V (its minimum supply: inputs within +-1.5 V).  1 nF C0G: acquisition about 4 us, droop about 30 mV/s.",
-               "Measure the acquisition time, the droop, the pedestal (the hold step) against IN, the feedthrough of a sine while",
-               "holding, and the aperture delay against the FPGA's edge on IO5."]
+    t.result = "OUT follows IN while IO5 is high and holds when it falls: about 0.5 us to acquire to 0.1 % (tau about 70 ns), a droop of the switch's leakage over 1 nF (1 mV/ms for each nA), a small hold step"
+    t.notes = ["A switch (CD74HC4053), 1 nF C0G and an OPA810 follower.  tau = (25 ohm of source + about 45 of switch) x 1 nF: 70 ns.",
+               "Droop: 1 mV/ms for each nA the switch leaks (0.1 uA at most: 100 mV/ms).  Hold step: the charge the gate pushes into",
+               "1 nF as the switch opens (1 mV for each pC).  Measure the acquisition time, the droop (warm the chip and watch it",
+               "grow), the hold step against IN, a sine's feedthrough while holding, the aperture delay against IO5's edge."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -706,35 +792,46 @@ def tile_c10():
 
 # ----------------------------------------------------------------------------------------------------------- c11 --
 def tile_c11():
-    """A 555 as a VCO: the TLC555 (CMOS) astable from the switched 5 V, 1 k and 10 k with 10 nF C0G (about 6.9 kHz); CV
-    (a DAC, terminated) into the control pin through 2.2 k moves the thresholds and the frequency; OUT through 3.9 k /
-    1 k (about 1 V, read at high impedance).  SOIC-8 at rot 0 (GND, TRIG, OUT, RESET down its left at 11.725; VDD,
+    """A 555 as a VCO: the TLC555 (CMOS) astable from the switched 5 V, 1 k and 10 k with 10 nF C0G (about 6.8 kHz); CV
+    moves the thresholds and the frequency; OUT through 3.9 k / 1 k (about 1 V, read at high impedance).
+    CV: 10 k from the control pin to the supply and 20 k from it to the CV jack, whose own 1 k to ground makes an open jack 0 V.
+    Two to one, so at 0 V the pin sits at the 2/3 of the supply where the chip itself would put it, and the chip's own
+    divider (about 48 k in parallel, TI's Figure 5-4; it varies by a tenth with temperature) moves nothing.  The upper threshold Vc then
+    follows CV by 0.28 V per volt, tH = 11 k x 10 nF x ln((VS - Vc / 2) / (VS - Vc)), tL = 10 k x 10 nF x ln 2:
+        CV      -2 V    -1 V    0 V (or open)   +1 V    +2 V        (the open voltage of a 50 ohm source)
+        Vc      2.78    3.06    3.34            3.61    3.89 V
+        OUT     8.1     7.5     6.8 (6.7)       6.2     5.5 kHz
+    (Rev A: 51 ohm on the jack and 2.2 k to the pin held it at 0.15 V with CV at 0 or open, below the 1 V under which TI
+    warns of glitches, so the tile ran at 14 kHz or not at all.)  SOIC-8 at rot 0 (GND, TRIG, OUT, RESET down its left at 11.725; VDD,
     DISCH, THRES, CONT down its right at 16.675) in the top-right quarter; the timing chain (1 k, 10 k, 10 nF) standing
     down the right edge, TRIG to THRES under the body; RESET to a via under the body and on the back to VS, which comes
     up the right edge round the jack's legs; OUT down the left to its divider and along the middle to the jack; CV on the
-    back from beside its jack to the 2.2 k standing under CONT."""
+    back from beside its jack to the 20 k standing under CONT, the 10 k lying beside it."""
     t = Tile("c11", "555", [(3, 0)], supply="+5 V", subtitle="TLC555", sections=["Trading speed for bits"])
-    t.jack("TL", "CV", "CV", "in", "±1 V", silk="CV 50R")
+    t.jack("TL", "CV", "CV", "in", "±2 V", silk="CV 1K")
     t.jack("BR", "OUT", "OJ", "out", "", silk="OUT /4.9")
     power_header(t)
     W = 0.25
     u = t.add("U", "TLC555", "TLC555", 14.2, 5.2, 0, {"1": "GND", "2": "TT", "3": "O5", "4": "VS", "5": "CT", "6": "TT", "7": "DS", "8": "VS"},
               hide_value=False, label=None)
-    rt = t.add("R", "R0402 51R", "51", 8.9, 5.5, 90, {"1": "GND", "2": "CV"}, label=None)                  # pad 2 up, on the line
-    rcv = t.add("R", "R0402 2.2k", "2.2k", 16.7, 8.9, 90, {"1": "CV", "2": "CT"}, label=None)              # pad 2 up, under CONT
+    rt = t.add("R", "R0402 1k", "1k", 8.9, 5.5, 90, {"1": "GND", "2": "CV"}, label=None)                   # pad 2 up, on the line; an open CV is 0 V
+    rcv = t.add("R", "R0402 20k", "20k", 16.7, 8.9, 90, {"1": "CV", "2": "CT"}, label=None)                # pad 2 up, under CONT
+    rup = t.add("R", "R0402 10k", "10k", 15.0, 8.5, 0, {"1": "VS", "2": "CT"}, label=None)                # half of the 20 k: 2/3 VS at CV = 0
     ra = t.add("R", "R0402 1k", "1k", 18.75, 3.93, 90, {"1": "DS", "2": "VS"}, label=None)                 # pad 2 up
     rb = t.add("R", "R0402 10k", "10k", 18.75, 5.8, 90, {"1": "TT", "2": "DS"}, label=None)                # pad 2 up
     ct = t.add("C", "C0603 10nF", "10n", 18.75, 8.3, 270, {"1": "TT", "2": "GND"}, label=None)             # pad 1 up
     cv = t.add("C", "C0402 100nF", "100n", 18.85, 2.5, 0, {"1": "GND", "2": "VS"}, label=None)
     ro1 = t.add("R", "R0402 3.9k", "3.9k", 11.6, 9.2, 0, {"1": "O5", "2": "OJ"}, label=None)
     ro2 = t.add("R", "R0402 1k", "1k", 14.0, 10.1, 90, {"1": "GND", "2": "OJ"}, label=None)                # pad 2 up
-    # CV: right from the jack to a via (the termination hanging from the line), on the back to the 2.2 k under CONT
+    # CV: right from the jack to a via (the termination hanging from the line), on the back to the 20 k under CONT
     t.wire("CV", [("J%d01" % t.idx, "1"), (9.9, 4.75)])
     t.wire("CV", [(8.9, 4.75), (rt, "2")])
     t.gnd_stub(rt, "1", (8.9, 7.0), sym=(0, 0))
     t.wire("CV", [(9.9, 4.75), (9.6, 5.05), (9.6, 10.4), (16.7, 10.4)], layer="B.Cu", silk=False, width=W)
     t.wire("CV", [(16.7, 10.4), (rcv, "1")], width=W)
     t.wire("CT", [(rcv, "2"), (u, "5")], width=W)
+    t.wire("CT", [(rup, "2"), (rcv, "2")], width=W)
+    t.wire("VS", [(13.3, 7.105), (13.3, 8.0), (rup, "1")], width=W, silk=False)
     # the timing chain down the right edge; TRIG to THRES under the body
     t.wire("VS", [(u, "8"), (ra, "2")], width=W)
     t.wire("DS", [(u, "7"), (ra, "1")], width=W)
@@ -758,11 +855,13 @@ def tile_c11():
     t.wire("OJ", [(ro1, "2"), (14.0, 9.2), (ro2, "2")], width=W)
     t.wire("OJ", [(14.0, 9.2), (15.25, 9.2), ("J%d02" % t.idx, "1")])
     t.gnd_stub(ro2, "1", (14.0, 11.6), sym=(0, 0))
+    t.text(10.7, 14.7, "HIGH-Z", 0.8, 0.15, "center", angle=90)          # OUT's
     t.text(6.0, 10.6, "c11", 1.2, 0.24, "center")
     t.titles.append("555 VCO")
-    t.result = "a square near 6.9 kHz on OUT (5 V divided to about 1 V); CV moves it: up as CV falls, down as it rises"
-    t.notes = ["TLC555 astable: f = 1.44 / ((1 k + 2 x 10 k) x 10 nF), the capacitor between 1/3 and 2/3 of the supply.  CV pulls the",
-               "upper threshold through 2.2 k: a voltage-to-frequency converter.  Count OUT's cycles in the FPGA and you have an ADC."]
+    t.result = "a square of 6.8 kHz on OUT with CV open or at 0 V (5 V divided to about 1 V); CV moves it: 8.1 kHz at -2 V, 5.5 kHz at +2 V"
+    t.notes = ["TLC555 astable: f = 1.44 / ((1 k + 2 x 10 k) x 10 nF), the capacitor between 1/3 and 2/3 of the supply.  CV moves the",
+               "upper threshold (10 k to the supply, 20 k to CV: 0.28 V for each volt) and the lower one, its half: a voltage-to-frequency",
+               "converter, about -0.65 kHz per volt.  Count OUT's cycles in the FPGA and you have an ADC."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 
@@ -1007,16 +1106,19 @@ HOLES = []
 FEET = [(5.0, 5.0), (95.0, 5.0), (95.0, 95.0), (5.0, 85.0)]
 SLOTS = []
 # the rails on L3: +5 V under the whole board; -5 V in the gutter under row 0, down the left margin and along the bottom
-# margin; +3.3 V in the gutters under rows 1 and 2, joined down the right margin below c1's USB-C
+# margin; +3.3 V in the gutter under row 1 (from c1) and from it down to c8 and to c7; c6's V3 (its switched 3.3 V) under c6
 RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               # -5 V in the gutter under row 0 (c5 below, c6 above, c1's inverter), down the left margin and along the bottom
               # margin (c7, c9, c12)
               ("-5V", [(1.0, 27.75), (93.6, 27.75), (93.6, 29.25), (6.5, 29.25), (6.5, 93.0), (93.0, 93.0), (93.0, 94.5), (1.0, 94.5)], 1),
               # +3.3 V in the gutter under row 1 from c6's left edge to c1 (its LDO), down the gutter between columns 0 and 1 and
-              # along the gutter under row 2 to c8's header: +5 V keeps a way from row 1 to row 2 under c10 and round the right
-              # margin, and from row 2 to row 3 right of column 0
-              ("+3V3", [(27.75, 49.25), (92.75, 49.25), (92.75, 50.75), (29.25, 50.75), (29.25, 72.25), (7.0, 72.25), (7.0, 70.75),
-                        (27.75, 70.75)], 1)]
+              # along the gutter under row 2 to c8's header, and down the gutter between columns 2 and 3 to the one above c7: +5 V
+              # keeps a way from row 1 to row 2 under c10 and round the right margin, and from row 2 to row 3 between columns 0
+              # and 3 and right of c7's strip.  c5 takes it from the strip by a track on the back (tile_c5)
+              ("+3V3", [(27.75, 49.25), (92.75, 49.25), (92.75, 50.75), (72.25, 50.75), (72.25, 70.75), (88.0, 70.75), (88.0, 72.25),
+                        (70.75, 72.25), (70.75, 50.75), (29.25, 50.75), (29.25, 72.25), (7.0, 72.25), (7.0, 70.75), (27.75, 70.75)], 1),
+              # c6's V3, the 3.3 V its slide switch turns on, under everything that uses it; +5 V passes above it (4 mm) and left of it
+              ("/c6_V3", 41.75, 33.55, 70.75, 48.15, 1)]
 BACK_WIRES = []
 BACK_TEXT_X = 50.0
 QR_AT = (46.0, 20.5)                            # in c5's left cell: no through-hole pad within reach
@@ -1028,24 +1130,26 @@ FRONT_TEXT = []
 PMOD_HOST = "the bottom margin under c9"
 PMOD_NAMES = {"/PMOD1": "c6's clock (about 1 MHz, to the register)", "/PMOD2": "c8's BIT (high: IN above DAC)",
               "/PMOD3": "c4's clock (100 x the corner)", "/PMOD4": "c5's phi1 (IN onto the capacitor)",
-              "/PMOD5": "c7's LOGIC (high: track, low: hold)", "/PMOD6": "c3's clock (the pump runs at half of it)",
-              "/PMOD7": "c6's bit (the modulator's output)", "/PMOD8": "c5's phi2 (the capacitor into the summing node)"}
+              "/PMOD5": "c7's switch (high: track, low: hold)", "/PMOD6": "c3's clock (the pump runs at half of it)",
+              "/PMOD7": "c6's bit (the modulator's output, through 1 k: an input of the host)", "/PMOD8": "c5's phi2 (the capacitor into the summing node)"}
 HANDBOOK_INTRO = [
     "Twelve tiles on sixteen 20 mm cells, four layers.  c1 takes 5 V from its USB-C and makes -5 V (200 mA) and 3.3 V, as",
     "AMOD-A's a1 does; every other tile has a slide switch along its left edge (slider up: on).  Seven tiles take a clock,",
     "a phase or a control from the FPGA, or hand it a bit, on the Pmod plug in the bottom margin under c9, so plug in both",
     "the USB-C and the host's Pmod (rev A: ECP5-2ADC-2DAC rev A only, its sockets non-standard as this plug is).  A tile's input is its top-left jack and its output its bottom-right jack.  A port's",
-    "name is in capitals on its tile's frame; an input that is not 50 ohm says its impedance (IN 10K, DAC 20K) and an",
-    "output read through a divider its ratio (OUT /5.7): read those at high impedance.  The back of each tile says what",
-    "to know while cabling it."]
+    "name is in capitals on its tile's frame; an input that is not 50 ohm says its impedance (IN 10K, DAC 20K, CV 1K) and an",
+    "output read through a divider its ratio and HIGH-Z (OUT /5.7 HIGH-Z): 50 ohm there would load the divider.  The back",
+    "of each tile says what to know while cabling it.  100 k holds each control line that drives a tile low while the host's",
+    "pins float: c5's and c7's switches then rest and the clocks stand still."]
 HANDBOOK_SECTIONS = [
     ["## The tiles together", "",
      "1. **Power** (Regulators).  c2's buck makes 3.6 V at 1.5 MHz and its LDO 3.3 V from it; c2's own electronic load",
      "   draws 100 mA per volt on LOAD, so a DAC step is a load step.  TRIM moves the buck from 2.2 to 5 V and pushes the",
-     "   LDO into dropout.  c3's charge pump makes -5 V the way c1's LM2776 does, but at the FPGA's clock.",
+     "   LDO into dropout (switch c2 on before TRIM goes below 0 V, and keep LOAD at 1 V or less).  c3's charge pump makes -5 V the way c1's LM2776 does, but at the FPGA's clock.",
      "2. **Switched capacitors.**  One law three times: c5's capacitor is a resistor of 1 / (f C), c4's filter is a ladder",
      "   of such resistors whose corner follows the clock, and c3's output resistance is 1 / (f C) again.",
-     "3. **Trading speed for bits.**  c7 samples, c8 compares against the host's DAC (a successive-approximation ADC in",
+     "   c5 has both signs: phases that take turns integrate IN upwards, the same phase on both lines integrates it downwards.",
+     "3. **Trading speed for bits.**  c7 samples (a switch, a capacitor and a follower), c8 compares against the host's DAC (a successive-approximation ADC in",
      "   gateware), c6 modulates (second order: its noise rises at 40 dB per decade against AMOD-A's a6's 20) and c11",
      "   turns a voltage into a frequency (count it and it is an ADC).",
      "4. **Transistors.**  c9's differential pair (tanh, and a triangle into a sine), c10's common emitter against its",
@@ -1059,13 +1163,13 @@ import backplots as BP
 BACK = {
     "c1": ["USB-C 5 V only", "+5 V 1.5 A", "-5 V 200 mA", "+3.3 V 300 mA"],
     "c4": ["CLK on IO3", "fc = fCLK / 100", "to 15 kHz", "IN +-1 V"],
-    "c5": ["phases IO4, IO8", "R = 1 / f C", "C = 1 nF", "IN +-1 V"],
-    "c6": ["IN +-1.5 V max", "CLK IO1, BIT IO7", "needs gateware", "INT1, INT2 / 4"],
-    "c2": ["buck 3.6 V 1.5 MHz", "LDO 3.3 V", "LOAD 100 mA/V,", "1 V max", "TRIM +-2 V"],
+    "c5": ["phases IO4, IO8", "in turns: +", "together: -", "R = 1 / f C", "C = 1 nF", "IN +-1 V"],
+    "c6": ["IN +-1.5 V max", "CLK IO1, BIT IO7", "needs gateware", "INT1, INT2 / 4", "at high-Z"],
+    "c2": ["buck 3.6 V 1.5 MHz", "LDO 3.3 V", "LOAD 100 mA/V,", "1 V max", "TRIM +-2 V,", "switch on first"],
     "c3": ["IO6 clocks it", "OUT about -5 V", "R = 1 / f C"],
-    "c7": ["IO5 high: track", "IO5 low: hold", "IN +-1 V", "droop 30 mV/s"],
+    "c7": ["IO5 high: track", "IO5 low: hold", "IN +-2 V", "tau 70 ns", "1 nA: 1 mV/ms"],
     "c10": ["jumper on: CE", "off: cascode", "IN +-50 mV"],
-    "c11": ["OUT 6.9 kHz", "CV +-1 V", "moves it"],
+    "c11": ["CV open, 0 V:", "6.8 kHz", "-2 V: 8.1 kHz", "+2 V: 5.5 kHz"],
     "c12": ["OUT = |IN|", "DC to 100 kHz", "IN +-1 V"],
     "c8": ["BIT on IO2", "high: IN > DAC", "SAR in gateware"],
     "c9": ["IN+, IN- +-0.2 V", "linear +-25 mV", "OUT +-1 V"],
