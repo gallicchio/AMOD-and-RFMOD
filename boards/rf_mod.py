@@ -1,4 +1,4 @@
-"""RF-MOD: 915 MHz and 2.4 GHz, rev A.  Four layers: L1 the parts, the drawn wires and, on the RF tiles, a ground pour
+"""RF-MOD: 915 MHz and 2.4 GHz, rev B.  Four layers: L1 the parts, the drawn wires and, on the RF tiles, a ground pour
 0.25 mm from every 50 ohm line (coplanar waveguide over L2); L2 ground; L3 the rails (+5 V everywhere, +7.8 V in the
 gutter under row 1); L4 ground with the back-side text.  Every jack of an RF tile has a launch void under its centre pin
 (no copper on L2-L4 within 2.2 mm, the top pour 1.9 mm away) and every 50 ohm line a fence of ground vias.
@@ -6,7 +6,7 @@ gutter under row 1); L4 ground with the back-side text.  Every jack of an RF til
 Every tile keeps IN at the top-left slot and takes OUT at the bottom-right slot (not top-right as the AMOD boards do):
 the jacks then form a checkerboard whose closest pair is 14.85 mm apart instead of 10.5, room for fingers and a wrench.
 
-Rev A builds what JLCPCB had in stock on 2026-10-25: a diode-ring mixer (r1, in the splitter's place since Prompt 15), the two filters (r2, r4), the QPL9547 LNA (r5)
+It builds what JLCPCB had in stock (read 2026-10-25, again 2026-12-30): a diode-ring mixer (r1, in the splitter's place since Prompt 15), the two filters (r2, r4), the QPL9547 LNA (r5)
 and a GALI-84+ gain block (r12), the power and reference tile (r9), two ADL5350 mixers (r7, r8), a MAX2871 synthesizer
 (r10, which carries the Pmod plug) and the TRF3722 quadrature transmitter (r13: Jason's "Yes. Add that tile.", Prompt 13).
 The printed antennas, the RFX2401C front end and the LTC5510 mixers stayed out.
@@ -945,7 +945,7 @@ HANDBOOK_INTRO = [
     "Ten tiles on sixteen 20 mm cells, four layers, USB-C power on r9.  Every tile's input is its top-left jack and its output its",
     "bottom-right jack, so neighbouring jacks are at least 14.85 mm apart.  Every 50 ohm line is coplanar waveguide (0.29 mm on",
     "0.21 mm of prepreg over ground, 0.25 mm gaps, a via fence) and every jack's centre pin has no plane under it.  The powered",
-    "tiles have the AMOD-A slide switch (up: on) and P-FET.  Rev A built what JLCPCB stocked on 2026-10-25: a QPL9547 LNA and a",
+    "tiles have the AMOD-A slide switch (up: on) and P-FET.  The chips are ones JLCPCB stocks: a QPL9547 LNA and a",
     "GALI-84+ gain block, two ADL5350 mixers, a MAX2871 synthesizer and a TRF3722 quadrature transmitter fed by the ECP5 board's",
     "two DACs.  The printed antennas moved off the board (see the end of this handbook)."]
 HANDBOOK_SECTIONS = [

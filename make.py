@@ -110,6 +110,8 @@ def stage_pcb(stem):
 
 def stage_out(stem):
     banner("manufacturing outputs: " + stem)
+    if "PINS PASSED" not in sys_py("check_pins.py", stem):      # supplies, references and grounds against the data sheets; inputs left floating
+        raise Fail("a pin is outside its data sheet's range, or an amplifier's input floats (scripts/check_pins.py)")
     sys_py("gen_outputs.py", stem)
     out = sys_py("check_outputs.py", stem)
     if "ALL FAB CHECKS PASSED" not in out:

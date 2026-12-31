@@ -2,7 +2,7 @@
 """Do the tile boards go into the hosts we name?  Puts each board's plug into each host's socket, contact by contact, from the
 pads' places in both KiCad files, and compares the nets that meet.  README.md's table "Plugging things together" is this script's result.
 
-    python3 scripts/check_mating.py             every tile board, rev B and rev A, against every host found beside this repository
+    python3 scripts/check_mating.py             every tile board, and the one rev A board with a plug (AMOD-A), against every host found beside this repository
     python3 scripts/check_mating.py -v amod_a   and list the twelve contacts
 
 check_pmod.py asks whether our plug follows the specification; this one does not know the specification at all, so the two can

@@ -10052,7 +10052,7 @@
    "notes": [
     "PAM8302A: 1 u couples SPEAKER IN to IN+ (IN- grounded through 1 u), the one-bit DAC on Pmod IO2 arrives through 10 k",
     "into 10 n (1.6 kHz) and 1 u at the same node.  A 50 ohm source on SPEAKER IN shorts it: leave the jack open for IO2.  SD high: on with the tile (pin 2 is NC).  The electret (pin 1 is the",
-    "+ side, 2.2 k from VS) through 1 u into an OPA810 at x100: a few hundred millivolts for speech."
+    "+ side, 2.2 k from VS) through 1 u (100 k to ground) into an OPA810 at x100: a few hundred millivolts for speech."
    ],
    "top_pour": false,
    "fine": false,
@@ -10317,6 +10317,20 @@
      "hide_value": false
     },
     {
+     "ref": "R1203",
+     "key": "R0402 100k",
+     "value": "100k",
+     "x": 30.8,
+     "y": 6.4,
+     "rot": 270,
+     "pins": {
+      "1": "/a12_IN",
+      "2": "GND"
+     },
+     "label": null,
+     "hide_value": false
+    },
+    {
      "ref": "U1202",
      "key": "OPA810",
      "value": "OPA810",
@@ -10348,7 +10362,7 @@
      "hide_value": false
     },
     {
-     "ref": "R1203",
+     "ref": "R1204",
      "key": "R0603 10k",
      "value": "10k",
      "x": 34.1,
@@ -10362,7 +10376,7 @@
      "hide_value": false
     },
     {
-     "ref": "R1204",
+     "ref": "R1205",
      "key": "R0603 49.9R",
      "value": "49.9",
      "x": 36.75,
@@ -10389,7 +10403,7 @@
      "hide_value": false
     },
     {
-     "ref": "R1205",
+     "ref": "R1206",
      "key": "R0603 100R",
      "value": "100R",
      "x": 31.8,
@@ -10793,6 +10807,27 @@
      false
     ],
     [
+     "/a12_IN",
+     [
+      [
+       32.75,
+       4.75
+      ],
+      [
+       30.8,
+       4.75
+      ],
+      [
+       "R1203",
+       "1"
+      ]
+     ],
+     0.35,
+     "F.Cu",
+     true,
+     false
+    ],
+    [
      "/a12_MICP",
      [
       [
@@ -11044,7 +11079,7 @@
        10.5
       ],
       [
-       "R1203",
+       "R1204",
        "2"
       ]
      ],
@@ -11065,7 +11100,7 @@
        5.76
       ],
       [
-       "R1204",
+       "R1205",
        "1"
       ]
      ],
@@ -11078,7 +11113,7 @@
      "/a12_OUT",
      [
       [
-       "R1204",
+       "R1205",
        "2"
       ],
       [
@@ -11129,7 +11164,7 @@
      "/a12_FB",
      [
       [
-       "R1203",
+       "R1204",
        "1"
       ],
       [
@@ -11158,7 +11193,7 @@
        10.5
       ],
       [
-       "R1205",
+       "R1206",
        "1"
       ]
      ],
@@ -11432,6 +11467,22 @@
     ],
     [
      [
+      "R1203",
+      "2"
+     ],
+     [
+      30.8,
+      7.9
+     ],
+     [
+      0,
+      0
+     ],
+     null,
+     false
+    ],
+    [
+     [
       "C1208",
       "1"
      ],
@@ -11454,7 +11505,7 @@
     ],
     [
      [
-      "R1205",
+      "R1206",
       "2"
      ],
      [

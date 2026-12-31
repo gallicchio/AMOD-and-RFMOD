@@ -1,4 +1,4 @@
-"""PhMOD (AMOD-2 until Prompt 17): magnetic resonance, the ionosphere and light, rev A.  The second-level HF board, for the ECP5-2ADC-2DAC board,
+"""PhMOD (AMOD-2 until Prompt 17): magnetic resonance, the ionosphere and light, rev B.  The second-level HF board, for the ECP5-2ADC-2DAC board,
 whose converters sample DC to 30 MHz directly: a 1 W pulse amplifier and a duplexer with a low-noise preamplifier for pulsed
 NMR, a coil driver for gradients and Helmholtz pairs, a two-channel HF receiver front end, VLF loop amplifiers, a 50 ohm
 reflection bridge for complex S11, coupled and parametric resonators, a switched noise source and a laser driver with an RF

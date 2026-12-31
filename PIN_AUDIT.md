@@ -1,4 +1,16 @@
-# Pin audit: AMOD and RF-MOD, rev A (2026-11-16)
+# Pin audit: AMOD and RF-MOD
+
+**Rev B (2026-12-30): `python3 scripts/check_pins.py` passes on all nine boards**, and the `out` stage of the build runs it.  534 supply, reference and
+ground pins are compared with their data sheets at the worst case of USB power, and 149 lines are followed to the pin they are for.  The tables are in
+[`scripts/pin_audit/`](scripts/pin_audit/), each limit with the data sheet's line.  Seven rows are known and stay: AMOD-A's mixer and IQ-MOD's three
+RF chips fall just short of their data sheets when USB is at its 4.75 V minimum (`KNOWN` in the script says why).
+
+It also looks for an amplifier input that nothing holds at a direct voltage.  Writing that found a fault in rev A that the audit below had passed:
+AMOD-A's microphone amplifier ([REVB.md](bringup/REVB.md) 1.16).
+
+Everything from here on is the audit of **rev A**, as it was written on 2026-11-16.
+
+# Rev A (2026-11-16)
 
 Why: ECP5-2ADC-2DAC rev A lost its USB port to a supply pin fed 1.8 V instead of 3.3 V and a swapped D+/D-, after
 its pin audit and five reviews passed both.  This is the check that `~/OpticsPCBs/CLAUDE_PCB.md` (its top block and

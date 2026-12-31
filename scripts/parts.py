@@ -12,7 +12,7 @@ import re
 
 REV = "B"
 DATE = "2026-12-30"
-STOCK_DATE = "2026-10-25"
+STOCK_DATE = "2026-10-25"                       # the parts new in rev B: 2026-12-30
 URL = "github.com/gallicchio/AMOD-and-RFMOD"
 AUTHORS = "Jason Gallicchio and Claude"
 LIB = "amod"
@@ -238,7 +238,7 @@ PARTS = {
     "ADL5375": dict(value="ADL5375-05", mpn="ADL5375-05ACPZ-R7", lcsc="C579150", jlc_type="extended", process="SMT", stock=652, price=16.4468,
                     footprint="Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm", symbol="amod:ADL5375", match=["ADL5375-05"],
                     desc="ADI I/Q modulator, 0.4-6 GHz, baseband 0.5 V bias, 1 V p-p differential for about 0 dBm, 194 mA at 5 V, LFCSP-24 4 x 4"),
-    "ADL5380": dict(value="ADL5380", mpn="ADL5380ACPZ-R7", lcsc="C579152", jlc_type="extended", process="SMT", stock=14, price=21.6901,
+    "ADL5380": dict(value="ADL5380", mpn="ADL5380ACPZ-R7", lcsc="C579152", jlc_type="extended", process="SMT", stock=1, price=21.6901,
                     footprint="Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm", symbol="amod:ADL5380", match=["ADL5380"],
                     stock_exception="14 in stock on 2026-10-25: Jason accepted it (\"14 and 21 in stock isn't great, but I would not consider that level too low to proceed\", Prompt 13); 1 left on 2026-12-30: pre-order it (JLCPCB global sourcing) before the boards",
                     desc="ADI I/Q demodulator, 0.4-6 GHz, 390 MHz of baseband, about 7 dB of voltage gain, 245 mA at 5 V, LFCSP-24 4 x 4"),

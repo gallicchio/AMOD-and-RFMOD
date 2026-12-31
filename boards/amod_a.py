@@ -751,7 +751,8 @@ def tile_a12():
     which JLCPCB's placement preview showed, Prompt 22) driving a speaker on the screw terminal in the right cell's top-left; its input
     is SPEAKER IN through 1 u and the one-bit stream from Pmod IO2 through 10 k into 10 n and another 1 u (rev A had no
     capacitor there: a line held high or low put DC into an input that biases itself at VDD / 2).  Right: an electret in the
-    1 x 2 socket (2.2 k bias from VS), 1 u into the a2 geometry at x100 and out to MIC OUT.  +-5 V (the op amp; the
+    1 x 2 socket (2.2 k bias from VS), 1 u and 100 k to ground (1.6 Hz) into the a2 geometry at x100 and out to MIC OUT.  Rev A had
+    no resistor there: nothing held +IN at 0 V, so it went up with the microphone's supply and MIC OUT stayed at the rail.  +-5 V (the op amp; the
     class-D runs on the switched +5 V).  No 3.5 mm jack: the one-bit stream is heard on the speaker."""
     t = Tile("a12", "audio", [(2, 3), (3, 3)], supply="+-5 V", sections=["ADC samples to Python", "MSK and GMSK"])
     idx = t.idx
@@ -803,6 +804,9 @@ def tile_a12():
     mic = t.add("J", "HDR2", "MIC", 23.6, 17.0, 90, {"1": "MICP", "2": "GND"}, hide_value=True)             # pins at x 23.6, 26.14
     rb = t.add("R", "R0805 2.2k", "2.2k", 29.0, 16.6, 90, {"1": "VS", "2": "MICP"}, label=None)            # pad 1 down
     cc = t.add("C", "C0603 1uF", "1u", 31.5, 2.4, 0, {"1": "MICP", "2": "IN"}, label=None)
+    rin = t.add("R", "R0402 100k", "100k", 30.8, 6.4, 270, {"1": "IN", "2": "GND"}, label=None)            # pad 1 up, as a5's
+    t.wire("IN", [(32.75, 4.75), (30.8, 4.75), (rin, "1")])
+    t.gnd_stub(rin, "2", (30.8, 7.9), sym=(0, 0))
     t.wire("MICP", [(mic, "1"), (23.6, 15.0), (29.0, 15.0), (rb, "2")])
     t.wire("MICP", [(rb, "2"), (29.9, 15.65)])
     t.via("MICP", 29.9, 15.65)
@@ -816,7 +820,7 @@ def tile_a12():
     t.result = "a speaker on SPK follows SPEAKER IN (2.5 W into 4 ohm) or the one-bit stream on Pmod IO2 (10 k / 10 n); MIC OUT is the electret x100"
     t.notes = ["PAM8302A: 1 u couples SPEAKER IN to IN+ (IN- grounded through 1 u), the one-bit DAC on Pmod IO2 arrives through 10 k",
                "into 10 n (1.6 kHz) and 1 u at the same node.  A 50 ohm source on SPEAKER IN shorts it: leave the jack open for IO2.  SD high: on with the tile (pin 2 is NC).  The electret (pin 1 is the",
-               "+ side, 2.2 k from VS) through 1 u into an OPA810 at x100: a few hundred millivolts for speech."]
+               "+ side, 2.2 k from VS) through 1 u (100 k to ground) into an OPA810 at x100: a few hundred millivolts for speech."]
     t.sch_draw = lambda ctx, tt: ctx.netlist_block(tt)
     return t
 

@@ -1,4 +1,4 @@
-"""IQ-MOD: a coherent I/Q transceiver and microwave physics, rev A.  The second-level RF board, for the ECP5-2ADC-2DAC
+"""IQ-MOD: a coherent I/Q transceiver and microwave physics, rev B.  The second-level RF board, for the ECP5-2ADC-2DAC
 board: its two DACs drive the I/Q modulator, its two ADCs read the I/Q demodulator, and one synthesizer's two complementary
 outputs are the LOs of both, so the transmitter and the receiver share one phase.  Around them a dual directional coupler, a
 low-noise amplifier, a log detector, an absorptive switch, a switched noise source, a GNSS front end and a loop for NV centres'
@@ -6,7 +6,7 @@ magnetic resonance.
 
 Four layers as RF-MOD: L1 the parts, the drawn wires and a ground pour 0.25 mm from every 50 ohm line; L2 ground; L3 the
 rails (+5 V everywhere, -5 V in the gutter under row 1 and under q10, the synthesizer's 3.3 V island); L4 ground with the
-back-side text.  Every jack sits at a cell's top-left or bottom-right corner (the checkerboard of rev A, Prompt 12).
+back-side text.  Every jack sits at a cell's top-left or bottom-right corner (the checkerboard of Prompt 12).
 
 Designed for Prompt 13 ("work on the 2nd version of each board, filling them with whatever would make the most interesting
 RF (physics and communications) tutorials"; "the second-level boards will almost certainly only be used with the 2DAC+2ADC
