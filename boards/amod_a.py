@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, os.path.join(HERE, "..", "sim"))
 import tiles as T
-from tiles import Tile, LINE_Y, LOOP_Y, NAME_Y, PAD, power_header, HDR_VS
+from tiles import Tile, LINE_Y, LOOP_Y, NAME_Y, PAD, power_header, HDR_VS, pmod_plug
 import geometry as G
 
 STEM = "amod_a"
@@ -407,8 +407,6 @@ def tile_a6():
     # the bit: over the top to the loop under the (absent) OUT jack and to the Pmod via below it
     tp = t.loop("/PMOD7", 18.1, 12.9, 90, "BIT", label_at=(0.8, 2.9, "right", 0.8))
     t.wire("/PMOD7", [(u, "5"), (12.8, 12.5), (12.8, 10.1), (18.1, 10.1), (tp, "1")])
-    t.wire("/PMOD7", [(tp, "1"), (18.1, 16.5)], silk=False)
-    t.via("/PMOD7", 18.1, 16.5)
     t.legend()
     t.result = "a one-bit stream on Pmod IO7 whose density follows IN; the FPGA closes the loop through Pmod IO8 (the handbook's gateware)"
     t.notes = ["First-order delta-sigma: the comparator decides, the FPGA registers the bit and feeds it back through 10 k into the",
@@ -518,19 +516,7 @@ def tile_a11():
     # gaps on the front with 0.2 mm tracks (pads 1, 3) or along the bottom edge (pads 5, 7)
     # the plug two columns left of where the feeds were first laid, so they meet pads 5-11 (the IO columns) and ground and
     # 3.3 V sit on pads 1-4 at the left: JLCPCB's numbering of this part runs the other way from KiCad's (see pmod_plug)
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, {"5": "/PMOD8", "7": "/PMOD7", "9": "/PMOD6", "6": "/PMOD4", "8": "/PMOD3",
-                                                      "10": "/PMOD2", "3": "GND", "4": "GND", "1": "/PMOD_VCC", "2": "/PMOD_VCC"}, hide_value=True)
-    t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], silk=False)
-    t.wire("/PMOD4", [(11.6, 9.25), (11.6, 20.1), (1.7, 20.1), (pm, "6")], layer="B.Cu", silk=False)
-    t.wire("/PMOD3", [(10.6, 8.3), (12.3, 8.3), (12.3, 20.75), (4.24, 20.75), (pm, "8")], layer="B.Cu", silk=False)
-    t.via("/PMOD8", 14.05, 20.2)
-    t.wire("/PMOD8", [(14.05, 20.2), (2.97, 20.2), (2.97, 24.75), (pm, "5")], width=0.2, silk=False)
-    t.via("/PMOD7", 14.75, 20.85)
-    t.wire("/PMOD7", [(14.75, 20.85), (5.51, 20.85), (5.51, 24.75), (pm, "7")], width=0.2, silk=False)
-    t.via("/PMOD6", 16.55, 25.75)
-    t.wire("/PMOD6", [(16.55, 25.75), (16.55, 27.15), (6.78, 27.15), (pm, "9")], width=0.2, silk=False)
-    t.via("/PMOD2", 44.25, 21.5)                                                                          # board (52.0, 93.75)
-    t.wire("/PMOD2", [(44.25, 21.5), (6.78, 21.5), (pm, "10")], width=0.2, silk=False)
+    pmod_plug(t, (2, 3, 4, 6, 7, 8))
     t.result = "a 40 kHz burst from Pmod IO4/IO3 leaves the TX transducer; its echo arrives x100 on RX OUT (hold a reflector over the board)"
     t.notes = ["Drive IN1/IN2 (Pmod IO4, IO3) in antiphase at 40 kHz for 8-20 cycles: the bridge puts 10 V peak to peak across the TX",
                "transducer.  The RX transducer's 10 nF / 3.9 k high-pass (4 kHz) feeds an OPA810 at x100 (1.4 MHz: the transducer's",
@@ -768,8 +754,6 @@ def tile_a12():
     t.gnd_stub(cdac, "2", (16.1, 7.45), sym=(0, 0))
     t.via("/PMOD2", 18.775, 3.9)
     t.wire("/PMOD2", [(rdac, "2"), (18.775, 3.9)])
-    t.wire("/PMOD2", [(18.775, 3.9), (22.0, 3.9), (22.0, 20.5), (1.25, 20.5), (1.25, 21.5)], layer="B.Cu", silk=False)
-    t.via("/PMOD2", 1.25, 21.5)                                                                           # board (52.0, 93.75)
     t.wire("INM", [(cm, "1"), (9.325, 10.725), (pa, "4")])
     t.gnd_stub(cm, "2", (6.6, 13.4), sym=(0, 0))
     t.via("VS", 12.85, 9.6)                                     # vias clear of the pads: a hole in a pad drinks its solder
@@ -833,16 +817,13 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               ("+3V3", 7.0, 49.25, 93.0, 50.75, 1)]
 # the Pmod lines on the back, board mm: from a tile's via to the via a11 declares by the plug; a11's own two run inside
 # its tile.  Down the back of a9 and a11 at x 21.8 ... 24.3 (left of a9's LO jack and a11's RX socket), kept free there.
-BACK_WIRES = [("/PMOD8", [(14.25, 39.75), (14.25, 48.9), (21.8, 48.9), (21.8, 92.45)]),
-              ("/PMOD7", [(25.85, 45.75), (25.85, 48.3), (22.5, 48.3), (22.5, 93.1)]),
-              ("/PMOD6", [(62.112, 30.65), (70.05, 30.65), (70.05, 50.0), (49.7, 50.0), (49.7, 98.0), (24.3, 98.0)])]
+BACK_WIRES = []
 BACK_TEXT_X = 71.0                # right of the QR code's captions
 QR_AT = (34.65, 84.25)            # under a11's right cell, left of its jack's legs and below the RX socket: 12.2 mm with no hole
 BACK_TEXT = ["AMOD-A: active blocks on USB-C power.  Each tile",
              "has a slide switch (up: on) and SMA jacks: cable",
              "DAC OUT to IN, OUT to ADC IN.  The Pmod plug (left)",
              "takes the FPGA's lines; the handbook has the rest."]
-
 
 
 import backplots as BP

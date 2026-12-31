@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "AMOD-C: power and data conversion")
-		(date "2026-10-25")
-		(rev "A")
+		(date "2026-12-30")
+		(rev "B")
 		(company "Board: Jason Gallicchio and Claude  |  open hardware, CERN-OHL-P-2.0  |  github.com/gallicchio/AMOD-and-RFMOD")
 		(comment 1 "a buck and an LDO under load, a charge pump, switched capacitors, a second-order delta-sigma, sample-and-hold, SAR, transistors, a 555")
 		(comment 2 "Every tile is one circuit with its own SMA jacks; the board's silkscreen draws each tile's wires as they are laid.")
@@ -16430,16 +16430,6 @@
 		)
 		(uuid "187edaba-59fd-5d38-9a9c-3c41b40cfa01")
 	)
-	(label "PMOD2"
-		(at 266.7 462.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "18d1fd42-d77a-5d15-af7c-60660961e4df")
-	)
 	(label "c11_CT"
 		(at 683.26 78.74 180)
 		(effects
@@ -16469,16 +16459,6 @@
 			(justify right)
 		)
 		(uuid "1cc63c42-bd4b-5ef8-b27b-bddafd3f0b16")
-	)
-	(label "PMOD5"
-		(at 248.92 464.82 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "1d117a2e-10f2-510c-8950-b86ef7d4eaf2")
 	)
 	(label "c10_C1"
 		(at 132.08 199.39 0)
@@ -16670,16 +16650,6 @@
 		)
 		(uuid "2f6bd08d-52e2-5f37-9ec9-c7c33f5429fc")
 	)
-	(label "PMOD8"
-		(at 248.92 457.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "30ce5e95-4410-544f-a9f3-39696794abee")
-	)
 	(label "c1_LEDG"
 		(at 675.64 254 180)
 		(effects
@@ -16700,6 +16670,16 @@
 		)
 		(uuid "31337850-b366-5c98-811f-a64f3b29ad2a")
 	)
+	(label "PMOD3"
+		(at 266.7 457.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "31385ff5-0d56-5d69-a24a-f49eee97d099")
+	)
 	(label "c6_S2"
 		(at 424.18 228.6 0)
 		(effects
@@ -16710,16 +16690,6 @@
 		)
 		(uuid "3153ab58-5034-5806-bded-cdb63f8600d7")
 	)
-	(label "PMOD4"
-		(at 266.7 457.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "31c9347e-68ae-55ff-b5ec-be80e72c7082")
-	)
 	(label "c6_VM"
 		(at 363.22 241.3 0)
 		(effects
@@ -16729,16 +16699,6 @@
 			(justify left)
 		)
 		(uuid "32d912de-341d-556a-b0d0-32ae2fb4cb21")
-	)
-	(label "PMOD7"
-		(at 248.92 459.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "32f553c4-2e54-53fd-b6b0-ac73c042d968")
 	)
 	(label "c7_VS"
 		(at 688.34 447.04 0)
@@ -17130,16 +17090,6 @@
 		)
 		(uuid "522d0046-ec35-56b2-bfef-4c46709af886")
 	)
-	(label "PMOD_VCC"
-		(at 266.7 452.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "52bade13-d7ed-52ee-aa58-9b1274c9ee6c")
-	)
 	(label "c12_X"
 		(at 439.42 495.3 180)
 		(effects
@@ -17200,16 +17150,6 @@
 		)
 		(uuid "56734f9e-87f8-5c45-a85a-05d64b3ac2d0")
 	)
-	(label "PMOD6"
-		(at 248.92 462.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "58186685-e5bc-5e73-b0d0-48826467dfc5")
-	)
 	(label "c5_OA"
 		(at 360.68 76.2 0)
 		(effects
@@ -17269,6 +17209,16 @@
 			(justify right)
 		)
 		(uuid "5f0980bd-152e-59d3-a28e-efe8ddc418a3")
+	)
+	(label "PMOD_VCC"
+		(at 266.7 464.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5f90367c-41e0-53be-b73a-335bd9aa2964")
 	)
 	(label "c6_VM"
 		(at 381 241.3 180)
@@ -17690,16 +17640,6 @@
 		)
 		(uuid "7a9012c3-6ef8-56cc-baf0-2144efb92427")
 	)
-	(label "PMOD1"
-		(at 266.7 464.82 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7b24d545-9df6-531c-bb55-215a06bd2975")
-	)
 	(label "c9_INN"
 		(at 81.28 480.06 0)
 		(effects
@@ -17769,6 +17709,16 @@
 			(justify left)
 		)
 		(uuid "7efe5311-ccb7-5fee-9dce-d535d1aff069")
+	)
+	(label "PMOD4"
+		(at 266.7 459.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7f388c12-bf36-56bd-9592-7dfa6b2238b2")
 	)
 	(label "c10_E3"
 		(at 160.02 210.82 0)
@@ -18390,16 +18340,6 @@
 		)
 		(uuid "a98b8c70-aee1-5ed2-993d-1462c7e3297b")
 	)
-	(label "PMOD3"
-		(at 266.7 459.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a9e0677d-1404-507d-b7f0-1ccb451724a5")
-	)
 	(label "c9_TB"
 		(at 182.88 457.2 180)
 		(effects
@@ -18489,6 +18429,16 @@
 			(justify left)
 		)
 		(uuid "aca07980-0c95-5de1-b094-f9adb160a458")
+	)
+	(label "PMOD8"
+		(at 248.92 459.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "acf212ea-102c-5d13-a8b3-6be2e6bdfeb2")
 	)
 	(label "c8_IN"
 		(at 38.1 353.06 180)
@@ -18580,6 +18530,16 @@
 		)
 		(uuid "b382e3fd-7bd7-5a65-a886-9b39974df9f9")
 	)
+	(label "PMOD_VCC"
+		(at 248.92 464.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b47ec7f1-a086-5505-a055-851ab1f7ab1c")
+	)
 	(label "c5_G"
 		(at 248.92 76.2 180)
 		(effects
@@ -18639,6 +18599,16 @@
 			(justify left)
 		)
 		(uuid "b67fd645-4c1e-5a4b-8d38-4a1daa86a6eb")
+	)
+	(label "PMOD6"
+		(at 248.92 454.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b6f1047c-30a3-5ca9-ac22-2d28c233f0dc")
 	)
 	(label "c1_CC1"
 		(at 622.3 228.6 0)
@@ -18769,6 +18739,16 @@
 			(justify left)
 		)
 		(uuid "bfc608c8-127e-51ba-aafc-96c5218166d7")
+	)
+	(label "PMOD1"
+		(at 266.7 452.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c058c544-0968-5c85-9039-63183d997b3a")
 	)
 	(label "c12_OB"
 		(at 464.82 520.7 0)
@@ -19320,6 +19300,16 @@
 		)
 		(uuid "e4196828-0381-5c7d-b3ed-52229895ee94")
 	)
+	(label "PMOD2"
+		(at 266.7 454.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e426886e-1a95-5536-a5d8-e64188a1eae6")
+	)
 	(label "c12_OA"
 		(at 510.54 457.2 0)
 		(effects
@@ -19460,6 +19450,16 @@
 		)
 		(uuid "f3550f7b-f50b-5398-b969-7c70c82096e9")
 	)
+	(label "PMOD5"
+		(at 248.92 452.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f37f122b-aa1b-5e89-848c-20c908431d30")
+	)
 	(label "c3_CM"
 		(at 744.22 337.82 0)
 		(effects
@@ -19510,6 +19510,16 @@
 		)
 		(uuid "f77718d9-7d61-5fe2-a706-f55c7bf61c10")
 	)
+	(label "PMOD7"
+		(at 248.92 457.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f893d174-691c-5308-9360-48eeb9533ce5")
+	)
 	(label "c8_A"
 		(at 109.22 327.66 180)
 		(effects
@@ -19519,16 +19529,6 @@
 			(justify right)
 		)
 		(uuid "f8bcbc43-6896-5f80-a498-3cb124201acc")
-	)
-	(label "PMOD_VCC"
-		(at 248.92 452.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "fc73e6d6-c9da-5875-b71e-70efdbabeca6")
 	)
 	(label "c6_I1"
 		(at 515.62 228.6 0)
@@ -20857,7 +20857,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 248.92 454.66 0)
+		(at 248.92 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20867,7 +20867,7 @@
 		(dnp no)
 		(uuid "08b1dfc1-7bbc-5d6c-998b-1a598b0f2543")
 		(property "Reference" "#PWR9010"
-			(at 248.92 447.04 0)
+			(at 248.92 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20878,7 +20878,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 248.92 462.28 0)
+			(at 248.92 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20889,7 +20889,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 248.92 454.66 0)
+			(at 248.92 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20900,7 +20900,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 248.92 454.66 0)
+			(at 248.92 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20911,7 +20911,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 248.92 454.66 0)
+			(at 248.92 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44988,7 +44988,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 266.7 454.66 0)
+		(at 266.7 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -44998,7 +44998,7 @@
 		(dnp no)
 		(uuid "a4a1533f-0e63-56cf-b972-6d8d67bc237a")
 		(property "Reference" "#PWR9011"
-			(at 266.7 447.04 0)
+			(at 266.7 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45009,7 +45009,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 266.7 462.28 0)
+			(at 266.7 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45020,7 +45020,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 266.7 454.66 0)
+			(at 266.7 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45031,7 +45031,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 266.7 454.66 0)
+			(at 266.7 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45042,7 +45042,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 266.7 454.66 0)
+			(at 266.7 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

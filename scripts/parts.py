@@ -10,8 +10,8 @@ returns one merged record for either.
 """
 import re
 
-REV = "A"
-DATE = "2026-10-25"
+REV = "B"
+DATE = "2026-12-30"
 STOCK_DATE = "2026-10-25"
 URL = "github.com/gallicchio/AMOD-and-RFMOD"
 AUTHORS = "Jason Gallicchio and Claude"
@@ -182,7 +182,7 @@ PARTS = {
                  desc="1 x 5 socket: a 40 kHz transducer plugs into pins 1 and 5 (10.16 mm; its leads are 10.0 apart)"),
     "PMOD": dict(value="Pmod", mpn="PZ254R-12-12P", lcsc="C492434", jlc_type="extended", process="THT", stock=4327, price=0.1036,
                  footprint="amod:PinHeader_2x06_P2.54mm_Horizontal_PZ254R-12-12P", symbol="Connector_Generic:Conn_02x06_Odd_Even", match=["PZ254R-12-12P"],
-                 desc="2 x 6 right-angle Pmod plug at the bottom edge: pin k is pad 2k-1, pin k+6 is pad 2k"),
+                 desc="2 x 6 right-angle Pmod plug at the bottom edge, to the Pmod specification: pin k is pad 2k, pin k+6 is pad 2k-1"),
     "BEAD": dict(value="220R bead", mpn="BLM21PG221SN1D", lcsc="C85840", jlc_type="extended", process="SMT", stock=605640, price=0.0346,
                  footprint="Inductor_SMD:L_0805_2012Metric", symbol="Device:FerriteBead", match=["BLM21PG221SN1D"], desc="ferrite bead, 220 ohm at 100 MHz, 2 A"),
     # ---- RF-MOD: the synthesizers, the gain blocks, the filters, the reference and the boost (stock 2026-10-25 08:02) ----
@@ -204,14 +204,14 @@ PARTS = {
     "LTCC2G4": dict(value="2.45 GHz LTCC", mpn="LFB212G45SG8A127", lcsc="C341536", jlc_type="extended", process="SMT", stock=3940, price=0.1858,
                     footprint="amod:Filter_LTCC_2012_LFB212", symbol="amod:LTCC2G4", match=["LFB212G45SG8A127"],
                     desc="2.4-2.5 GHz LTCC band-pass, 1.7 dB loss, 2.0 x 1.25 mm (4 IN, 2 OUT, 1 and 3 ground)"),
-    "LVC1G17": dict(value="74LVC1G17", mpn="SN74LVC1G17DBVR", lcsc="C7836", jlc_type="extended", process="SMT", stock=9560, price=0.1549,
-                    footprint="Package_TO_SOT_SMD:SOT-23-5", symbol="74xGxx:74LVC1G17", match=["SN74LVC1G17DBVR"],
+    "LVC1G17": dict(value="74LVC1G17", mpn="74LVC1G17GV,125", lcsc="C6076", jlc_type="extended", process="SMT", stock=2322, price=0.1898,
+                    footprint="Package_TO_SOT_SMD:SOT-23-5", symbol="74xGxx:74LVC1G17", match=["74LVC1G17GV"],
                     desc="Schmitt buffer, SOT-23-5: the TCXO's output to the REF OUT jack and the reference bus"),
     "SS34": dict(value="SS34", mpn="SS34", lcsc="C8678", jlc_type="basic", process="SMT", stock=3637362, price=0.0351,
                  footprint="Diode_SMD:D_SMA", symbol="Diode:B340", match=["SS34"], desc="3 A 40 V Schottky, SMA: the boost's rectifier (drawn with the B340's symbol, the same pins)"),
     "L22U": dict(value="22uH", mpn="XRNR4030-22uH/M", lcsc="C5289362", jlc_type="extended", process="SMT", stock=1198, price=0.0385,
                  footprint="amod:L_4x4_XRNR4030", symbol="Device:L", match=["XRNR4030-22uH"], desc="22 uH 1.3 A shielded power inductor, 4 x 4 x 3 mm: the boost"),
-    "R2512_22R": dict(value="22R 1W", mpn="25121WJ0220T4E", lcsc="C27258", jlc_type="extended", process="SMT", stock=14728, price=0.0282,
+    "R2512_22R": dict(value="22R 1W", mpn="25121WF220JT4E", lcsc="C118189", jlc_type="extended", process="SMT", stock=35627, price=0.033,
                       footprint="Resistor_SMD:R_2512_6332Metric", symbol="Device:R_US", match=["22Ω", "2512"], desc="the GALI-84+ bias resistor: 0.2 W from 7.8 V"),
     "QPL9547": dict(value="QPL9547", mpn="QPL9547TR7", lcsc="C5367093", jlc_type="extended", process="SMT", stock=5070, price=6.7047,
                     footprint="Package_DFN_QFN:DFN-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm", symbol="amod:QPL9547", match=["QPL9547"],
@@ -219,9 +219,9 @@ PARTS = {
     "TRF3722": dict(value="TRF3722", mpn="TRF3722IRGZR", lcsc="C1850395", jlc_type="extended", process="SMT", stock=2218, price=8.6293,
                     footprint="Package_DFN_QFN:Texas_RGZ0048A_VQFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm", symbol="amod:TRF3722", match=["TRF3722"],
                     desc="TI I/Q modulator with its own PLL and VCO, 400-4200 MHz, baseband 0.25 V common mode, 5 kOhm, 900 MHz; 328 mA at 3.3 V with the LO output off"),
-    "TLV75733": dict(value="TLV75733", mpn="TLV75733PDRVR", lcsc="C2868428", jlc_type="extended", process="SMT", stock=7444, price=0.3748,
-                     footprint="Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", symbol="Regulator_Linear:TLV75733PDRV", match=["TLV75733"],
-                     desc="3.3 V 1 A LDO in the 2 x 2 WSON (OUT 1, GND 3, EN 4, IN 6, pad 7): the TRF3722's 330 mA from 5 V is 0.56 W, +40 C on its pad"),
+    "TLV75733": dict(value="TLV75733", mpn="TLV75533PDRVR", lcsc="C2861750", jlc_type="extended", process="SMT", stock=923, price=0.3283,
+                     footprint="Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", symbol="Regulator_Linear:TLV75733PDRV", match=["TLV75533"],
+                     desc="3.3 V 0.5 A LDO in the 2 x 2 WSON, the TLV757 family (OUT 1, GND 3, EN 4, IN 6, pad 7): the TRF3722's 330 mA from 5 V is 0.56 W, +40 C on its pad"),
     "ADL5350": dict(value="ADL5350", mpn="ADL5350ACPZ-R7", lcsc="C206667", jlc_type="extended", process="SMT", stock=2036, price=5.6410,
                     footprint="amod:LFCSP-8_2x3mm_P0.5mm_ADL5350", symbol="amod:ADL5350", match=["ADL5350ACPZ"],
                     desc="LF to 4 GHz passive Y-mixer, 6.8 dB loss, IIP3 +25 dBm, LO buffer (4 dBm), 3 V 19 mA, 2 x 3 mm LFCSP: the up- and down-converters"),
@@ -326,8 +326,8 @@ PARTS = {
     "INA240A1": dict(value="INA240A1", mpn="INA240A1DR", lcsc="C2060769", jlc_type="extended", process="SMT", stock=3143, price=0.9008,
                      footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", symbol="Amplifier_Current:INA240A1D", match=["INA240A1DR"],
                      desc="current-sense amplifier with PWM rejection, gain 20, common mode -4 to 80 V, SOIC-8 (1 IN-, 2 GND, 3 REF2, 5 OUT, 6 VS, 7 REF1, 8 IN+): AMOD-B's phase current in line"),
-    "TCA0372": dict(value="TCA0372", mpn="TCA0372DWR2G", lcsc="C362060", jlc_type="extended", process="SMT", stock=2683, price=1.1775,
-                    footprint="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", symbol="amod:TCA0372", match=["TCA0372DWR2G"],
+    "TCA0372": dict(value="TCA0372", mpn="TCA0372BDWR2G", lcsc="C604820", jlc_type="extended", process="SMT", stock=981, price=1.753,
+                    footprint="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", symbol="amod:TCA0372", match=["TCA0372BDWR2G"],
                     desc="onsemi dual 1 A power op amp, 40 V, thermal shutdown, SOIC-16W (1 VCC, 2 OUT B, 7 -IN B, 8 +IN B, 9 +IN A, 10 -IN A, 16 OUT A, 4 5 12 13 ground)"),
     "TPS28225": dict(value="TPS28225", mpn="TPS28225DR", lcsc="C52897", jlc_type="extended", process="SMT", stock=3674, price=0.8565,
                      footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", symbol="amod:TPS28225", match=["TPS28225DR"],
@@ -522,7 +522,7 @@ PASSIVES = {
     "R0603 100R": dict(lcsc="C22775", mpn="0603WAF1000T5E", jlc_type="basic", stock=10639094, price=0.0023),
     "R0603 1.1k": dict(lcsc="C22764", mpn="0603WAF1101T5E", jlc_type="extended", stock=234930, price=0.0018),
     "R0603 1k": dict(lcsc="C21190", mpn="0603WAF1001T5E", jlc_type="basic", stock=35103609, price=0.0017),
-    "R0603 49.9R": dict(lcsc="C6230117", mpn="SR0603FR-7T49R9L", jlc_type="extended", stock=13986, price=0.0150,
+    "R0603 49.9R": dict(lcsc="C23185", mpn="0603WAF499JT5E", jlc_type="basic", stock=1180685, price=0.0018,
                         note="250 mW: a generator's 10 V p-p across a termination is 0.25 W; the 0.1 W part it replaced would burn"),
     "R0603 10R": dict(lcsc="C22859", mpn="0603WAF100JT5E", jlc_type="basic", stock=6896653, price=0.0032),
     "R0402 10k": dict(lcsc="C25744", mpn="0402WGF1002TCE", jlc_type="basic", stock=17894795, price=0.0011),

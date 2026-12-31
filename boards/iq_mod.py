@@ -561,8 +561,10 @@ def tile_q11():
     # the controls: a fine via beside each pin, down the back to vias at the bottom-left (where the Pmod lines arrive), 100 pF each
     t.wire("/PMOD5", [(u, "1"), (12.35, 7.05)], width=F)
     t.wire("/PMOD8", [(u, "3"), (12.35, 8.95)], width=F)
-    t.wire("/PMOD5", [(12.35, 7.05), (11.6, 6.3), (9.4, 6.3), (9.4, 17.4)], layer="B.Cu", silk=False, fine=True)
-    t.wire("/PMOD8", [(12.35, 8.95), (10.8, 10.5), (10.8, 17.4)], layer="B.Cu", silk=False, fine=True)
+    t.via("/PMOD5", 12.35, 7.05, fine=True)
+    t.via("/PMOD8", 12.35, 8.95, fine=True)
+    t.via("/PMOD5", 9.4, 17.4, fine=True)
+    t.via("/PMOD8", 10.8, 17.4, fine=True)
     cv1 = t.add("C", "C0402 100pF", "100p", 8.1, 17.4, 0, {"1": "GND", "2": "/PMOD5"}, label=None)
     cv2 = t.add("C", "C0402 100pF", "100p", 10.8, 16.1, 270, {"1": "GND", "2": "/PMOD8"}, label=None)          # pad 1 up
     t.wire("/PMOD5", [(cv1, "2"), (9.4, 17.4)], width=0.2, silk=False)
@@ -590,7 +592,7 @@ def tile_q3():
     It carries the Pmod plug; the switch's two lines (IO5, IO8), the noise source's (IO6) and the modulator's output disable (IO7)
     leave its other pads along the bottom margin, below OUT A-'s line."""
     t = rf_mod.synth_tile("q3", [(0, 3), (1, 3)], host=True, share_ref=False, ref_slot="TL1", outb_slot="BR1",
-                          pmod_extra={"11": "/PMOD5", "9": "/PMOD6", "5": "/PMOD8"})
+                          pmod_lines=(1, 2, 3, 4, 5, 6, 8))
     t.result = ("any frequency from 23.5 MHz to 6 GHz on OUT A+ and OUT A- (each -4 to +5 dBm, 180 degrees apart), locked to the 25 MHz on "
                 "REF IN (the ECP5 board's CLK OUT or RF-MOD's REF OUT): OUT A+ is q1's LO and OUT A- q2's, one phase for both")
     t.notes = t.notes[:-1] + ["stay disabled.  CE and RFOUT_EN are tied high, LE has 100 k down.  REF IN is unterminated (3.3 V CMOS): the ECP5",
@@ -777,22 +779,9 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               ("/q3_V33", *_island(0), 2),
               ("/q1_VS", G.cell_origin(0, 2)[0] + 9.0, G.cell_origin(0, 2)[1] + 1.0, G.cell_origin(0, 2)[0] + 33.0, G.cell_origin(0, 2)[1] + 19.0, 2),
               ("/q2_VS", G.cell_origin(2, 2)[0] + 9.0, G.cell_origin(2, 2)[1] + 1.0, G.cell_origin(2, 2)[0] + 33.0, G.cell_origin(2, 2)[1] + 19.0, 2)]
-_X7, _X11 = G.cell_origin(2, 1), G.cell_origin(2, 3)
-_PM = (_X3[0] + 2.97, _X3[1] + 24.25)                       # the Pmod plug's centre: pad columns at -6.35 .. 6.35, rows at +-1.27
 
-
-def _pad(k):
-    """Board position of the plug's pad k (odd pads on the row nearer the edge)."""
-    col = (k - 1) // 2
-    return (round(_PM[0] - 6.35 + 2.54 * col, 3), round(_PM[1] + (1.27 if k % 2 else -1.27), 3))
-
-
-# IO6 (pad 9) up between pads 10 and 12, along the margin under q3 and up the gutter between columns 1 and 2 to q7's ON pin;
-# IO5 (pad 11) up right of pad 12, along the margin to q11's via; IO8 (pad 5) on the back along the bottom edge to q11's other via
-# both below q3's OUT A- line (board y 93.5): IO6 at 94.05 (0.23 above pad 12's ring), IO5 at 94.65
-FRONT_WIRES = [("/PMOD6", [_pad(9), (_pad(9)[0] + 1.27, _PM[1]), (_pad(9)[0] + 1.27, 94.05), (50.0, 94.05), (50.0, _X7[1] + 3.95), (_X7[0] + 2.0625, _X7[1] + 3.95)]),
-               ("/PMOD5", [_pad(11), (_pad(11)[0] + 1.28, _PM[1]), (_pad(11)[0] + 1.28, 94.65), (_X11[0] + 9.4, 94.65), (_X11[0] + 9.4, _X11[1] + 17.4)])]
-BACK_WIRES = [("/PMOD8", [_pad(5), (_pad(5)[0], 99.15), (_X11[0] + 10.8, 99.15), (_X11[0] + 10.8, _X11[1] + 17.4)])]
+FRONT_WIRES = []
+BACK_WIRES = []
 FRONT_TEXT = []
 BACK_TEXT_X = 50.0
 QR_AT = (80.0, 33.5)
@@ -800,7 +789,6 @@ BACK_TEXT = ["IQ-MOD: q1 and q2 put the ECP5 board's DACs and ADCs",
              "at RF; q3's OUT A+ and A- are their LOs.  Jacks at each",
              "cell's top-left and bottom-right; powered tiles have a",
              "slide switch (up: on).  USB-C on q10.  See the handbook."]
-
 
 
 import backplots as BP

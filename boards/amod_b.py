@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, HERE)
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 from amod_a import power_tile
 
@@ -349,14 +349,8 @@ def tile_b3():
     t.wire("/PMOD1", [(drv, "14"), (21.8, 6.6), (22.0, 6.4), (22.0, 4.0)], width=F)
     t.via("/PMOD2", 22.8, 3.4, fine=True)
     t.wire("/PMOD2", [(drv, "13"), (22.2, 6.6), (22.8, 6.0), (22.8, 3.4)], width=F)
-    # ---- the Pmod plug in the margin under the left cell: INHB IO1, INHC IO2, INHA IO5 (the lanes nest so); SPI on the left
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, {"1": "/PMOD_VCC", "2": "/PMOD_VCC", "3": "GND", "4": "GND", "5": "/PMOD8", "6": "/PMOD4",
-                                                      "7": "/PMOD7", "8": "/PMOD3", "9": "/PMOD6", "10": "/PMOD2", "11": "/PMOD5", "12": "/PMOD1"}, hide_value=True)
-    t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], layer="B.Cu", silk=False)
-    t.wire("GND", [(pm, "3"), (pm, "4")], width=0.5, layer="B.Cu", silk=False)
-    t.wire("/PMOD2", [(22.8, 3.4), (9.8, 3.4), (9.8, 21.2), (6.78, 21.2), (pm, "10")], width=0.2, layer="B.Cu", silk=False)
-    t.wire("/PMOD1", [(22.0, 4.0), (10.4, 4.0), (10.4, 21.6), (9.32, 22.0), (pm, "12")], width=0.2, layer="B.Cu", silk=False)
-    t.wire("/PMOD5", [(21.2, 4.6), (11.0, 4.6), (11.0, 23.6), (10.59, 24.25), (9.9, 24.9), (pm, "11")], width=0.2, layer="B.Cu", silk=False)
+    # ---- the Pmod plug: INHB IO1, INHC IO2, INHA IO5, the SPI lines on the rest
+    pmod_plug(t, range(1, 9), x=2.97 - 21.5)                       # under b4, where every board has it: a neighbour fits beside it
     # ---- COAST: the comparator by its jack (as m5's, inputs swapped: COAST above the threshold pulls EN low)
     rt = t.add("R", "R0402 49.9R", "49.9", 4.75, 9.6, 270, {"1": "COASTJ", "2": "GND"}, label=None)
     rin = t.add("R", "R0402 10k", "10k", 9.4, 4.75, 0, {"1": "COASTJ", "2": "CN"}, label=None)
@@ -744,11 +738,6 @@ def _at(c, r):
 _B3, _B5, _B6, _B7, _B9, _B10 = _at(1, 3), _at(1, 1), _at(0, 2), _at(0, 0), _at(2, 0), _at(0, 1)
 
 
-def _pad(n):
-    """The Pmod plug's pad n (JLCPCB's numbering) in board mm: b3's margin, the upper row even."""
-    return _B3((-3.38, -0.84, 1.70, 4.24, 6.78, 9.32)[(n - 1) // 2], 22.98 if n % 2 == 0 else 25.52)
-
-
 def _diag(via, y, sense=1):
     """The point at height y (board mm) on the 45-degree line through a b5 via (board mm): down-left (sense 1, x + y kept)
     or up-left (sense -1, x - y kept)."""
@@ -760,20 +749,9 @@ def _back_wires():
     the right of the last, each turning in above the last, so none crosses: the plug's pin order is chosen for it), CS ENC
     on to the encoder; SCK and DO between b6 and the encoder; the angle and the encoder's 3.3 V up between the slots to
     b7; the halls to b10 (the upper one up the tile, the lower one along the gutter under it); the index to b9."""
-    gx = {"/PMOD8": 27.40, "/PMOD4": 27.85, "/PMOD7": 28.30, "/PMOD3": 28.75, "/PMOD6": 29.20}       # the lanes in the gutter
-    hy = {"/PMOD8": 93.30, "/PMOD4": 92.95, "/PMOD7": 92.60, "/PMOD3": 92.25, "/PMOD6": 91.90}       # their runs over the plug
-    # (CS IMU's 1 mm over the upper row, so the back's ground reaches the plug's pad 4 past it; 0.35 mm apart, the fine
-    # nets' pitch, so CS ENC's stays clear of the tile switch's +5 V via)
     wires = []
-    for net, n in (("/PMOD8", 5), ("/PMOD4", 6), ("/PMOD7", 7), ("/PMOD3", 8), ("/PMOD6", 9)):
-        p = _pad(n)
-        out = [p] if n % 2 == 0 else [p, (round(p[0] - 1.27, 3), round(p[1] - 1.27, 3))]          # the lower row out between the upper's pads
-        end = _B6(*B6_VIA[net])
-        wires.append((net, out + [(out[-1][0], hy[net]), (gx[net], hy[net]), (gx[net], end[1]), end]))
     enc = {n: _B5(*v) for n, v in ENC_VIA.items()}
-    ty = _B6(0, 11.6)[1]                                                                           # CS ENC's turn to b5
-    wires.append(("/PMOD6", [(gx["/PMOD6"], _B6(*B6_VIA["/PMOD6"])[1]), (gx["/PMOD6"], ty), _diag(enc["/PMOD6"], ty), enc["/PMOD6"]]))
-    for net, frm in (("/PMOD4", "SCK_ENC"), ("/ENC_DO", "/ENC_DO")):
+    for net, frm in (("/ENC_DO", "/ENC_DO"),):
         a = _B6(*B6_VIA[frm])
         wires.append((net, [a, _diag(enc[net], a[1]), enc[net]]))
     # the angle and the 3.3 V: up-left from the encoder's vias, left over b5's top-left corner, up the gutter, into b7
@@ -810,7 +788,7 @@ BACK_TEXT = ["AMOD-B: brushless.  Motor supply",
 FRONT_TEXT = []
 
 
-PMOD_HOST = "the bottom margin under b3's left cell"
+PMOD_HOST = "the bottom margin under b4"
 HANDBOOK_INTRO = [
     "Twelve tiles on sixteen 20 mm cells (the gimbal takes four), four layers.  b1 takes 5 V from its USB-C and makes -5 V",
     "(40 mA) and 3.3 V, as AMOD-A's a1 does; b2 takes the motor supply, 5-12 V on a 5.5 / 2.1 mm barrel jack (centre",

@@ -254,6 +254,29 @@ def power_header(tile, rail="+5V", local="VS", dx=0.0, pour=None):
     return dict(sw=sw, q=q)
 
 
+# The Pmod plug, in one place.  The Pmod Interface Specification 1.3.1, figure 2 (a module's plug, seen from the component
+# side with the pins pointing left): pin 1 at the top, pins 1-6 the column farther from the board's edge, pins 7-12 the
+# column at the edge.  Our plug's pins point down (+y), so that is a quarter turn: pin 1 at the left, pins 1-6 the upper
+# row.  JLCPCB's footprint numbers its pads from the left too, odd ones on the row at the edge: so pin k is pad 2k and pin
+# k + 6 is pad 2k - 1.  Rev A had every column mirrored (REVB.md 1.15); check_outputs.check_pmod now judges the placed pads
+# by where they are, not by this table.
+PMOD_PIN_PAD = {k: 2 * k for k in range(1, 7)}
+PMOD_PIN_PAD.update({k + 6: 2 * k - 1 for k in range(1, 7)})
+PMOD_IO_PIN = {1: 1, 2: 2, 3: 3, 4: 4, 5: 7, 6: 8, 7: 9, 8: 10}                 # IO1-4 are pins 1-4, IO5-8 pins 7-10
+
+
+def pmod_plug(tile, lines, vcc="/PMOD_VCC", x=2.97, y=24.25):
+    """The 2 x 6 plug in the bottom margin under a bottom-left tile (its middle at tile (x, y), board (10.72, 96.5)).  `lines`: the IO numbers
+    the board uses; IOn is the net /PMODn, and scripts/lanes.py takes it to its tiles.  10.72 mm from the board's left edge
+    to the plug's middle leaves a neighbouring standard module its 0.8 inch: ports are 0.9 inch apart."""
+    pins = {str(PMOD_PIN_PAD[PMOD_IO_PIN[n]]): "/PMOD%d" % n for n in lines}
+    pins.update({str(PMOD_PIN_PAD[k]): "GND" for k in (5, 11)})
+    pins.update({str(PMOD_PIN_PAD[k]): vcc for k in (6, 12)})
+    pm = tile.add("J", "PMOD", "Pmod", x, y, 0, pins, hide_value=True)
+    tile.wire(vcc, [(pm, str(PMOD_PIN_PAD[12])), (pm, str(PMOD_PIN_PAD[6]))], silk=False)
+    return pm
+
+
 def unit(v):
     """Pretty value: 1.5e-6 -> '1.5u', 220e-12 -> '220p', 61.9 -> '61.9'."""
     for mult, suf in ((1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p")):
@@ -544,7 +567,7 @@ def dump(tiles, mod, path):
            "back_wires": list(getattr(mod, "BACK_WIRES", [])), "front_wires": list(getattr(mod, "FRONT_WIRES", [])), "back_text_x": getattr(mod, "BACK_TEXT_X", 50.0),
            "qr_at": getattr(mod, "QR_AT", None), "fiducials": getattr(mod, "FIDUCIALS", None),
            "holes": [list(h) for h in getattr(mod, "HOLES", G.HOLES)], "feet": [list(f) for f in getattr(mod, "FEET", [])],
-           "stem": getattr(mod, "STEM", "")}
+           "stem": getattr(mod, "STEM", ""), "lanes": list(getattr(mod, "LANES", []))}
     # one letter per board (Prompt 19): every tile is its board's letter, in lower case so it does not read as a part's
     # reference ("q11", not "Q11"), and a number, each number once; the BACK and BACK_PLOTS dicts name only tiles that
     # exist (a stale key from a renamed tile would silently drop its panel)

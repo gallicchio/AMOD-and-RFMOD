@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, HERE)
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 from amod_a import power_tile
 
@@ -986,17 +986,8 @@ def tile_c9():
     t.via("VS", 30.0, 17.6)
     t.wire("VS", [(30.0, 17.6), (cp2, "2")], width=W)
     t.gnd_stub(cp2, "1", (30.9, 15.0), sym=(0, 0))
-    # --- the Pmod plug, below the left cell in the bottom margin: JLCPCB's pad p is Pmod pin (13 - p) as check_pmod says
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, {"1": "/PMOD_VCC", "2": "/PMOD_VCC", "3": "GND", "4": "GND", "5": "/PMOD8", "6": "/PMOD4",
-                                                      "7": "/PMOD7", "8": "/PMOD3", "9": "/PMOD6", "10": "/PMOD2", "11": "/PMOD5", "12": "/PMOD1"}, hide_value=True)
-    t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], layer="B.Cu", silk=False)
-    # the lower row's two inner signal pads on the front with 0.2 mm tracks along the channel between the rows (the upper
-    # row's pads take their lines straight down on the back, pads 9 and 11 theirs along the bottom edge and from the right:
-    # BACK_WIRES)
-    t.via("/PMOD8", -5.35, 24.25)
-    t.wire("/PMOD8", [(-5.35, 24.25), (1.25, 24.25), (pm, "5")], width=0.2, silk=False)
-    t.via("/PMOD7", 11.25, 24.25)
-    t.wire("/PMOD7", [(11.25, 24.25), (4.85, 24.25), (pm, "7")], width=0.2, silk=False)
+    # --- the Pmod plug, below the left cell in the bottom margin (scripts/lanes.py lays its lines)
+    pmod_plug(t, range(1, 9))
     t.text(6.0, 10.6, "c9", 1.5, 0.3, "center")
     t.titles.append("Differential pair")
     t.result = "OUT = -1 k x (Ic1 - Ic2): +-1 V, tanh of (IN+ - IN-) / 2 VT, linear within about +-25 mV of balance"
@@ -1026,19 +1017,7 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               # margin, and from row 2 to row 3 right of column 0
               ("+3V3", [(27.75, 49.25), (92.75, 49.25), (92.75, 50.75), (29.25, 50.75), (29.25, 72.25), (7.0, 72.25), (7.0, 70.75),
                         (27.75, 70.75)], 1)]
-# the Pmod's lines on the back, from the tiles' vias to the plug (c9's left cell, bottom margin), in lanes that never cross:
-# c5's two phases and c4's clock up to the top margin and down the left margin, c8's bit across to it, the outer lane the
-# lowest at the plug; c6's clock and bit down the gutter between columns 2 and 3, c7's and c3's down the right margin, and
-# all four left along the bottom margin, the farther the lower.  Pads 5 and 7 (the lower row's inner pins) take the last
-# millimetres on the front through the channel between the rows (c9's 0.2 mm tracks from the vias at x 2.4 and 19.0).
-BACK_WIRES = [("/PMOD8", [(52.15, 10.5), (52.15, 2.4), (2.4, 2.4), (2.4, 96.5)]),
-              ("/PMOD4", [(51.35, 11.65), (51.35, 3.2), (3.2, 3.2), (3.2, 93.6), (9.45, 93.6), (9.45, 95.23)]),
-              ("/PMOD3", [(23.35, 10.05), (23.35, 4.0), (4.0, 4.0), (4.0, 92.9), (11.99, 92.9), (11.99, 95.23)]),
-              ("/PMOD2", [(17.35, 61.35), (4.8, 61.35), (4.8, 92.2), (14.53, 92.2), (14.53, 95.23)]),
-              ("/PMOD7", [(70.35, 31.15), (71.85, 31.15), (71.85, 96.5), (19.0, 96.5)]),
-              ("/PMOD1", [(70.35, 32.35), (71.15, 32.35), (71.15, 95.23), (17.07, 95.23)]),
-              ("/PMOD5", [(86.05, 75.45), (86.05, 74.4), (95.2, 74.4), (95.2, 97.77), (17.07, 97.77)]),
-              ("/PMOD6", [(82.45, 59.95), (82.45, 50.55), (96.0, 50.55), (96.0, 99.3), (14.53, 99.3), (14.53, 97.77)])]
+BACK_WIRES = []
 BACK_TEXT_X = 50.0
 QR_AT = (46.0, 20.5)                            # in c5's left cell: no through-hole pad within reach
 BACK_TEXT = ["AMOD-C: power and data conversion, switched",

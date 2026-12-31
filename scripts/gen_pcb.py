@@ -421,6 +421,64 @@ class Board:
                 self.track(a, b, 0.15, net, pcbnew.F_Cu)
                 self.nosilk.add((round(a[0], 3), round(a[1], 3), round(b[0], 3), round(b[1], 3)))
 
+    def lane_nets(self):
+        return [n for n in (self.meta.get("lanes") or sorted(k for k in self.netmap if k.startswith("/PMOD") and k[5:].isdigit())) if n in self.netmap]
+
+    def lanes(self):
+        """boards/lanes/<board>.json: the Pmod's lines, and any other net the board module names in LANES, from the plug to the
+        tiles (scripts/lanes.py routes them and says how).  No silk: they cross tiles."""
+        path = os.path.join(HERE, "..", "boards", "lanes", self.stem + ".json")
+        if not os.path.exists(path):
+            return
+        d = json.load(open(path))
+        for (net, layer, pts, width) in d["tracks"]:
+            if net not in self.netmap:
+                self.problems.append("lanes: %s is not in the netlist: run scripts/lanes.py %s" % (net, self.stem))
+                continue
+            for a, b in zip(pts, pts[1:]):
+                self.track(tuple(a), tuple(b), width, net, pcbnew.F_Cu if layer == 0 else pcbnew.B_Cu)
+                self.nosilk.add((round(a[0], 3), round(a[1], 3), round(b[0], 3), round(b[1], 3)))
+        for (net, x, y, fine) in d["vias"]:
+            if net in self.netmap:
+                self.via(x, y, net, fine=fine)
+
+    def lanes_dump(self, path):
+        """What scripts/lanes.py routes round: every pad, track, via, hole and courtyard laid so far."""
+        items, yards = [], []
+        for fp in self.board.GetFootprints():
+            for pad in fp.Pads():
+                b = pad.GetBoundingBox(); c = pad.GetPosition(); h = pad.GetDrillSize()
+                it = dict(kind="pad", net=pad.GetNetname(), x=tomm(c.x), y=tomm(c.y), x0=tomm(b.GetLeft()), y0=tomm(b.GetTop()), x1=tomm(b.GetRight()), y1=tomm(b.GetBottom()),
+                          round=pad.GetShape() == pcbnew.PAD_SHAPE_CIRCLE, layers=[k for k, l in enumerate((pcbnew.F_Cu, pcbnew.B_Cu)) if pad.IsOnLayer(l)])
+                if h.x > 0:
+                    r = min(h.x, h.y) / 2; e = abs(h.x - h.y) / 2; a = pad.GetOrientation().AsRadians() + (0 if h.x >= h.y else math.pi / 2)
+                    ux, uy = tomm(e) * math.cos(a), -tomm(e) * math.sin(a)
+                    it["hole"] = [[it["x"] - ux, it["y"] - uy], [it["x"] + ux, it["y"] + uy], tomm(r)]
+                items.append(it)
+            poly = fp.GetCourtyard(pcbnew.F_CrtYd)
+            if poly.OutlineCount():
+                b = poly.BBox(); yards.append([tomm(b.GetLeft()), tomm(b.GetTop()), tomm(b.GetRight()), tomm(b.GetBottom())])
+        for t in list(self.board.GetTracks()) + [d for d in self.board.GetDrawings() if d.GetLayer() == pcbnew.F_Cu and d.GetNetname()]:
+            if isinstance(t, pcbnew.PCB_VIA):
+                c = t.GetPosition()
+                items.append(dict(kind="via", net=t.GetNetname(), x=tomm(c.x), y=tomm(c.y), d=tomm(t.GetWidth(pcbnew.F_Cu)), hole=tomm(t.GetDrillValue())))
+            else:
+                a, b = t.GetStart(), t.GetEnd()
+                items.append(dict(kind="track", net=t.GetNetname(), a=[tomm(a.x), tomm(a.y)], b=[tomm(b.x), tomm(b.y)], w=tomm(t.GetWidth()), layer=0 if t.GetLayer() == pcbnew.F_Cu else 1))
+        for (fx, fy) in (self.meta.get("fiducials") or FIDUCIALS):
+            items.append(dict(kind="pad", net="", x=fx, y=fy, x0=fx - 1.0, y0=fy - 1.0, x1=fx + 1.0, y1=fy + 1.0, round=True, layers=[0]))
+        voids = [[*t.to_board((j["x"], j["y"])), LAUNCH_R_INNER, [0, 1]] for t in self.tiles if t.top_pour for j in t.jacks]
+        voids += [[*t.to_board((v[0], v[1])), v[2], [1] if v[3] == "inner" else [0, 1]] for t in self.tiles for v in getattr(t, "voids", [])]
+        plug = {}
+        for t in self.tiles:
+            for p in t.parts.values():
+                if p.key == "PMOD":
+                    for pad, net in p.pins.items():
+                        q = self.pads[(p.ref, pad)]; plug[self.kname.get(net, net)] = [q["x"], q["y"]]
+        narrow = [(s[1] if len(s) == 3 else [(s[1], s[2]), (s[3], s[2]), (s[3], s[4]), (s[1], s[4])]) for s in self.meta.get("rail_pours", []) if s[-1] > 0]
+        json.dump(dict(items=items, courtyards=yards, voids=voids, plug=plug, narrow=narrow, rfnets=sorted({n for (n, a, b) in self.rf_segs}), nets=self.lane_nets(), problems=self.problems,
+                       cells=[[t.x0, t.y0, t.x0 + t.w, t.y0 + t.h, bool(t.top_pour)] for t in self.tiles]), open(path, "w"))
+
     def autoroute(self):
         """scripts/router.py over each tile's declared routes, one at a time, each avoiding everything laid so far."""
         import router as R
@@ -1244,6 +1302,20 @@ class Board:
         for (fx, fy, s) in self.meta.get("front_text", []):
             self._text(fx, fy, s, 0.8, 0.15)
 
+    def silk_plug(self):
+        """The Pmod plug's pins: every one by name on the back, at its joint; pins 1 and 7 and the 3.3 V end on the front."""
+        for (ref, info) in self.comps.items():
+            if not info["footprint"].endswith("PZ254R-12-12P"):
+                continue
+            for k in range(1, 13):
+                p = self.pads[(ref, str(k))]; pin = k // 2 if k % 2 == 0 else (k + 1) // 2 + 6
+                word = {5: "GND", 6: "3V3", 11: "GND", 12: "3V3"}.get(pin) or "IO%d" % (pin if pin < 5 else pin - 2)
+                self._text(p["x"], p["y"] - 1.6 if k % 2 == 0 else p["y"] + 1.55, word, 0.8, 0.15, layer=pcbnew.B_SilkS)
+            for k, word, dx in (("2", "1", -1.7), ("1", "7", -1.7)):
+                self._text(self.pads[(ref, k)]["x"] + dx, self.pads[(ref, k)]["y"], word, 0.9, 0.18)
+            for k, word in (("12", "3V3 Pmod"), ("11", "3V3 standard")):
+                self._text(self.pads[(ref, k)]["x"] + 1.3, self.pads[(ref, k)]["y"], word, 0.8, 0.15, justify="left")
+
     def silk_back(self):
         """The back: the name and the makers in the top margin, the user's notes in the bottom margin, the QR code
         under a cell with no holes in its lower half (every other place on the back has a jack's five holes)."""
@@ -1471,6 +1543,10 @@ class Board:
         self.back_wires()
         self.front_wires()
         self.autoroute()
+        if os.environ.get("LANES_DUMP"):
+            self.lanes_dump(os.environ["LANES_DUMP"])
+            return self
+        self.lanes()
         self.rf_fences()
         self.trim_edge_silk()
         self.plane()
@@ -1478,6 +1554,7 @@ class Board:
         self.silk_grounds()
         self.silk_tiles()
         self.silk_board()
+        self.silk_plug()
         self.place_labels()
         self.silk_back()
         self.back_panels()
@@ -1536,6 +1613,8 @@ if __name__ == "__main__":
     netlist = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HW, "..", "out", stem + ".net")
     out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HW, stem + ".kicad_pcb")
     b = Board(stem, netlist, out).build()
+    if os.environ.get("LANES_DUMP"):
+        raise SystemExit(0)
     ntr = sum(1 for t in b.board.GetTracks() if not isinstance(t, pcbnew.PCB_VIA))
     print("  wrote %s: %d footprints, %d tracks, %d vias, %d hops" % (os.path.relpath(out), len(b.fps), ntr, len(b.vias), len(b.hops)))
     for w in getattr(b, "warnings", []):

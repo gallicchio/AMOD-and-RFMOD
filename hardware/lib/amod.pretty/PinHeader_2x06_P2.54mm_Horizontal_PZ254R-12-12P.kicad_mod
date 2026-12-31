@@ -238,7 +238,7 @@
 		(uuid "532e3a17-059c-5c0e-928c-5d839ed6ecb5")
 	)
 	(fp_text user "Pmod 1"
-		(at -6.35 3.6 0)
+		(at -6.35 -2 0)
 		(layer "F.Fab")
 		(uuid "f1ebaf8f-42e7-583e-8df1-3c837f65c7b6")
 		(effects
@@ -248,7 +248,7 @@
 			)
 		)
 	)
-	(pad "1" thru_hole rect
+	(pad "1" thru_hole circle
 		(at -6.35 1.27)
 		(size 1.8 1.8)
 		(drill 1.1)
@@ -256,7 +256,7 @@
 		(remove_unused_layers no)
 		(uuid "ee948ad4-6014-5f51-9b2e-1144e25cb517")
 	)
-	(pad "2" thru_hole circle
+	(pad "2" thru_hole rect
 		(at -6.35 -1.27)
 		(size 1.8 1.8)
 		(drill 1.1)

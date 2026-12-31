@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "RF-MOD: 915 MHz, 2.4 GHz and a stretch to 5.8 GHz")
-		(date "2026-10-25")
-		(rev "A")
+		(date "2026-12-30")
+		(rev "B")
 		(company "Board: Jason Gallicchio and Claude  |  open hardware, CERN-OHL-P-2.0  |  github.com/gallicchio/AMOD-and-RFMOD")
 		(comment 1 "a quadrature transmitter, a synthesizer, three mixers (one a diode ring), an LNA and a gain block, two filters, power and a 25 MHz reference")
 		(comment 2 "Every tile is one circuit with its own SMA jacks; the board's silkscreen draws each tile's wires as they are laid.")
@@ -14023,6 +14023,16 @@
 		)
 		(uuid "0f7cf3e0-3385-51a1-98bb-2da47c38dbb3")
 	)
+	(label "PMOD5"
+		(at 205.74 452.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0f8f0fcf-f915-5c47-9925-c1d61f1fddfa")
+	)
 	(label "r13_CP"
 		(at 668.02 492.76 180)
 		(effects
@@ -14112,16 +14122,6 @@
 			(justify right)
 		)
 		(uuid "1296da0f-8681-5fae-882e-435889283c22")
-	)
-	(label "PMOD5"
-		(at 205.74 464.82 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "13330ebf-48e4-5620-bd96-7453f6451b2c")
 	)
 	(label "r8_RFIF"
 		(at 530.86 326.39 180)
@@ -14213,16 +14213,6 @@
 		)
 		(uuid "2495147f-c50f-5ac4-a921-5e54a403ce84")
 	)
-	(label "PMOD1"
-		(at 223.52 464.82 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "25105d7d-8562-5e60-a9bd-119542f583e4")
-	)
 	(label "r2_OUT"
 		(at 556.26 60.96 180)
 		(effects
@@ -14262,16 +14252,6 @@
 			(justify right)
 		)
 		(uuid "297cb154-bd3f-5135-bfcc-1aa5bdd01a83")
-	)
-	(label "PMOD_VCC"
-		(at 205.74 452.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "29af6ba1-d955-5849-9ec6-cb1b6c762872")
 	)
 	(label "PMOD5"
 		(at 494.03 466.09 180)
@@ -14473,6 +14453,16 @@
 		)
 		(uuid "387116e7-0eb6-53c2-a01f-578ff7b2c661")
 	)
+	(label "PMOD6"
+		(at 205.74 454.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "38ce1d6b-ebfe-5fcd-9ecc-a864433ab4d0")
+	)
 	(label "r10_REFI"
 		(at 153.67 435.61 180)
 		(effects
@@ -14663,6 +14653,26 @@
 		)
 		(uuid "4ddf1c51-7aa6-582f-b53f-10b578dfbe7f")
 	)
+	(label "PMOD_VCC"
+		(at 205.74 464.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4e1c9fa4-67c7-5223-a2b4-7f6bb591c4ca")
+	)
+	(label "PMOD4"
+		(at 223.52 459.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4e882b91-c762-5fec-9981-51a40acb2ef4")
+	)
 	(label "r13_N2"
 		(at 739.14 492.76 180)
 		(effects
@@ -14722,6 +14732,16 @@
 			(justify left)
 		)
 		(uuid "54a52fde-ed30-5046-9af9-1f7104df8f56")
+	)
+	(label "PMOD_VCC"
+		(at 223.52 464.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "565c3269-76eb-5b63-96a9-5a1c4aeb488b")
 	)
 	(label "r9_SW"
 		(at 529.59 203.2 0)
@@ -15143,16 +15163,6 @@
 		)
 		(uuid "7cf822e5-d6c8-5a5e-a49d-02a10c68a37a")
 	)
-	(label "PMOD6"
-		(at 205.74 462.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7e421314-13f8-5fc1-bc00-327da86765e9")
-	)
 	(label "r10_V33"
 		(at 287.02 500.38 180)
 		(effects
@@ -15413,6 +15423,16 @@
 		)
 		(uuid "9c17cc39-80ff-50ba-85e9-6a34d9d21806")
 	)
+	(label "PMOD3"
+		(at 223.52 457.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9c8a2086-65da-56ca-853c-5465f3dd922a")
+	)
 	(label "r10_LEDA"
 		(at 121.92 500.38 0)
 		(effects
@@ -15443,6 +15463,16 @@
 		)
 		(uuid "9eb68079-c2fe-5db4-8f7c-6ecf56d03022")
 	)
+	(label "PMOD1"
+		(at 223.52 452.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a0252cdc-a970-5327-8d4c-ad9f183c6491")
+	)
 	(label "r9_BUF"
 		(at 635 203.2 0)
 		(effects
@@ -15462,16 +15492,6 @@
 			(justify left)
 		)
 		(uuid "a0f287ff-2d2d-5a43-a126-ec81294d2c59")
-	)
-	(label "PMOD4"
-		(at 223.52 457.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a138d272-1710-5ac6-b42f-384a8d5e3e43")
 	)
 	(label "r7_RFIF"
 		(at 149.86 326.39 180)
@@ -15682,16 +15702,6 @@
 			(justify left)
 		)
 		(uuid "b3977f2e-8949-5c97-84c4-ac4cf6f3f453")
-	)
-	(label "PMOD_VCC"
-		(at 223.52 452.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "b60a794b-d0f9-54e0-b163-05a9e1a2260e")
 	)
 	(label "r9_VBUS"
 		(at 469.9 187.96 0)
@@ -15913,16 +15923,6 @@
 		)
 		(uuid "c7d38856-1839-5721-b146-5e66ec671188")
 	)
-	(label "PMOD3"
-		(at 223.52 459.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c7eb6433-31ef-5174-9e0d-2cc4340a44f2")
-	)
 	(label "r13_BQN"
 		(at 494.03 443.23 180)
 		(effects
@@ -16033,16 +16033,6 @@
 		)
 		(uuid "d7f3b999-a536-5128-aa55-7432c293ede8")
 	)
-	(label "PMOD2"
-		(at 223.52 462.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "d8ff9bc3-198e-5fe5-9d54-96d9779dde32")
-	)
 	(label "r5_IN"
 		(at 48.26 187.96 0)
 		(effects
@@ -16102,6 +16092,16 @@
 			(justify right)
 		)
 		(uuid "e009fa59-e657-5b6e-a318-d4da31e36ec9")
+	)
+	(label "PMOD2"
+		(at 223.52 454.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e10043be-05b8-5bb4-a64a-ff15e59df6f6")
 	)
 	(label "PMOD2"
 		(at 153.67 440.69 180)
@@ -20623,7 +20623,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 205.74 454.66 0)
+		(at 205.74 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20633,7 +20633,7 @@
 		(dnp no)
 		(uuid "238b4653-29ec-508a-940c-2c59a08e6be9")
 		(property "Reference" "#PWR10017"
-			(at 205.74 447.04 0)
+			(at 205.74 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20644,7 +20644,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 205.74 462.28 0)
+			(at 205.74 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20655,7 +20655,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 205.74 454.66 0)
+			(at 205.74 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20666,7 +20666,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 205.74 454.66 0)
+			(at 205.74 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20677,7 +20677,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 205.74 454.66 0)
+			(at 205.74 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23190,7 +23190,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C27258"
+		(property "LCSC" "C118189"
 			(at 377.19 223.52 90)
 			(hide yes)
 			(show_name no)
@@ -23201,7 +23201,7 @@
 				)
 			)
 		)
-		(property "MPN" "25121WJ0220T4E"
+		(property "MPN" "25121WF220JT4E"
 			(at 377.19 223.52 90)
 			(hide yes)
 			(show_name no)
@@ -31590,7 +31590,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 223.52 454.66 0)
+		(at 223.52 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -31600,7 +31600,7 @@
 		(dnp no)
 		(uuid "74f2ca93-7b5c-5bc7-8dc5-f1c5b288ae5c")
 		(property "Reference" "#PWR10018"
-			(at 223.52 447.04 0)
+			(at 223.52 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31611,7 +31611,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 223.52 462.28 0)
+			(at 223.52 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31622,7 +31622,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 223.52 454.66 0)
+			(at 223.52 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31633,7 +31633,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 223.52 454.66 0)
+			(at 223.52 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31644,7 +31644,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 223.52 454.66 0)
+			(at 223.52 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38593,7 +38593,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7836"
+		(property "LCSC" "C6076"
 			(at 622.3 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -38604,7 +38604,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN74LVC1G17DBVR"
+		(property "MPN" "74LVC1G17GV,125"
 			(at 622.3 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -42290,7 +42290,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2868428"
+		(property "LCSC" "C2861750"
 			(at 551.18 457.2 0)
 			(hide yes)
 			(show_name no)
@@ -42301,7 +42301,7 @@
 				)
 			)
 		)
-		(property "MPN" "TLV75733PDRVR"
+		(property "MPN" "TLV75533PDRVR"
 			(at 551.18 457.2 0)
 			(hide yes)
 			(show_name no)

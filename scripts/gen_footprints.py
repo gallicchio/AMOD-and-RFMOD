@@ -188,9 +188,9 @@ def pmod_plug():
     """PZ254R-12-12P (LCSC C492434), a 2 x 6 right-angle male header.  JLCPCB's land pattern (easyeda,
     2026-10-25): 12 pads 1.80 mm on 1.10 mm drills, columns at x = -6.35 .. 6.35 step 2.54, rows at
     y = +1.27 (odd pads) and -1.27 (even pads); the plastic body on the +y side (silk y 5.37 .. 11.31),
-    so the pins leave the board toward +y.  Pad k (odd) is Pmod pin (k+1)/2 and pad k (even) is Pmod pin
-    k/2 + 6 (the ECP5 board's lesson, CLAUDE_PCB.md): pin 1 is the +y-row pad at -x when the pins point
-    +y."""
+    so the pins leave the board toward +y.  The pad numbers are JLCPCB's.  Seen so, the Pmod specification's figure 2 has
+    pin 1 at -x on the row away from the pins' exit: Pmod pin k is pad 2k and pin k + 6 is pad 2k - 1 (tiles.pmod_plug;
+    scripts/check_pmod.py checks the placed pads).  Rev A had the columns reversed."""
     name = "PinHeader_2x06_P2.54mm_Horizontal_PZ254R-12-12P"
     f = fp_header(name, "2x6 right-angle male header 2.54 mm, XFCN PZ254R-12-12P (LCSC C492434): the Pmod plug; pins leave toward +y",
                   "pin header 2x6 right angle Pmod", "through_hole", -3.0)
@@ -198,7 +198,7 @@ def pmod_plug():
         col = (k - 1) // 2
         x = -6.35 + col * 2.54
         y = 1.27 if k % 2 else -1.27
-        f.add(tht_pad(str(k), x, y, 1.10, 1.80, f"{name}/p{k}", shape="rect" if k == 1 else "circle"))
+        f.add(tht_pad(str(k), x, y, 1.10, 1.80, f"{name}/p{k}", shape="rect" if k == 2 else "circle"))                    # square: Pmod pin 1
     # the body (6.0 mm deep from y 5.37 to 11.31 in JLCPCB's drawing, 15.2 wide) and the bent pins
     rect_lines(f, -7.62, 2.6, 7.62, 11.3, "F.Fab", FAB_W, f"{name}/fab")
     rect_lines(f, -7.62, 2.6, 7.62, 11.3, "F.SilkS", SILK_W, f"{name}/silk")
@@ -206,7 +206,7 @@ def pmod_plug():
         x = -6.35 + k * 2.54
         f.add(line(x, -1.27, x, 2.6, "F.Fab", FAB_W, f"{name}/fab/pin{k}"))
     rect_lines(f, -8.2, -2.5, 8.2, 17.5, "F.CrtYd", CRT_W, f"{name}/crt")      # the pins reach about 6 mm past the body
-    text_fab(f, "Pmod 1", -6.35, 3.6, f"{name}/fabtxt", size=0.6)
+    text_fab(f, "Pmod 1", -6.35, -2.0, f"{name}/fabtxt", size=0.6)
     model(f, "PinHeader_2x06_RightAngle.wrl")
     return name, f
 

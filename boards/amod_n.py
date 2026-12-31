@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, HERE)
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 from rf_mod import _coil, _ground
 
@@ -324,22 +324,14 @@ def tile_n8():
     t.wire("RA", [(ci, "2"), (u, "5")], width=0.25)
     t.wire("RB", [(u, "14"), (co, "1")], width=0.25)
     t.rf("OUT", [(co, "2"), (25.6, cy + 0.75), (27.1, 15.25), (jout, "1")])
-    # the Pmod plug below the left cell; SI, SCLK and LE from the chip's right side to vias, then on the back down past the
-    # chip and west along the bottom edge to the plug's pads (LE nearest the cell, so the lines peel off without crossing)
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, {"6": "/PMOD4", "8": "/PMOD3", "10": "/PMOD2", "3": "GND", "4": "GND", "1": VCC, "2": VCC},
-               hide_value=True)
-    t.wire(VCC, [(pm, "1"), (pm, "2")], silk=False)
-    for n, net, vx, vy, yh, xp, pad in (("18", "/PMOD2", 25.3, cy - 1.25, 20.9, 6.78, "10"),
-                                        ("17", "/PMOD3", 24.6, cy - 0.75, 20.3, 4.24, "8"),
-                                        ("16", "/PMOD4", 23.9, cy - 0.25, 19.7, 1.70, "6")):
+    # the Pmod plug below the left cell; SI, SCLK and LE from the chip's right side to vias, where scripts/lanes.py takes them
+    pmod_plug(t, (2, 3, 4), vcc=VCC)
+    for n, net, vx, vy in (("18", "/PMOD2", 25.3, cy - 1.25), ("17", "/PMOD3", 24.6, cy - 0.75), ("16", "/PMOD4", 23.9, cy - 0.25)):
         t.wire(net, [(u, n), (vx, vy)], width=F)
-        if net == "/PMOD4":                                  # LE: split where its pull-up joins (a via there)
-            t.wire(net, [(vx, vy), (vx, yh), (xp, yh)], width=F, layer="B.Cu", silk=False, fine=True)
-            t.wire(net, [(xp, yh), (pm, pad)], width=F, layer="B.Cu", silk=False, fine=True)
-        else:
-            t.wire(net, [(vx, vy), (vx, yh), (xp, yh), (pm, pad)], width=F, layer="B.Cu", silk=False, fine=True)
+        t.via(net, vx, vy, fine=True)
     rle = t.add("R", "R0402 100k", "100k", 2.6, 18.6, 90, {"1": "/PMOD4", "2": VCC}, label=None)          # pad 1 down
-    t.wire("/PMOD4", [(rle, "1"), (2.6, 19.7), (1.70, 19.7)], width=F)
+    t.wire("/PMOD4", [(rle, "1"), (2.6, 19.7)], width=F)
+    t.via("/PMOD4", 2.6, 19.7, fine=True)
     t.wire(VCC, [(rle, "2"), (2.6, 17.3)], width=F)
     t.via(VCC, 2.6, 17.3, fine=True)
     t.titles.append("Attenuator")
@@ -531,7 +523,6 @@ BACK_TEXT = ["AMOD-N: passive RF and analog blocks.  IN is each",
              "tile's top-left jack, OUT its bottom-right.  No USB:",
              "n8 and n9 run on the Pmod's 3.3 V when it is plugged",
              "in; everything else needs nothing.  See the handbook."]
-
 
 
 import backplots as BP

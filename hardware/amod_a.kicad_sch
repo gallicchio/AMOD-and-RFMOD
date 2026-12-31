@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "AMOD-A: active building blocks on USB-C power")
-		(date "2026-10-25")
-		(rev "A")
+		(date "2026-12-30")
+		(rev "B")
 		(company "Board: Jason Gallicchio and Claude  |  open hardware, CERN-OHL-P-2.0  |  github.com/gallicchio/AMOD-and-RFMOD")
 		(comment 1 "gain blocks, an HF LNA, a 10.5 GHz Doppler radar, a one-pin ADC, a 74HC4046 PLL, heat, a mixer, impedance, ultrasound, audio")
 		(comment 2 "Every tile is one circuit with its own SMA jacks; the board's silkscreen draws each tile's wires as they are laid.")
@@ -8783,8 +8783,12 @@
 		(uuid "05c6a2bb-43b2-51ec-ba07-03a06a9b6043")
 	)
 	(no_connect
-		(at 259.08 464.82)
-		(uuid "1029b842-9793-583e-be22-bedc29d12e75")
+		(at 271.78 452.12)
+		(uuid "160c4b37-353b-55e7-b666-e4c5011fe440")
+	)
+	(no_connect
+		(at 259.08 452.12)
+		(uuid "17d212b2-8551-5935-ba9a-f15d43930cfa")
 	)
 	(no_connect
 		(at 657.86 205.74)
@@ -8805,10 +8809,6 @@
 	(no_connect
 		(at 187.96 457.2)
 		(uuid "47a7de88-ee92-5c1b-8584-4326c05cab42")
-	)
-	(no_connect
-		(at 271.78 464.82)
-		(uuid "48f1b173-4eac-5097-adf4-d194b0209554")
 	)
 	(no_connect
 		(at 657.86 190.5)
@@ -9243,16 +9243,6 @@
 			(type default)
 		)
 		(uuid "10c28e43-676d-5d38-ac3d-b3a6deda5c44")
-	)
-	(wire
-		(pts
-			(xy 259.08 452.12) (xy 256.54 452.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "10fc9770-536f-5542-b277-77b85a4239b1")
 	)
 	(wire
 		(pts
@@ -9953,6 +9943,16 @@
 			(type default)
 		)
 		(uuid "37fd2bbb-8402-5b64-ada4-863fb6881375")
+	)
+	(wire
+		(pts
+			(xy 271.78 464.82) (xy 274.32 464.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37fff16d-0739-5670-b3f9-8569f4ef6b65")
 	)
 	(wire
 		(pts
@@ -12476,16 +12476,6 @@
 	)
 	(wire
 		(pts
-			(xy 271.78 452.12) (xy 274.32 452.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b8cdf823-bd57-54a2-8b60-ca1f75b26815")
-	)
-	(wire
-		(pts
 			(xy 452.12 454.66) (xy 454.66 454.66)
 		)
 		(stroke
@@ -13626,6 +13616,16 @@
 	)
 	(wire
 		(pts
+			(xy 259.08 464.82) (xy 256.54 464.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f972f160-8024-518d-bb1e-c0498a5ff63e")
+	)
+	(wire
+		(pts
 			(xy 233.68 187.96) (xy 238.76 187.96)
 		)
 		(stroke
@@ -13773,6 +13773,16 @@
 			(justify right)
 		)
 		(uuid "08a493f6-d9cd-529f-9fa1-31a446448ef4")
+	)
+	(label "PMOD2"
+		(at 274.32 454.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "08ad7abf-faa5-5cb3-a8b0-2ee5b184ebc5")
 	)
 	(label "a9_OUTB"
 		(at 135.89 325.12 0)
@@ -13943,16 +13953,6 @@
 			(justify right)
 		)
 		(uuid "1483a4ac-b04e-530e-96df-756c86f43e29")
-	)
-	(label "PMOD2"
-		(at 274.32 462.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "1531f19b-d6a7-59ef-83e2-9eacee3ce842")
 	)
 	(label "a11_VS"
 		(at 96.52 449.58 0)
@@ -14304,6 +14304,26 @@
 		)
 		(uuid "320539af-e189-57f2-8fc5-8fcc739e018b")
 	)
+	(label "PMOD8"
+		(at 256.54 459.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "32994bd6-9676-5b30-a5b5-c35fb4dbeaa7")
+	)
+	(label "PMOD_VCC"
+		(at 256.54 464.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3302b302-522c-5764-99c4-94a73f2d5bf8")
+	)
 	(label "a2_VS"
 		(at 50.8 111.76 0)
 		(effects
@@ -14353,6 +14373,16 @@
 			(justify left)
 		)
 		(uuid "34e6f124-fac8-50e6-8b60-b4e43219ded2")
+	)
+	(label "PMOD3"
+		(at 274.32 457.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3599c7b3-c4b9-56d9-8e21-166081e5fddb")
 	)
 	(label "a12_VOP"
 		(at 515.62 454.66 0)
@@ -15104,6 +15134,16 @@
 		)
 		(uuid "844e48da-5535-597e-b52a-36a3f5c97439")
 	)
+	(label "PMOD4"
+		(at 274.32 459.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "84575bce-7369-5a46-a944-66563057dcbf")
+	)
 	(label "a9_CB"
 		(at 109.22 365.76 180)
 		(effects
@@ -15154,16 +15194,6 @@
 		)
 		(uuid "8977a3df-3fd3-5834-bac3-204b9c9e682b")
 	)
-	(label "PMOD4"
-		(at 274.32 457.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "89c2af2f-2d7c-57fd-9ba0-85757f938b2f")
-	)
 	(label "a3_G"
 		(at 248.92 76.2 180)
 		(effects
@@ -15173,16 +15203,6 @@
 			(justify right)
 		)
 		(uuid "8b28ea27-2779-55bb-8249-0fa13405dea6")
-	)
-	(label "PMOD7"
-		(at 256.54 459.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "8c8ea211-0ed2-5469-9b3d-67e94a171149")
 	)
 	(label "a5_OUT_A"
 		(at 723.9 76.2 0)
@@ -15554,16 +15574,6 @@
 		)
 		(uuid "aef1a031-ac08-5b93-ba1e-7fdebd321cb2")
 	)
-	(label "PMOD_VCC"
-		(at 274.32 452.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "af3d3940-1366-57e3-8fca-1426c20ea31f")
-	)
 	(label "a11_VS"
 		(at 335.28 482.6 0)
 		(effects
@@ -15613,16 +15623,6 @@
 			(justify right)
 		)
 		(uuid "b1dec21d-60ef-5736-bfff-0ea22d94ae14")
-	)
-	(label "PMOD_VCC"
-		(at 256.54 452.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "b24fcab2-c3d0-5fde-a04e-cdc460989943")
 	)
 	(label "a9_CB"
 		(at 86.36 365.76 0)
@@ -15683,6 +15683,16 @@
 			(justify right)
 		)
 		(uuid "b71ca159-1f63-5330-9c17-6c282ff92000")
+	)
+	(label "PMOD6"
+		(at 256.54 454.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b87f83b8-814a-585f-9144-ef1150a6ed50")
 	)
 	(label "a12_VOM"
 		(at 515.62 457.2 0)
@@ -16184,16 +16194,6 @@
 		)
 		(uuid "d838f2f5-5e58-5ea3-ad66-fa678ac6925c")
 	)
-	(label "PMOD8"
-		(at 256.54 457.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "d8b1c209-38d3-5274-b9c9-40b6ea0980c6")
-	)
 	(label "a5_IF"
 		(at 609.6 99.06 180)
 		(effects
@@ -16263,6 +16263,16 @@
 			(justify right)
 		)
 		(uuid "e07bb242-1bbd-5780-8bde-4422c6b8a64f")
+	)
+	(label "PMOD7"
+		(at 256.54 457.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e0b6cb65-9164-5483-8aca-c2ffe5ebbec7")
 	)
 	(label "a6_VREF"
 		(at 111.76 205.74 180)
@@ -16614,25 +16624,15 @@
 		)
 		(uuid "fb40dbec-6dac-50fb-be6a-47f2fa1c4013")
 	)
-	(label "PMOD3"
-		(at 274.32 459.74 0)
+	(label "PMOD_VCC"
+		(at 274.32 464.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "fc37b28f-f800-5267-a3af-e475a34cbcc4")
-	)
-	(label "PMOD6"
-		(at 256.54 462.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "fd0c70ef-8c8d-5a16-8004-db73dc225a95")
+		(uuid "fbed7c22-d813-53d1-807d-c4bb3de129be")
 	)
 	(label "a4_FB"
 		(at 561.34 99.06 180)
@@ -17388,7 +17388,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 274.32 454.66 0)
+		(at 274.32 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17398,7 +17398,7 @@
 		(dnp no)
 		(uuid "07fb410f-124a-580a-97db-9b9c11c49c11")
 		(property "Reference" "#PWR11010"
-			(at 274.32 447.04 0)
+			(at 274.32 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17409,7 +17409,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 274.32 462.28 0)
+			(at 274.32 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17420,7 +17420,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 274.32 454.66 0)
+			(at 274.32 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17431,7 +17431,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 274.32 454.66 0)
+			(at 274.32 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17442,7 +17442,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 274.32 454.66 0)
+			(at 274.32 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18412,7 +18412,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 532.13 353.06 90)
 			(hide yes)
 			(show_name no)
@@ -18423,7 +18423,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 532.13 353.06 90)
 			(hide yes)
 			(show_name no)
@@ -21849,7 +21849,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 425.45 353.06 90)
 			(hide yes)
 			(show_name no)
@@ -21860,7 +21860,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 425.45 353.06 90)
 			(hide yes)
 			(show_name no)
@@ -22597,7 +22597,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 425.45 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -22608,7 +22608,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 425.45 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -26861,7 +26861,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 425.45 492.76 90)
 			(hide yes)
 			(show_name no)
@@ -26872,7 +26872,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 425.45 492.76 90)
 			(hide yes)
 			(show_name no)
@@ -31475,7 +31475,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 151.13 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -31486,7 +31486,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 151.13 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -32126,7 +32126,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 234.95 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -32137,7 +32137,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 234.95 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -32840,7 +32840,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 425.45 365.76 90)
 			(hide yes)
 			(show_name no)
@@ -32851,7 +32851,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 425.45 365.76 90)
 			(hide yes)
 			(show_name no)
@@ -34555,7 +34555,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 257.81 482.6 90)
 			(hide yes)
 			(show_name no)
@@ -34566,7 +34566,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 257.81 482.6 90)
 			(hide yes)
 			(show_name no)
@@ -39356,7 +39356,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 256.54 454.66 0)
+		(at 256.54 462.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -39366,7 +39366,7 @@
 		(dnp no)
 		(uuid "b2395470-2c07-5028-90d3-6aa1db36d257")
 		(property "Reference" "#PWR11009"
-			(at 256.54 447.04 0)
+			(at 256.54 454.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39377,7 +39377,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 256.54 462.28 0)
+			(at 256.54 469.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39388,7 +39388,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 256.54 454.66 0)
+			(at 256.54 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39399,7 +39399,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 256.54 454.66 0)
+			(at 256.54 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39410,7 +39410,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 256.54 454.66 0)
+			(at 256.54 462.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43207,7 +43207,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 44.45 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -43218,7 +43218,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 44.45 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -45008,7 +45008,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 758.19 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -45019,7 +45019,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 758.19 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -47794,7 +47794,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 341.63 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -47805,7 +47805,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 341.63 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -49332,7 +49332,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6230117"
+		(property "LCSC" "C23185"
 			(at 532.13 99.06 90)
 			(hide yes)
 			(show_name no)
@@ -49343,7 +49343,7 @@
 				)
 			)
 		)
-		(property "MPN" "SR0603FR-7T49R9L"
+		(property "MPN" "0603WAF499JT5E"
 			(at 532.13 99.06 90)
 			(hide yes)
 			(show_name no)

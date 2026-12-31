@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, HERE)
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 from amod_a import power_tile
 
@@ -206,22 +206,8 @@ def tile_m3():
     t.wire("E3V3", [(clo, "2"), (40.85, 24.225)], width=W)
     t.gnd_stub(clo, "1", (38.5, 25.775), sym=(0, 0))
     t.wire("E3V3", [(40.85, 23.0), (31.5, 23.0), (ph, "5")], width=0.3, layer="B.Cu", silk=False)
-    # ---- the Pmod plug (as AMOD-C's c9): JLCPCB's pad p is Pmod pin (13 - p)
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, {"1": "/PMOD_VCC", "2": "/PMOD_VCC", "3": "GND", "4": "GND", "5": "/PMOD8", "6": "/PMOD4",
-                                                      "7": "/PMOD7", "8": "/PMOD3", "9": "/PMOD6", "10": "/PMOD2", "11": "/PMOD5", "12": "/PMOD1"}, hide_value=True)
-    t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], layer="B.Cu", silk=False)
-    # encoder A, B on the back along the bottom edge into the plug's lower row (pads 11 and 9)
-    t.wire("/PMOD5", [(ph, "3"), (27.5, 26.05), (10.4, 26.05), (9.32, 25.52), (pm, "11")], layer="B.Cu", silk=False, width=WS)
-    t.wire("/PMOD6", [(ph, "4"), (29.5, 27.1), (6.78, 27.1), (pm, "9")], layer="B.Cu", silk=False, width=WS)
-    # IO8 (m4's coil B IN2) from the margin lane's via along the channel between the rows into pad 5
-    t.via("/PMOD8", -5.35, 24.25)
-    t.wire("/PMOD8", [(-5.35, 24.25), (1.25, 24.25), (pm, "5")], width=0.2, silk=False)
-    # IN2 (IO1) and IN1 (IO7) from the driver's vias on the back, down between the jack and the driver: IN2 up, over
-    # IN1's via and down the outer lane (x 8.8) into pad 12 from above; IN1 down the inner lane (x 9.4) to the channel
-    t.wire("/PMOD1", [D["in2"], (D["in2"][0], 6.3), (8.8, 6.3), (8.8, 21.0), (9.32, 21.4), (pm, "12")], width=WS, layer="B.Cu", silk=False)
-    t.via("/PMOD7", 11.6, 24.25)
-    t.wire("/PMOD7", [D["in1"], (9.4, D["in1"][1]), (9.4, 20.0), (11.6, 20.0), (11.6, 24.25)], width=WS, layer="B.Cu", silk=False)
-    t.wire("/PMOD7", [(11.6, 24.25), (4.85, 24.25), (pm, "7")], width=0.2, silk=False)
+    # ---- the Pmod plug; scripts/lanes.py lays its lines (encoder A and B, IN1, IN2, and m4's four)
+    pmod_plug(t, range(1, 9))
     t.titles.append("DC motor")
     t.result = "the motor at the duty and direction IO7 (IN1) and IO1 (IN2) set; I = its current, 0.98 V/A; V = its terminal voltage / 13 (back-EMF in coast)"
     t.notes = ["DRV8251A from VMOT: IN1 (IO7) and IN2 (IO1) choose forward, reverse, brake (both high) or coast (both low: then sleep).",
@@ -905,21 +891,7 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               ("-5V", [(1.0, 27.75), (93.6, 27.75), (93.6, 29.25), (6.5, 29.25), (6.5, 70.75), (93.0, 70.75), (93.0, 72.25), (6.5, 72.25),
                        (6.5, 94.5), (1.0, 94.5)], 1),
               ("+3V3", 7.0, 49.25, 93.0, 50.75, 1)]
-# m4's four Pmod lines on the back down the left margin to the plug under m3, in lanes that never cross: B's (from vias
-# beside its driver) above A's and outermost, the farther the lower at the plug; IO8 ends on the via m3 takes along the
-# channel between the rows into pad 5
-# m4's four Pmod lines on the back: up from the vias above its drivers to the gutter over m4 (and the frame band under
-# it), left along it to the left margin, down the margin to the plug under m3 -- B's above and outside A's, the outermost
-# lane the lowest at the plug (IO8 ends on the via m3 takes along the channel between the rows into pad 5)
-_M4 = (7.75, 50.75)
-def _m4(x, y):
-    return (_M4[0] + x, _M4[1] + y)
-_A_IN1, _A_IN2 = (13.0 - 0.635, 11.8 - 3.45 - 1.1), (13.0 + 0.635, 11.8 - 3.45 - 1.1)
-_B_IN1, _B_IN2 = (35.0 - 0.635, 11.8 - 3.45 - 1.1), (35.0 + 0.635, 11.8 - 3.45 - 1.1)
-BACK_WIRES = [("/PMOD8", [_m4(*_B_IN2), _m4(_B_IN2[0], -1.3), (2.4, _M4[1] - 1.3), (2.4, 96.5)]),
-              ("/PMOD4", [_m4(*_B_IN1), _m4(_B_IN1[0], -0.75), (3.15, _M4[1] - 0.75), (3.15, 93.85), (9.45, 93.85), (9.45, 95.23)]),
-              ("/PMOD3", [_m4(*_A_IN2), _m4(_A_IN2[0], -0.2), (3.85, _M4[1] - 0.2), (3.85, 93.15), (11.99, 93.15), (11.99, 95.23)]),
-              ("/PMOD2", [_m4(*_A_IN1), _m4(_A_IN1[0], 0.35), (4.55, _M4[1] + 0.35), (4.55, 92.45), (14.53, 92.45), (14.53, 95.23)])]
+BACK_WIRES = []
 BACK_TEXT_X = 66.5                      # in the bottom margin between m3's regulator and the ground loops
 QR_AT = (78.0, 58.9)                    # under m7's right cell (the TCA0372 and its chain are all SMD): 17 mm with no hole
 BACK_TEXT = ["AMOD-M: motors.  Motor supply",

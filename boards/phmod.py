@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, HERE)
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 import amod_a
 
@@ -85,7 +85,8 @@ def tile_h2():
     t.wire("PD", [(u, "16"), (11.25, 5.6), (rpd, "2")], width=F)
     t.wire("PD", [(11.25, 5.6), (rs, "1")], width=F)
     gnd(t, rpd, "1", (8.3, 5.6), w=0.2)
-    t.wire("/PMOD1", [(-0.75, 0.6), (11.25, 0.6), (rs, "2")], width=F, silk=False)
+    t.via("/PMOD1", 11.25, 0.6, fine=True)
+    t.wire("/PMOD1", [(11.25, 0.6), (rs, "2")], width=F, silk=False)
     t.text(1.2, 15.4, "h2", 1.2, 0.2, "left")
     t.text(1.2, 16.90, "PULSES ONLY", 0.8, 0.15, "left")
     t.text(1.2, 18.25, "IO1 high: on", 0.8, 0.15, "left")
@@ -231,12 +232,7 @@ def tile_h5():
     lmh_amp(t, 0.0)
     lmh_amp(t, 21.5)
     t.wire("VS", [(10.2, 18.1), (10.2, 19.6), (31.7, 19.6), (31.7, 18.1)], width=0.35, silk=False)
-    used = PMOD_USED                                       # the lines some tile uses; the others stay open on the plug
-    pads = {"12": "/PMOD1", "10": "/PMOD2", "8": "/PMOD3", "6": "/PMOD4", "11": "/PMOD5", "9": "/PMOD6", "7": "/PMOD7", "5": "/PMOD8"}
-    pins = {k: v for k, v in pads.items() if v in used}
-    pins.update({"3": "GND", "4": "GND", "1": "/PMOD_VCC", "2": "/PMOD_VCC"})
-    pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, pins, hide_value=True)
-    t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], silk=False)
+    pmod_plug(t, sorted(int(n[5:]) for n in PMOD_USED))
     t.text(1.2, 9.4, "h5", 1.2, 0.2, "left")
     t.text(4.1, 9.4, "HF preamps", 0.8, 0.15, "left")
     t.info(["x9.9 (20 dB) each", "5 kHz - 100 MHz", "0.7 nV/rtHz"], near=(22.0, 16.0))
@@ -590,7 +586,8 @@ def tile_h10():
     t.wire("LDN", [(rmon, "2"), (32.4, 12.0)], width=0.2)
     t.wire("MON", [(rmon, "1"), (30.2, 12.8), (30.2, 19.6), (19.4, 19.6), (19.4, 15.25), (jmon, "1")], width=0.25)
     # ---- IO5 along the top to the shunt's gate, 100 k holding it low
-    t.wire("/PMOD5", [(-0.35, 0.25), (34.4, 0.25), (q3, "1")], width=F, silk=False)
+    t.wire("/PMOD5", [(22.0, 0.25), (34.4, 0.25), (q3, "1")], width=F, silk=False)
+    t.via("/PMOD5", 22.0, 0.25, fine=True)
     rsd = t.add("R", "R0402 100k", "100k", 22.0, 1.2, 270, {"1": "/PMOD5", "2": "GND"}, label=None)
     t.wire("/PMOD5", [(22.0, 0.25), (rsd, "1")], width=F)
     gnd(t, rsd, "2", (22.0, 2.7), w=0.2)
@@ -974,40 +971,21 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
                        (93.4, 29.15), (8.0, 29.15)], 1)]
 _Y1, _Y2 = G.cell_origin(2, 1), G.cell_origin(2, 0)
 # +-15 V from h1 up to h2 on the back: +15 V up the gutter at x 70.8, -15 V straight up at h1 / h2's local x 10.6 to 11.15
-_PM = (G.cell_origin(0, 3)[0] + 2.97, G.cell_origin(0, 3)[1] + 24.25)   # the Pmod plug's centre: pad columns at -6.35 .. 6.35, rows at +-1.27
 
 
-def _pad(k):
-    """Board position of the plug's pad k (odd pads on the row nearer the edge)."""
-    col = (k - 1) // 2
-    return (round(_PM[0] - 6.35 + 2.54 * col, 3), round(_PM[1] + (1.27 if k % 2 else -1.27), 3))
-
-
-_Y4 = G.cell_origin(3, 3)
 BACK_WIRES = [("+15V", [(_Y1[0] + 20.05, _Y1[1] + 7.2), (_Y1[0] + 20.05, _Y2[1] + 6.45), (_Y2[0] + 19.6, _Y2[1] + 6.0)]),
               ("-15V", [(_Y1[0] + 11.15, _Y1[1] + 5.7), (_Y1[0] + 9.55, _Y1[1] + 4.1), (_Y2[0] + 9.55, _Y2[1] + 13.75)]),
-              # IO6 / IO7 to h4: along the bottom edge, up the left side of the gutter at x 48.6 / 49.0, across the top of h6
-              ("/PMOD6", [_pad(9), (_pad(9)[0], 99.0), (48.6, 99.0), (48.6, _Y4[1] - 0.4), (_Y4[0] + 9.55, _Y4[1] - 0.4), (_Y4[0] + 9.55, _Y4[1] + 9.5)]),
-              ("/PMOD7", [_pad(7), (_pad(7)[0], 99.4), (49.0, 99.4), (49.0, _Y4[1] + 0.1), (_Y4[0] + 8.95, _Y4[1] + 0.1), (_Y4[0] + 8.95, _Y4[1] + 10.875)])]
+              ]
 FRONT_TEXT = [(96.1, 71.9, "VM IN"), (96.1, 73.3, "12-18 V")]   # h4's upper terminal, in the margin above it
 FIDUCIALS = [(3.5, 50.0), (96.5, 10.0), (88.0, 97.0)]          # the third off h4's coil terminal
 
-# the Pmod lines: along the bottom margin, then up the gutter between columns 1 and 2 (x 49.4 .. 50.6)
-_Y9 = G.cell_origin(3, 0)
-FRONT_WIRES = [("/PMOD1", [_pad(12), (_pad(12)[0], 93.05), (50.0, 93.05), (50.0, _Y2[1] + 0.6)]),
-               # IO5 up the gutter at x 50.4 to h10's shunt
-               ("/PMOD5", [_pad(11), (_pad(11)[0] + 1.27, _PM[1]), (_pad(11)[0] + 1.27, 93.5), (50.4, 93.5), (50.4, G.cell_origin(2, 2)[1] + 0.25),
-                           (G.cell_origin(2, 2)[0] - 0.35, G.cell_origin(2, 2)[1] + 0.25)]),
-               # IO8 round the left and top margins to h9's load switch
-               ("/PMOD8", [_pad(5), (_pad(5)[0], 99.15), (2.4, 99.15), (2.4, 93.2), (6.0, 93.2), (6.0, 1.5), (71.5, 1.5), (71.5, _Y9[1] + 3.95),
-                           (_Y9[0] + 2.0625, _Y9[1] + 3.95)])]
+FRONT_WIRES = []
 BACK_TEXT_X = 50.0
 QR_AT = (61.0, 33.0)
 BACK_TEXT = ["PhMOD: magnetic resonance, the ionosphere and light.",
              "Jacks at each cell's top-left and bottom-right; powered",
              "tiles have a slide switch (up: on).  USB-C on h1.  h2",
              "is the 1 W pulse amplifier: pulse it, do not leave it on."]
-
 
 
 import backplots as BP

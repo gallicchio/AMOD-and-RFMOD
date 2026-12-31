@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 sys.path.insert(0, os.path.join(HERE, "..", "sim"))
 import tiles as T
-from tiles import Tile, power_header, HDR_VS
+from tiles import Tile, power_header, HDR_VS, pmod_plug
 import geometry as G
 
 STEM = "rf_mod"
@@ -320,7 +320,7 @@ def tile_r9():
 
 
 # ------------------------------------------------------------------------------------------------------ r10, r13 --
-def synth_tile(id, cells, host, share_ref=None, pmod_extra=None, ref_slot="TM", outb_slot=None):
+def synth_tile(id, cells, host, share_ref=None, pmod_lines=(1, 2, 3, 4, 5, 6), ref_slot="TM", outb_slot=None):
     """A MAX2871 synthesizer on two cells: OUT A at the top-left jack, REF IN at the top-middle one, the switch and
     P-FET header in the right cell with a TPS7A2033 making the tile's 3.3 V (V33, an island on L3 under the chip).
     The QFN sits in the left cell (rot 270: RF outputs on its left, the digital pins on its right, the SPI and charge
@@ -331,7 +331,7 @@ def synth_tile(id, cells, host, share_ref=None, pmod_extra=None, ref_slot="TM", 
     chip at CP_OUT; its output hops to TUNE on the back.  CE and RFOUT_EN are tied to V33; LE has 100 k to ground;
     LD lights a red LED.  The host (r10) carries the 2 x 6 Pmod plug in the bottom margin; r13's SPI lines reach it
     on the back (gutter above the tiles, bottom margin).  `share_ref` (default: the host) puts REF IN on the board-wide
-    /REF25 net with a via for a back wire; `pmod_extra` adds the plug's other pads (pad: net); `ref_slot` "BR1" moves
+    /REF25 net with a via for a back wire; `pmod_lines` are the IO lines the board uses; `ref_slot` "BR1" moves
     REF IN to the right cell's bottom corner (the tile above may then use its BR0), its line on the back; "TL1" to the right cell's
     top-left, its line on the back to a via beside the DC block.  `outb_slot` brings RFOUTA- to its own jack (OUT A-, the
     complement of OUT A+: the same frequency and power, 180 degrees apart) in place of the 51 ohm: the line drops past the chip's
@@ -479,19 +479,11 @@ def synth_tile(id, cells, host, share_ref=None, pmod_extra=None, ref_slot="TM", 
         t.wire(net, [(u, n), (px, 13.5), (X, 13.5 + abs(X - px)), (ref, "1")], width=F)
         if X < 15.0:                                                                                           # the SPI lines pass the others on the back
             t.gnd_stub(ref, "2", (X, 18.4), sym=(0, 0), fine=True)
-    # ---- the Pmod plug (the host) and the lines to it on the back: the leftmost line turns highest (no crossings)
+    # ---- the Pmod plug (the host); scripts/lanes.py takes its lines to the chip's vias
     if host:
-        # two columns left of the feeds' first layout: they meet pads 5-12, ground and 3.3 V are pads 1-4 (see pmod_plug)
-        pins = {"6": LE, "8": SCLK, "10": SDATA, "12": MUX, "9": "/PMOD6", "11": "/PMOD5", "3": "GND", "4": "GND", "1": "/PMOD_VCC", "2": "/PMOD_VCC"}
-        pins.update(pmod_extra or {})
-        pm = t.add("J", "PMOD", "Pmod", 2.97, 24.25, 0, pins, hide_value=True)
-        t.wire("/PMOD_VCC", [(pm, "1"), (pm, "2")], silk=False)
-        t.wire(LE, [(15.1, 4.3), (15.1, 20.6), (1.7, 20.6), (pm, "6")], width=F, layer="B.Cu", silk=False, fine=True)
-        t.wire(SCLK, [(16.1, 5.6), (16.1, 20.95), (4.24, 20.95), (pm, "8")], width=F, layer="B.Cu", silk=False, fine=True)
-        t.wire(SDATA, [(16.6, 2.4), (16.6, 21.3), (6.78, 21.3), (pm, "10")], width=F, layer="B.Cu", silk=False, fine=True)
-        t.wire(MUX, [(18.3, 10.55), (18.3, 21.65), (9.32, 21.65), (pm, "12")], width=F, layer="B.Cu", silk=False, fine=True)
+        pmod_plug(t, pmod_lines)
     else:
-        t.via(MUX, 18.3, 21.0)                                                   # down the back, then the front along the bottom edge
+        t.via(MUX, 18.3, 21.0)                                                   # down the back, for a wire along the bottom edge
         t.wire(MUX, [(18.3, 10.55), (18.3, 21.0)], width=F, layer="B.Cu", silk=False, fine=True)
     t.text(1.2, 13.3, id, 1.0, 0.18, "left")
     t.titles.append("Synthesizer")
@@ -652,6 +644,7 @@ def trf_tile(id, cells):
     t.wire("/PMOD3", [(u, "48"), (-0.45, P(48)[1])], width=F)
     t.via("/PMOD3", -0.45, P(48)[1], fine=True)
     t.wire("/PMOD5", [(u, "2"), (P(2)[0], 14.9), (7.0, 14.9), (7.0, 20.6)], width=F, silk=False)
+    t.via("/PMOD5", 7.0, 20.6, fine=True)
     t.via("/REF25", 3.0, 20.6, fine=True)
     t.route("/REF25", [(3.0, 20.6), (cref, "1")], width=0.2)
     rld = t.add("R", "R0402 1k", "1k", P(3)[0], 17.0, 270, {"1": "LD", "2": "LEDA"}, label=None)   # pad 1 up
@@ -931,15 +924,11 @@ RAIL_POURS = [("+5V", 0.6, 0.6, 99.4, 99.4, 0),
               ("/r10_V33", *_island(0), 2),
               ("/r13_V33", G.cell_origin(2, 3)[0] + 8.5, G.cell_origin(2, 3)[1] + 1.6, G.cell_origin(2, 3)[0] + 33.0, G.cell_origin(2, 3)[1] + 18.4, 2)]
 _R10, _R13 = G.cell_origin(0, 3), G.cell_origin(2, 3)
-# r13's SDATA and SCLK up the gutter between r10 and r13 and along the gutter above row 3 into r10's vias (the
-# outer line turns last: no crossing); its LE down to the bottom edge and into the plug's pad 9 on the back, its
-# readback the same way on the front into pad 11; the 25 MHz from a via on r10's REF IN trace down r10's middle gutter
-# and along the bottom margin to r13
-BACK_WIRES = [("/PMOD3", [(_R13[0] - 0.45, _R13[1] + 13.2), (_R13[0] - 0.45, 71.1), (_R10[0] + 16.1, 71.1), (_R10[0] + 16.1, _R10[1] + 5.6)]),
-              ("/PMOD2", [(_R13[0] - 1.05, _R13[1] + 12.7), (_R13[0] - 1.05, 71.5), (_R10[0] + 16.6, 71.5), (_R10[0] + 16.6, _R10[1] + 2.4)]),
-              ("/PMOD6", [(_R13[0] + 8.6, _R13[1] + 12.2), (_R13[0] + 8.6, 99.25), (_R10[0] + 6.78, 99.25), (_R10[0] + 6.78, _R10[1] + 25.52)]),
+# the 25 MHz from a via on r10's REF IN trace down r10's middle gutter and along the bottom margin to r13; r13's serial lines
+# share r10's (scripts/lanes.py)
+BACK_WIRES = [
               ("/REF25", [(_R10[0] + 20.75, _R10[1] + 11.3), (_R10[0] + 20.75, 93.25), (_R13[0] + 3.0, 93.25), (_R13[0] + 3.0, _R13[1] + 20.6)])]
-FRONT_WIRES = [("/PMOD5", [(_R13[0] + 7.0, _R13[1] + 20.6), (_R13[0] + 7.0, 99.05), (_R10[0] + 9.32, 99.05), (_R10[0] + 9.32, _R10[1] + 25.52)])]
+FRONT_WIRES = []
 FRONT_TEXT = []
 BACK_TEXT_X = 50.0
 QR_AT = (80.0, 40.5)              # under r9's right cell: the boost and the USB-C input, no jack within 10 mm
@@ -947,7 +936,6 @@ BACK_TEXT = ["RF-MOD: 915 MHz and 2.4 GHz.  IN is each tile's top-left",
              "jack, OUT its bottom-right; the powered tiles have a slide",
              "switch (up: on).  Power: USB-C on r9.  The handbook has",
              "the rest."]
-
 
 
 # The back panels (gen_pcb.back_panels, Prompt 18): under each tile, what a user must know while cabling it.
