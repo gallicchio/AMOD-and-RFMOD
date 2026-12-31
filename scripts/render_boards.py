@@ -263,7 +263,10 @@ def main():
         t = time.time()
         if not a.keep:
             prepare(stem)
-            print("   " + next(x for x in blender("build", stem, os.path.join(WORK, stem), threads=4).splitlines() if x.startswith("BOX")) + " (%s, %.0f s)" % (stem, time.time() - t), flush=True)
+            said = blender("build", stem, os.path.join(WORK, stem), threads=4).splitlines()
+            print("   " + next(x for x in said if x.startswith("BOX")) + " (%s, %.0f s)" % (stem, time.time() - t), flush=True)
+            for x in sorted(set(x for x in said if x.startswith("PLAIN"))):
+                print("   %s: %s has only a plain box: draw it in scripts/render_bodies.py" % (stem, x[6:]), flush=True)
         for v in a.view.split(","):
             print("   " + shoot(stem, v, a.quick), flush=True)
         return stem
