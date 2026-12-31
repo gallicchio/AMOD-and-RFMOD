@@ -157,6 +157,29 @@ def test_motor_supply_is_set_and_returned_to_zero():
     assert all(c["ok"] for c in engine.judge(t, res)) and b.psu.out2 == 0.0
 
 
+def test_amod_a_says_its_reminder_first(monkeypatch, tmp_path):
+    """Jason asked (2026-12-30) to hear about the rev A AMOD-A's plug and two reworks before its first bring-up."""
+    import types
+    book = run.Book(sim=True); book.sim = False
+    book.state = {"steps": {}, "units": {}, "active": None, "cabled": None}
+    assert run.steps("amod_a")[0][0] == "A.remind" and run.unsaid(book) == ["amod_a"]
+    for active in (None, "amod_p"):                              # whichever board is on the bench
+        book.state["active"] = active
+        text = run.status_text(book)
+        assert all(w in text for w in ("SAY THIS TO JASON FIRST", "rev A** and nothing else", "U1202 pin 3", "R904"))
+        assert text.index("SAY THIS") < text.index("next:")
+    with pytest.raises(SystemExit):
+        run.said_or_stop(book, "amod_a")
+    run.said_or_stop(book, "amod_p")                             # the other boards are not held up
+    book.mark("A.remind", "skip"); assert run.unsaid(book) == ["amod_a"]
+    book.mark("A.remind", "done", "both reworks done"); assert run.unsaid(book) == []
+    run.said_or_stop(book, "amod_a"); assert "SAY THIS" not in run.status_text(book)
+    monkeypatch.setattr(run, "Book", lambda sim=False: book); monkeypatch.setattr(run, "load_cal", lambda sim: None)
+    monkeypatch.setattr(sys, "argv", ["run.py", "done", "A.remind"])
+    with pytest.raises(SystemExit, match="Jason's answer"):
+        run.main()                                               # not without a note
+
+
 def test_unassigned_instruments_make_a_visit_wait():
     cfg = dict(run.load_config())
     cfg["host"] = {"port": None}

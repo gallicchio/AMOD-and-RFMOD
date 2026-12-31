@@ -114,7 +114,8 @@ def steps(stem):
     """Every step of a board, in order: (id, kind, title, visit or None)."""
     b = tiles.BOARDS[stem]
     L = b["letter"].upper()
-    out = [(L + ".inspect", "inspect", "look it over, unpowered", None), (L + ".setup", "setup", "set the switches and jumpers", None)]
+    out = [(L + ".remind", "remind", "what Jason must hear first: the plug, and two reworks", None)] if b.get("remind") else []
+    out += [(L + ".inspect", "inspect", "look it over, unpowered", None), (L + ".setup", "setup", "set the switches and jumpers", None)]
     if b.get("power"):
         out.append((L + ".power", "power", "first power: staircase, rails, the switch walk", None))
     cfg = load_config()
@@ -245,6 +246,18 @@ def card(stem, v, prev=None, short=False):
 MARK = {"pass": "ok", "done": "ok", "fail": "FAIL", "skip": "skip", None: ".."}
 
 
+def unsaid(book):
+    """The boards whose reminder Jason has not answered yet."""
+    return [stem for stem in tiles.ORDER if tiles.BOARDS[stem].get("remind")
+            and book.state["steps"].get(steps(stem)[0][0], {}).get("status") != "done"]
+
+
+def said_or_stop(book, stem):
+    """No power and no measurement on a board before its reminder has been given and answered."""
+    if not book.sim and stem in unsaid(book):
+        raise SystemExit(step_text(book, stem, steps(stem)[0]))
+
+
 def next_step(book, stem, runnable=True):
     """The first step not yet passed, done or skipped; with runnable=True, the first whose instruments are assigned."""
     cfg = load_config()
@@ -275,6 +288,9 @@ def status_text(book, markdown=False):
     out.append("**Board on the bench: %s**" % (tiles.BOARDS[act]["name"] + (" (unit %s)" % st["units"].get(act, "1")) if act else "none yet (`run.py board <name>`)"))
     out.append("**Cabled now (as last confirmed): %s**" % (st.get("cabled") or "nothing"))
     out.append("")
+    for stem in unsaid(book):                         # above everything else, whichever board is on the bench
+        text = step_text(book, stem, steps(stem)[0])
+        out += (["## Say this to Jason first", "", "```", text, "```", ""] if markdown else ["SAY THIS TO JASON FIRST", "", text, ""])
     if markdown:
         out += ["| board | steps done | failing | next step |", "|---|---|---|---|"]
     for stem in tiles.ORDER:
@@ -309,6 +325,11 @@ def status_text(book, markdown=False):
 def step_text(book, stem, s):
     b = tiles.BOARDS[stem]
     sid, kind, title, v = s
+    if kind == "remind":
+        return ("%s: REMINDER for %s, which Jason asked for on 2026-12-30.  Agent: say all of it to Jason in your reply, and wait for the answer.\n" % (sid, b["name"]) +
+                "\n".join("   " + ("" if x.startswith(" ") else "[ ] ") + x for x in b["remind"]) +
+                "\nJason: say which reworks are done on this board, and which you leave for later.  Reworks come before the first power.\n"
+                "Then: run.py done %s \"what Jason answered\".  Until then the tool will not power or measure this board." % sid)
     if kind == "inspect":
         return ("%s: %s, unpowered, with a loupe.  Photograph both sides first.\n" % (sid, b["name"]) +
                 "\n".join("   [ ] " + x for x in b["inspect"]) +
@@ -396,6 +417,7 @@ def go(args):
         return power(args, stem)
     if v is None:
         raise SystemExit("%s is a step for a person: `run.py done %s \"what you saw\"`" % (sid, sid))
+    said_or_stop(book, stem)
     b = tiles.BOARDS[stem]
     bench = make_bench(args)
     book.state["active"], book.state["cabled"] = stem, sid
@@ -472,6 +494,7 @@ def power(args, stem=None):
     b = tiles.BOARDS[stem]
     if not b.get("power"):
         raise SystemExit("%s has no supply of its own" % b["name"])
+    said_or_stop(book, stem)
     sid = b["letter"].upper() + ".power"
     bench = make_bench(args)
     psu = bench.psu
@@ -673,6 +696,8 @@ def main():
     elif args.cmd in ("done", "skip", "fail"):
         stem, s = find(args.arg[0])
         note = " ".join(args.arg[1:])
+        if s[1] == "remind" and (args.cmd != "done" or not note.strip()):
+            raise SystemExit("%s is closed only by Jason's answer: `run.py done %s \"what Jason answered\"`" % (s[0], s[0]))
         book.state["active"] = stem
         book.mark(s[0], {"done": "done", "skip": "skip", "fail": "fail"}[args.cmd], note)
         book.log(tiles.BOARDS[stem]["name"], s[0], "by hand", args.cmd, note)

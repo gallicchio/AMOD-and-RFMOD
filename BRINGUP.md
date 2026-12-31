@@ -90,6 +90,7 @@ the result; every later sweep is divided by it.  It also proves the eight cables
 
 | stage | what | your time | needs |
 |---|---|---|---|
+| `A.remind` | AMOD-A only, before everything else.  **The agent says this to Jason and waits for the answer:** the rev A AMOD-A plugs only into an ECP5-2ADC-2DAC rev A; a12 needs 100 k from U1202 pin 3 to ground; a9 needs R904 moved to ground.  Jason asked for it on 2026-12-30.  `run.py status` shows it first until it is answered, and the tool will not power or measure the board before that | 1 min; the two reworks about 20 | an iron, 100 k and 3.9 k |
 | `X.inspect` | unpowered, with a loupe, against the short list on the card (from the board's DOA list); photograph both sides | 5 min | |
 | `X.setup` | DIP switches and jumpers to the bring-up's defaults; every tile's slide switch DOWN | 1 min | |
 | `X.plug` | (boards with a Pmod plug, before their first HOST visit) both boards unpowered, the plug in the host's Pmod A, an ohmmeter from an SMA shell of one board to an SMA shell of the other: under 1 ohm, or the plug is mirrored (`bringup/REVB.md` 1.15) | 1 min | a meter |
@@ -127,6 +128,7 @@ AMOD-P (passive blocks)
   P.hands2   G1->p12 IN, S1<-p12 IN | 4 parts, a change between each
   P.kit1     (no cable) p13.loopstick | 330 uH AM loopstick coil (KIT.md); a 5-turn loop of hookup wire on a BNC clip lead
 AMOD-A (active blocks)
+  A.remind   what Jason must hear first: the plug, and two reworks
   A.inspect  look it over, unpowered
   A.setup    set the switches and jumpers
   A.power    first power: staircase, rails, the switch walk

@@ -1156,3 +1156,18 @@ co-simulations passed; no broken links.
 
 **Not done:** the FPGA design `pmodbench` is built only for ECP5 rev A's pins, and rev B boards need it built for rev B's; the DOA checklists have not
 been gone through again for rev B; from section 2 of REVB.md, no bench power entry, no per-tile current and no looped Pmod line.
+
+## Prompt 26 (2026-12-30)
+
+> For "Your rev A AMOD-A plugs only into the ECP5 rev A board. For the microphone, add 100 k from U1202 pin 3 to ground. The mixer rework is in bringup/REVB.md, item 1.4.", make sure an agent reminds me of this when I go through a brnig-up and test procedure on these boards together for the first time.
+
+### Response (2026-12-30)
+
+AMOD-A's plan now begins with a step of its own, `A.remind`: the plug, the microphone's 100 k and the mixer's R904, with where to solder each.
+- `python3 bringup/run.py status`, the command every bring-up session starts with, prints it above everything else, whichever board is on the bench.
+- Until Jason's answer is recorded (`run.py done A.remind "..."`), the tool will not power or measure AMOD-A.  It cannot be skipped or closed without
+  a note.  A new test in `bringup/test_bringup.py` holds it to that (45 pass).
+- It is also in `BRINGUP.md`'s table of stages and in the agent's memory for this project, which every session here loads.
+
+**A correction to the last response:** the rev A mixer needs only R904 moved to ground, not a new bias as well.  Simulated on rev A's netlist
+(`sim/a9_mixer.py`): 0.95 mA and 0.8 a sideband, and it still mixes with -5 V sagging to -3.9 V.  Neither rework has been tried on a board.

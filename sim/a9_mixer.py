@@ -31,8 +31,10 @@ def run(lines):
     arr = (ctypes.c_char_p * (len(lines) + 1))(*[l.encode() for l in lines], None)
     ng.ngSpice_Circ(arr)
 VAL = lambda v: v.replace("k", "e3") if v.endswith("k") else v
-def deck(path, vp, vm, rf, lo, frf, flo, hw=1.0):
+def deck(path, vp, vm, rf, lo, frf, flo, rework=False):
     t = [q for q in json.load(open(path))["tiles"] if q["id"] == "a9"][0]
+    if rework:                                   # the rev A rework: R904 from BIAS to ground in place of -5 V
+        [p for p in t["parts"] if p["ref"] == "R904"][0]["pins"]["2"] = "GND"
     N = lambda n: {"GND": "0", "-5V": "vee", "/a9_VS": "vs"}.get(n, n.replace("/a9_", "").lower())
     L = ["a9", ".model q npn(is=2e-16 bf=100 vaf=80 rb=100 re=2 cje=0.6p cjc=0.6p tf=0.15n)", "Vp vs 0 %g" % vp, "Vm vee 0 %g" % vm,
          "Vrf srf 0 sin(0 %g %g)" % (rf, frf), "Rrf srf rf 50", "Vlo slo 0 sin(0 %g %g)" % (lo, flo), "Rlo slo lo 50"]
@@ -48,8 +50,8 @@ def deck(path, vp, vm, rf, lo, frf, flo, hw=1.0):
                   "Q5 c5 %s %s q" % (P["1"], P["2"]), "Q6 c6 %s %s q" % (P["4"], P["3"]),
                   "Q1 %s %s c5 q" % (P["6"], P["8"]), "Q2 %s %s c5 q" % (P["12"], P["10"]), "Q3 %s %s c6 q" % (P["6"], P["10"]), "Q4 %s %s c6 q" % (P["12"], P["8"])]
     return L + ["Rout if 0 1meg"], t
-def case(name, path, vp=5.0, vm=-5.0, rf=0.1, lo=0.3, frf=1.1e6, flo=1.0e6):
-    L, t = deck(path, vp, vm, rf, lo, frf, flo)
+def case(name, path, vp=5.0, vm=-5.0, rf=0.1, lo=0.3, frf=1.1e6, flo=1.0e6, rework=False):
+    L, t = deck(path, vp, vm, rf, lo, frf, flo, rework)
     run(L + [".op", ".end"]); cmd("run")
     v = {n: float(vec(n)[0]) for n in ("outa", "outb", "cara", "carb", "siga", "sigb", "bias", "gain2", "vs", "vee")}
     i5 = (float(vec("e9")[0]) - v["vee"]) / 500; i7 = (float(vec("e7")[0]) - v["vee"]) / 500
@@ -64,9 +66,11 @@ def case(name, path, vp=5.0, vm=-5.0, rf=0.1, lo=0.3, frf=1.1e6, flo=1.0e6):
     return d
 B, A_ = os.path.join(ROOT, "out", "amod_a_tiles.json"), os.path.join(ROOT, "revA", "amod_a", "amod_a_tiles.json")
 dead = case("rev A, +-5.0 V", A_)
+fixed = case("rev A, R904 moved to ground", A_, rework=True)
+case("the same, +4.8/-3.9 V", A_, 4.8, -3.9, rework=True)          # rev A's LM2664 inverter with some load
 good = case("rev B, +-5.0 V", B)
 case("rev B, +4.8/-4.85 V", B, 4.8, -4.85)
 case("rev B, RF at +-1 V source", B, rf=1.0)
-ok = dead < 1e-4 and good > 0.02
-print("A9 %s" % ("MIXES (and rev A's netlist does not)" if ok else "FAILED"))
+ok = dead < 1e-4 and good > 0.02 and fixed > 0.02
+print("A9 %s" % ("MIXES (rev A's netlist does not, until R904 goes to ground)" if ok else "FAILED"))
 sys.exit(0 if ok else 1)

@@ -15,8 +15,10 @@ are the rev A drawings of the seven other boards, which were never made.
   - **Its Pmod plug is mirrored end to end.**  It fits only an **ECP5-2ADC-2DAC rev A**, whose sockets are mirrored the same way.  In any other
     Pmod socket the host's 3.3 V and ground land on signal lines.  Without the plug, on USB-C alone, tiles a2 to a5, a7, a10 and a12 can be used.
   - **Tile a9, the mixer, cannot work:** its bias resistor goes to the wrong rail, so no current flows (`sim/a9_mixer.py`).
+    One resistor mends it in simulation: take R904 off and solder 3.9 k from its upper pad to R903's lower pad (ground, 1.3 mm to the left).  R904's
+    lower pad is -5 V: leave it empty.
   - **a12's microphone side does not work as built:** the amplifier's input has no resistor to ground, so MIC OUT stays at a supply rail.  Solder 100 k
-    from pin 3 of U1202 to ground.  The speaker side is fine.
+    from pin 3 of U1202 to ground (the right-hand end of C1206 is the same net and easier to reach).  The speaker side is fine.
   - Tiles a2 and a3 print 14 and 1.4 MHz; expect 7 and 0.7 MHz.
   - The -5 V supply gives 40 mA, which is less than every tile at once needs: switch on what you use.
 
