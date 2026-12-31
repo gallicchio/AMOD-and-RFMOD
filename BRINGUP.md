@@ -195,13 +195,14 @@ PhMOD (physics)
   H.power    first power: staircase, rails, the switch walk
   H.v1       G1->h3 LINE, G2->h3 TX IN, S1<-h3 RX OUT, S2(50)<-h3 PROBE, S3<-h4 MON
   H.v2       G1->h5 IN A, G2->h5 IN B, S1<-h5 OUT A, S2<-h5 OUT B
-  H.v3       G1->h6 LOOP, S1<-h6 OUT, G2->h7 DRIVE, S2(50)<-h7 INC, S3(50)<-h7 REFL
-  H.v4       G1->h8 SIG, S1(50)<-h8 OUT 1, G2->h10 SET, S2<-h10 MON | first: a 50 ohm SMA terminator on h10's LD jack (never a laser for this test)
+  H.v3       G1->h6 LOOP 50K, S1<-h6 OUT, G2->h7 DRIVE, S2(50)<-h7 INC, S3(50)<-h7 REFL
+  H.v4       G1->h8 SIG, S1(50)<-h8 OUT 1
   H.plug     the Pmod plug's orientation, unpowered
-  H.host1    G1->h2 IN, S1(50)<-h2 OUT, S2(50)<-h9 OUT, HOST | first: h2 OUT straight into the scope's 50 ohm input: never open, never a tee
+  H.host1    G1->h10 SET, S1<-h10 MON, G2->h2 IN, S2(50)<-h2 OUT, S3(50)<-h9 OUT, HOST | first: a 50 ohm SMA terminator on h10's LD jack (never a laser for this test); h2 OUT straight into the scope's 50 ohm input: never open, never a tee
   H.hands1   G1->h7 DRIVE, S1(50)<-h7 INC, S2(50)<-h7 REFL | first: a 50 ohm SMA terminator on h7's DUT jack
   H.hands2   (no cable) h8.coupled tanks
-  H.kit1     (no cable) h4.coil driver | 22 ohm, 10 W resistor; two clip leads from supply output 2
+  H.kit1     (no cable) h1.the five rails | meter
+  H.kit2     (no cable) h4.coil driver | 22 ohm, 10 W resistor; two clip leads from supply output 2
 IQ-MOD (quadrature)
   Q.inspect  look it over, unpowered
   Q.setup    set the switches and jumpers

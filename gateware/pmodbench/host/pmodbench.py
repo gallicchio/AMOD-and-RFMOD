@@ -112,9 +112,9 @@ PROFILES = {
         1: _in('MUXOUT', "r10: the MAX2871's MUX pin (programmed as digital lock detect)"), 2: _out('SDATA', 'r10 and r13: serial data'),
         3: _out('SCLK', 'r10 and r13: serial clock'), 4: _out('LE_MAX', "r10: the MAX2871's LE (100 k to ground on the tile)"),
         5: _in('RDBK', "r13: the TRF3722's readback"), 6: _out('LE_TRF', "r13: the TRF3722's LE")}),
-    'phmod': _board('PHMOD', {
+    'phmod': _board('PHMOD', {                                   # rev B: rev A was never built, and its IO5 had the other sense
         1: _out('PA_EN', 'h2: high, the pulse amplifier on'),
-        5: _out('LASER_SHUNT', "h10: high, the laser's current diverted; released, the laser runs (100 k to ground)", idle=1),
+        5: _out('LASER_ON', "h10: high, the laser runs; low or released, its current is diverted and it is dark"),
         6: _out('COIL_EN', 'h4: the bridge on (PWM it)'), 7: _out('COIL_PH', "h4: the current's direction"),
         8: _out('NOISE', 'h9: high, the noise source on', release_low=True)}),
     'iq_mod': _board('IQ-MOD', {

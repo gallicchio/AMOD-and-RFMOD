@@ -1338,7 +1338,7 @@ What I then run, and what passes:
         gain at 1.5 kHz: -3.202e-05 dB (-1 to 1 dB)
         -3 dB corner (high side): 4.928 kHz (4.534 kHz to 5.322 kHz)
         gain two corners up: -50 to -22 dB
-   - c5.response  (R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f)
+   - c5.response  (R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f, not inverting: C501 is charged by IN and then turned over onto the op amp)
         gain at 1 kHz: 4.027 dB (2.527 to 5.527 dB)
         gain at 3 kHz: -5.515 dB (-7.015 to -4.015 dB)
         PREDICTED ON PAPER: REVB 1.7: the TMUX4053 runs below its 5 V minimum; expected to work with more on-resistance
@@ -1412,10 +1412,10 @@ Then say: "C.hands1 cabled" and stay: I run one part at a time and say what to c
 
 ```
 H.inspect: PhMOD, unpowered, with a loupe.  Photograph both sides first.
-   [ ] h1: U101 (TPS65131, VQFN-24) pin 1; the inverter's B5819W points from the inductor's node to -15 V as drawn.
-   [ ] h2: U201 (THS3491, VQFN-16 3 x 3) pin-1 dot.  h4: U401 (DRV8876, HTSSOP-16) pin 1; both B5819W bars toward VM.
+   [ ] h1: U101 (TPS65130, VQFN-24) pin 1; the inverter's B5819W points from the inductor's node to -14 V as drawn.
+   [ ] h2: U201 (THS3095, SO-8 with a pad) pin 1.  h4: U401 (DRV8876, HTSSOP-16) pin 1; D401 (SS34) bar toward VM; U403 (LM74700, SOT-23-6) pin 1.
    [ ] h3: four pairs of 1N4148W, each pair with one bar each way.  h8: four BB133, in pairs cathode to cathode.
-   [ ] h10: the three SOT-23 FETs; the B5819W's bar toward the inductors.  h9: Q902 (MMBT3904).
+   [ ] h10: the five SOT-23 FETs; the B5819W's bar toward the inductors.  h9: Q902 (MMBT3904).
    [ ] h4: both screw terminals' openings toward the right edge, not overhanging it.  The Pmod plug under h5.
 Then say: "H.inspect done" (or what you saw that differs; a photo helps).
 ```
@@ -1500,7 +1500,7 @@ Then say: "H.v2 cabled" (you can leave; I report when it is done).
 == H.v3 ==  PhMOD (physics), generator and scope; tiles h6, h7
 Cables to move: G1, S1, G2, S2, S3
 Hookup (every cable of this visit):
-   G1    generator CH1 (BNC to SMA)    ->  tile h6 "VLF loop amplifier", jack printed "LOOP": row 4, column 3, the cell's top-left
+   G1    generator CH1 (BNC to SMA)    ->  tile h6 "VLF loop amplifier", jack printed "LOOP 50K": row 4, column 3, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile h6 "VLF loop amplifier", jack printed "OUT": row 4, column 3, the cell's bottom-right -- 1 Mohm input
    G2    generator CH2 (BNC to SMA)    ->  tile h7 "reflection bridge", jack printed "DRIVE": row 2, column 1, the cell's top-left
    S2    scope CH2 (SMA to BNC)        ->  tile h7 "reflection bridge", jack printed "INC": row 2, column 1, the cell's bottom-right -- 50 ohm input
@@ -1523,24 +1523,15 @@ Then say: "H.v3 cabled" (you can leave; I report when it is done).
 ### H.v4
 
 ```
-== H.v4 ==  PhMOD (physics), generator and scope; tiles h8, h10
-Cables to move: G1, S1, G2, S2; take off: S3
-First, on the board:
-   * a 50 ohm SMA terminator on h10's LD jack (never a laser for this test)
+== H.v4 ==  PhMOD (physics), generator and scope; tiles h8
+Cables to move: G1, S1; take off: G2, S2, S3
 Hookup (every cable of this visit):
    G1    generator CH1 (BNC to SMA)    ->  tile h8 "coupled resonators", jack printed "SIG": row 3, column 1, the cell's top-left
    S1    scope CH1 (SMA to BNC)        ->  tile h8 "coupled resonators", jack printed "OUT 1": row 3, column 1, the cell's bottom-right -- 50 ohm input
-   G2    generator CH2 (BNC to SMA)    ->  tile h10 "laser driver", jack printed "SET": row 3, column 3, the cell's top-left
-   S2    scope CH2 (SMA to BNC)        ->  tile h10 "laser driver", jack printed "MON": row 3, column 3, the cell's bottom-right -- 1 Mohm input
 What I then run, and what passes:
    - h8.tank 1 alone  (10 uH and about 25 pF: near 10 MHz, Q about 30, -43 dB into 50 ohm through 2.2 pF)
         tank 1 resonance: 8.3 MHz to 11.7 MHz
         level at resonance: -62 to -28 dB
-   - h10.current into 50 ohm  (100 mA per volt of SET: 10 mA makes 0.5 V across 50 ohm)
-        mon@0: -0.03 to 0.03 V
-        mon@0.05: 0.25 (0.2 to 0.3)
-        mon@0.1: 0.5 (0.42 to 0.58)
-        supply step: 0.007 to 0.014 A
 Then say: "H.v4 cabled" (you can leave; I report when it is done).
 ```
 
@@ -1550,33 +1541,43 @@ Then say: "H.v4 cabled" (you can leave; I report when it is done).
 
 ```
 H.plug: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.
-   1. Plug PhMOD's Pmod plug (its bottom edge, under tile h5) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two
-      sockets on its right edge), pins straight in, the two boards flat on the bench.
-   2. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board's left edge, the other on the shell of any
-      SMA jack of PhMOD.  It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.
-      If it reads high (or a diode's drop on the diode range), the plug is mirrored against the socket: STOP,
-      unplug, and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
-   The rev A plugs mate only with ECP5-2ADC-2DAC rev A's sockets (both non-standard, REVB 1.15): never a standard Pmod
-   host, a Digilent module or a Pmod cable.
+   1. Read the host's revision.  PhMOD is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod
+      host, and NEVER into an ECP5-2ADC-2DAC rev A.
+   2. Plug it in, component side up, the two boards flat on the bench.
+   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of PhMOD.
+      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,
+      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.
 Then say: "H.plug done" with the reading.
 ```
 
 ### H.host1
 
 ```
-== H.host1 ==  PhMOD (physics), on the Pmod host; tiles h2, h9
+== H.host1 ==  PhMOD (physics), on the Pmod host; tiles h2, h9, h10
 First, on the board:
+   * a 50 ohm SMA terminator on h10's LD jack (never a laser for this test)
    * h2 OUT straight into the scope's 50 ohm input: never open, never a tee
 Hookup (every cable of this visit):
-   G1    generator CH1 (BNC to SMA)    ->  tile h2 "pulse amplifier", jack printed "IN": row 1, column 3, the cell's top-left
-   S1    scope CH1 (SMA to BNC)        ->  tile h2 "pulse amplifier", jack printed "OUT": row 1, column 3, the cell's bottom-right -- 50 ohm input
-   S2    scope CH2 (SMA to BNC)        ->  tile h9 "noise source", jack printed "OUT": row 1, column 4, the cell's bottom-right -- 50 ohm input
-   HOST  the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are non-standard: never a standard Pmod host or cable
+   G1    generator CH1 (BNC to SMA)    ->  tile h10 "laser driver", jack printed "SET": row 3, column 3, the cell's top-left
+   S1    scope CH1 (SMA to BNC)        ->  tile h10 "laser driver", jack printed "MON": row 3, column 3, the cell's bottom-right -- 1 Mohm input
+   G2    generator CH2 (BNC to SMA)    ->  tile h2 "pulse amplifier", jack printed "IN": row 1, column 3, the cell's top-left
+   S2    scope CH2 (SMA to BNC)        ->  tile h2 "pulse amplifier", jack printed "OUT": row 1, column 3, the cell's bottom-right -- 50 ohm input
+   S3    scope CH3 (SMA to BNC)        ->  tile h9 "noise source", jack printed "OUT": row 1, column 4, the cell's bottom-right -- 50 ohm input
+   HOST  the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V and ground would meet I/O lines
 What I then run, and what passes:
-   - h2.enabled  (THS3491 at 1 + 698 / 75 = 10.3; 0.1 V p-p in, 1 V p-p out: small enough to run continuously)
-        gain at 1 MHz: 20.23 dB (19.43 to 21.03 dB)
-        gain at 10 MHz: 20.22 dB (19.02 to 21.42 dB)
-        gain at 30 MHz: 20.2 dB (18.2 to 22.2 dB)
+   - h10.dark until IO5 is high  (low, released or no host is dark; no laser goes on LD before this has passed)
+        IO5 low: -0.03 to 0.03 V
+        IO5 high: 0.5 (0.42 to 0.58)
+        released: -0.03 to 0.03 V
+   - h10.current into 50 ohm  (100 mA per volt of SET: 10 mA makes 0.5 V across 50 ohm)
+        mon@0: -0.03 to 0.03 V
+        mon@0.05: 0.25 (0.2 to 0.3)
+        mon@0.1: 0.5 (0.42 to 0.58)
+        supply step: 0.007 to 0.014 A
+   - h2.enabled  (THS3095 at 1 + 866 / 95.3 = 10.1; 0.1 V p-p in, 1 V p-p out: small enough to run continuously)
+        gain at 1 MHz: 20.04 dB (19.24 to 20.84 dB)
+        gain at 10 MHz: 20.03 dB (18.83 to 21.23 dB)
+        gain at 30 MHz: 19.93 dB (17.93 to 21.93 dB)
    - h2.powered down  (IO1 low: PD holds it off)
         gain at 1 MHz: -120 to -15 dB
    - h9.noise on and off  (the avalanche junction's noise times 9.9, against the amplifier's own)
@@ -1616,11 +1617,21 @@ Then say: "H.hands2 cabled" and stay: I run one part at a time and say what to c
 ### H.kit1
 
 ```
-== H.kit1 ==  PhMOD (physics), with parts from the kit; tiles h4
+== H.kit1 ==  PhMOD (physics), with parts from the kit; tiles h1
+From the kit: meter
+What I then run, and what passes:
+   - h1.the five rails: Meter on DC volts, black on a GND loop, red in each hole of the 1 x 5 socket on the top edge: +14 (13.4 to 14.5 V), +5 (4.6 to 5.2 V), GND, -5 (-4.5 to -5.2 V), -14 (-13.2 to -14.8 V).
+Then say: "H.kit1 cabled" and stay: I run one part at a time and say what to change before the next.
+```
+
+### H.kit2
+
+```
+== H.kit2 ==  PhMOD (physics), with parts from the kit; tiles h4
 From the kit: 22 ohm, 10 W resistor; two clip leads from supply output 2
 What I then run, and what passes:
-   - h4.coil driver: Supply output 2 at 12.0 V, 1.0 A limit, on h4's VM IN terminal (+ to the pin printed +); a 22 ohm, 10 W resistor on the COIL terminal.  IO6 high gives 0.55 A and about 0.8 V on MON; IO7 reverses it.  Not on USB alone: the DRV8876 and its MON amplifier are below their minimum supply there (REVB 1.6).
-Then say: "H.kit1 cabled" and stay: I run one part at a time and say what to change before the next.
+   - h4.coil driver: Supply output 2 at 12.0 V, 1.0 A limit, on h4's VM IN terminal (+ to the pin printed +); a 22 ohm, 10 W resistor on the COIL terminal.  IO6 high gives 0.55 A and about 0.8 V on MON; IO7 reverses it.  Then the same on USB alone (supply off): VM is 4.5 to 4.9 V there and the DRV8876 may refuse to start at the low end (its lockout lets go at 4.6 V at most); write down whether it starts.
+Then say: "H.kit2 cabled" and stay: I run one part at a time and say what to change before the next.
 ```
 
 ## IQ-MOD: quadrature

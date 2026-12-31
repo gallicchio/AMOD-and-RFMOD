@@ -82,7 +82,6 @@ CHIP_URL = {
     "DRV5055": "https://www.ti.com/product/DRV5055",
     "QRE1113": "https://www.onsemi.com/products/sensors/photo-detectors/reflective-sensors/qre1113",
     "INA128": "https://www.ti.com/product/INA128",
-    "LM74700": "https://www.ti.com/product/LM74700-Q1",
     "IRLML0030": "https://www.lcsc.com/product-detail/C67272.html",
     "SWPA6045": "https://www.lcsc.com/product-detail/C36414.html",
     "DRV8311H": "https://www.ti.com/product/DRV8311",

@@ -124,7 +124,7 @@ Before `use()` nothing can be driven; `use('raw')` allows every pin.  `>` the FP
 | `amod_m` | >DC_IN2 | >STEP_A1 | >STEP_A2 | >STEP_B1 | <ENC_A | <ENC_B | >DC_IN1 | >STEP_B2 |
 | `amod_b` | >INHB | >INHC | <MISO | >SCK | >INHA | >CS_ENC | >MOSI | >CS_IMU |
 | `rf_mod` | <MUXOUT | >SDATA | >SCLK | >LE_MAX | <RDBK | >LE_TRF | - | - |
-| `phmod` | >PA_EN | - | - | - | >LASER_SHUNT | >COIL_EN | >COIL_PH | >NOISE |
+| `phmod` | >PA_EN | - | - | - | >LASER_ON (high: **lit**) | >COIL_EN | >COIL_PH | >NOISE |
 | `iq_mod` | <MUXOUT | >SDATA | >SCLK | >LE_MAX | >SW_V1 | >NOISE | - | >SW_V2 |
 
 Two rules are enforced as well: AMOD-B's two chip selects are never low together, IQ-MOD's V1 and V2 are always
@@ -220,8 +220,8 @@ Checked against the netlist and the datasheet by me:
    SDATA with r10.  The driver holds the other chip's LE low while it talks to one.
 4. **AMOD-N n8**: LE has its 100 k pull-up (for the hand switches), SI and CLK have none: in serial mode with the
    pins released they float.  The driver lowers LE before clocking and leaves it low.
-5. **PHMOD h10**: IO5 high diverts the laser's current and 100 k holds it low, so high-Z (and `safe()`) means
-   **laser on**.  `use('phmod')` drives it high.  PHMOD h9 / IQ-MOD q7: a TPS22917's pull-down on ON lets go
+5. **PHMOD h10** (rev B; rev A, never built, was the other way round): IO5 high lights the laser.  Low, released
+   (`safe()`), no host or no bitstream is dark, and `use('phmod')` leaves it low.  PHMOD h9 / IQ-MOD q7: a TPS22917's pull-down on ON lets go
    once ON has been high, so the line must be driven low before it is released (`safe()` does).
 6. Missing datasheets: MT6701, LSM6DSO, DRV8311H, DRV8251A, SN74LVC1G79, AO3400A.
 

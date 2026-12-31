@@ -1,6 +1,6 @@
 # AMOD and RF-MOD bring-up: where we are
 
-Written 2026-11-16 18:01 by `bringup/run.py`.  The plan: [`../BRINGUP.md`](../BRINGUP.md); every visit's card: [`VISITS.md`](VISITS.md).
+Written 2026-12-30 21:11 by `bringup/run.py`.  The plan: [`../BRINGUP.md`](../BRINGUP.md); every visit's card: [`VISITS.md`](VISITS.md).
 
 **Board on the bench: none yet (`run.py board <name>`)**
 **Cabled now (as last confirmed): nothing**
@@ -12,7 +12,7 @@ Written 2026-11-16 18:01 by `bringup/run.py`.  The plan: [`../BRINGUP.md`](../BR
 | AMOD-N | 0 of 27 | - | N.inspect |
 | RF-MOD | 0 of 14 | - | R.inspect |
 | AMOD-C | 0 of 11 | - | C.inspect |
-| PhMOD | 0 of 12 | - | H.inspect |
+| PhMOD | 0 of 13 | - | H.inspect |
 | IQ-MOD | 0 of 16 | - | Q.inspect |
 | AMOD-M | 0 of 16 | - | M.inspect |
 | AMOD-B | 0 of 9 | - | B.inspect |

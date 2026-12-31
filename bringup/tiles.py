@@ -42,8 +42,10 @@ BOARDS = {}
 TESTS = {}
 
 
-def board(stem, **kw):
-    BOARDS[stem] = dict(stem=stem, **kw)
+def board(stem, rev="B", **kw):
+    """`rev`: which revision this plan is for.  Rev A was made only as AMOD-P and AMOD-A (Jason, 2026-12-30); for the other seven
+    boards rev B will be the first that exists."""
+    BOARDS[stem] = dict(stem=stem, rev=rev, **kw)
     TESTS[stem] = []
     return TESTS[stem]
 
@@ -51,7 +53,7 @@ def board(stem, **kw):
 # =====================================================================================================
 # AMOD-P: thirteen passive tiles, two layers, no power
 # =====================================================================================================
-T = board("amod_p", letter="p", name="AMOD-P", title="passive blocks", power=None, pmod=None,
+T = board("amod_p", rev="A", letter="p", name="AMOD-P", title="passive blocks", power=None, pmod=None,
           setup=["p4 DIP (2 ways): both OFF", "p12 DIP (4 ways): all OFF", "p13 DIP (4 ways): all OFF"],
           inspect=["The four DIP switches' ON marks are toward the top edge (p4, p12, p13).",
                    "p8's crystal and p9's resonator stand at 45 degrees, flat on the board, both leads soldered.",
@@ -141,7 +143,7 @@ T += [manual("p13", "loopstick", "With a 330 uH ferrite-rod coil on the COIL ter
 # =====================================================================================================
 # AMOD-A: twelve active tiles on USB-C power
 # =====================================================================================================
-T = board("amod_a", letter="a", name="AMOD-A", title="active blocks", power="a1", socket=True, pmod="a11", quiescent=(0.004, 0.030),
+T = board("amod_a", rev="A", letter="a", name="AMOD-A", title="active blocks", power="a1", socket=True, pmod="a11", quiescent=(0.004, 0.030),
           setup=["a10 DIP (4 ways): only way 2 (470 ohm) ON", "every tile's slide switch DOWN (off)"],
           walk=[("a2", 5, 14), ("a3", 5, 14), ("a4", 25, 50), ("a5", 5, 14), ("a6", 2, 8), ("a7", 0.2, 6), ("a8", 0, 1.5),
                 ("a9", 4, 14), ("a10", 10, 28), ("a11", 5, 16), ("a12", 8, 28)],
@@ -215,10 +217,10 @@ T += [seq("a6", "ones density against IN", [dict(host=[H("use", "amod_a"), H("ds
 # =====================================================================================================
 T = board("amod_c", letter="c", name="AMOD-C", title="conversion", power="c1", socket=True, pmod="c9", quiescent=(0.004, 0.030),
           setup=["c10: no jumper on the CE header (parked on one pin, or off)", "every tile's slide switch DOWN (off)"],
-          walk=[("c2", 1, 12), ("c3", 0.1, 5), ("c4", 1, 8), ("c5", 5, 14), ("c6", 8, 30), ("c7", 3, 16), ("c8", 0.02, 3), ("c9", 6, 18),
+          walk=[("c2", 1, 12), ("c3", 0.1, 5), ("c4", 1, 8), ("c5", 5, 14), ("c6", 8, 30), ("c7", 4, 16), ("c8", 0.02, 3), ("c9", 6, 18),
                 ("c10", 2, 12), ("c11", 0.2, 8), ("c12", 2, 10)],
           inspect=["c9 Q903 and c10 Q1002 (DMMT3904W, SOT-363): the pin-1 mark at the BOTTOM-RIGHT corner as the board reads (they are turned 180).",
-                   "c7: U701 (LF398, SOIC-14) pin 1; c4: U401 (MAX7410, MSOP-8) pin 1; c5: U501 (TSSOP-16) pin 1.",
+                   "c7: U701 and c5: U501 (both CD74HC4053, TSSOP-16) pin 1; c4: U401 (MAX7410, MSOP-8) pin 1.",
                    "c2: the 2.2 uH inductor and the three SOT-23-5 parts; c3: U302 (ICL7660A, SOIC-8) pin 1.",
                    "c10: the 1 x 2 header; the Pmod plug hangs off the bottom edge under c9."])
 
@@ -243,14 +245,14 @@ T += [bode("c10", "IN", "OUT", (1e4, 3e7, 25), 0.05, amp(6.0, 12e6, rout=51.0),
       bode("c10", "IN", "OUT", (1e4, 3e7, 25), 0.05, amp(6.0, 2e6, rout=51.0),
            [Check("-3 dB corner", lambda r: r.corner(-3, "hi", "lf"), "Hz", lo=0.7e6, hi=4e6)], name="common emitter", hands=True,
            pre=("c10: jumper ON the CE header's two pins",), why="the Miller capacitance back: about 2 MHz")]
-# The 555: the CV jack's 51 ohm to ground pulls the control pin down through 2.2 k (REVB.md), so the frequency is not the silk's 6.9 kHz.
-_C11 = Time(lambda t, emf, ctx: 0.5 + 0.5 * np.sign(np.sin(TWO_PI * 12e3 * t)))
-T += [listen("c11", "OUT", _C11, [W("freq", 5.5e3, 17e3, unit="Hz"), W("vpp", 0.6, 1.3)], name="free running", span=2e-3,
-             why="silk says 6.9 kHz; the netlist predicts 11-14 kHz with CV unconnected: record which"),
+# The 555: 10 k to the supply and 20 k from CV (1 k to ground) hold the control pin at 2/3 of the supply with CV at 0 or open.
+_C11 = Time(lambda t, emf, ctx: 0.5 + 0.5 * np.sign(np.sin(TWO_PI * 6.8e3 * t)))
+T += [listen("c11", "OUT", _C11, [W("freq", 5.8e3, 7.9e3, unit="Hz"), W("vpp", 0.6, 1.3)], name="free running", span=2e-3,
+             why="6.7 to 6.9 kHz calculated, with CV open or at 0"),
       seq("c11", "CV moves it", [dict(gen={"cv": ("dc", 0, 0, 0.0)}, wait=0.2, read={"f0": ("scope", "out", "freq")}),
                                  dict(gen={"cv": ("dc", 0, 0, 0.5)}, wait=0.2, read={"f+": ("scope", "out", "freq")})],
-          lambda ctx: {"f0": 12e3, "f+": 11e3}, [Num("f(+1 V) / f(0 V)", 0.4, 0.985)], gens={"cv": "CV"}, scopes={"out": ("OUT", "1M")},
-          derive=lambda v: {"f(+1 V) / f(0 V)": v["f+"] / v["f0"]}, why="a higher control voltage: a longer charge, a lower frequency")]
+          lambda ctx: {"f0": 6.85e3, "f+": 6.19e3}, [Num("f(+1 V) / f(0 V)", 0.85, 0.96)], gens={"cv": "CV"}, scopes={"out": ("OUT", "1M")},
+          derive=lambda v: {"f(+1 V) / f(0 V)": v["f+"] / v["f0"]}, why="a higher control voltage: a longer charge, a lower frequency; -0.65 kHz per volt")]
 T += [wave("c12", "IN", "sine", 1e3, 1.0, "OUT", Time(lambda t, emf, ctx: np.abs(emf / 2.0)),
            [W("vmax", 0.43, 0.56), W("vmin", -0.03, 0.06), W("freq", 1.9e3, 2.1e3, unit="Hz")], why="OUT = |IN|: twice the frequency")]
 _USE_C = H("use", "amod_c")
@@ -265,8 +267,7 @@ for fclk in (1e6, 500e3):
                [G(1.5e3, 1.0), Corner(0.08), Check("gain two corners up", lambda r, f=fclk: r.gain(2 * f / 100), "dB", lo=-50, hi=-22)],
                name="clock %g kHz" % (fclk / 1e3), host=(_USE_C, H("clock", "IO3", fclk)), why="corner = clock / 100")]
 T += [bode("c5", "IN", "OUT", (2e2, 5e3, 11), 0.1, Lin(lambda f, load: 100.0 / (1 + 1j * f / 15.9)), [G(1e3, 1.5), G(3e3, 1.5)],
-           host=(_USE_C, H("two_phase", "IO4", "IO8", 100e3)), why="R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f, not inverting: C501 is charged by IN and then turned over onto the op amp",
-           predict="REVB 1.7: the TMUX4053 runs below its 5 V minimum; expected to work with more on-resistance")]
+           host=(_USE_C, H("two_phase", "IO4", "IO8", 100e3)), why="R = 1 / (100 kHz x 1 nF) = 10 k into 10 nF: 1592 / f, not inverting: C501 is charged by IN and then turned over onto the op amp")]
 T += [seq("c6", "ones density against IN", [dict(host=[_USE_C, H("clock", "IO1", 1e6)])] +
           [dict(gen={"in": ("dc", 0, 0, v)}, wait=0.3, read={"density@%g" % (2 * v): ("host", "density", "IO7")}) for v in (-0.5, 0.0, 0.5)] +
           [dict(host=[H("safe")])],
@@ -276,8 +277,7 @@ T += [seq("c6", "ones density against IN", [dict(host=[_USE_C, H("clock", "IO1",
 T += [wave("c7", "IN", "sine", 1e3, 1.0, "OUT", amp(1.0, 1e6), [W("tone", 0.44, 0.53, arg=1e3)], name="track", host=(_USE_C, H("out", "IO5", 1)),
            why="IO5 high: OUT follows IN"),
       wave("c7", "IN", "sine", 1e3, 1.0, "OUT", const(0.2), [W("vpp", 0, 0.06)], name="hold", host=(_USE_C, H("out", "IO5", 0)),
-           why="IO5 low: OUT stands still (30 mV/s of droop)",
-           predict="REVB 1.8: the LF398 runs below +-5 V; IN here stays within +-0.5 V, inside the -0.8 to +1.2 V it still promises")]
+           why="IO5 low: OUT stands still on 1 nF; a drift is leakage, 1 mV a millisecond for each nanoampere")]
 T += [seq("c8", "the bit against the DAC",
           [dict(host=[_USE_C], gen={"in": ("dc", 0, 0, 0.25), "dac": ("dc", 0, 0, -0.1)}, wait=0.2, read={"bit, DAC below IN": ("host", "inp", "IO2")}),
            dict(gen={"dac": ("dc", 0, 0, 0.6)}, wait=0.2, read={"bit, DAC above IN": ("host", "inp", "IO2")}), dict(host=[H("safe")])],
@@ -290,7 +290,7 @@ T += [seq("c8", "the bit against the DAC",
 T = board("amod_n", letter="n", name="AMOD-N", title="network analyzer pieces", power=None, pmod="n8",
           setup=["n8 DIP (8 ways): way 1 (SPI) ON, ways 2-8 OFF", "n11 DIP (2 ways): way 1 (200 ohm) ON, way 2 OFF", "n9's slide switch UP (on)"],
           inspect=["n8: U801 (PE43711, QFN-24) pin-1 dot at the chip's top-left as the board reads; the 8-way DIP's ON toward the top edge.",
-                   "n3 (ADP-2-1+), n10 (TC1-1TG2+), n11 (TC4-1W+): each transformer's dot as the silkscreen draws it.",
+                   "n3 (TCP-2-10+, pin 1 at the top right), n10 (TC1-1TG2+), n11 (TC4-1W+): each transformer's dot as the silkscreen draws it.",
                    "n6: D601 (SOT-23); n9: Q902 and the BB133 varactor (its cathode band toward the 10 uH inductor).",
                    "n1 SHORT: the centre pin soldered into copper all round (no clearance ring).  n4: the stub is copper, 17.3 mm long.",
                    "n10's OUT jack: no copper bridge from its legs to the ground pour (it floats)."])
@@ -298,8 +298,8 @@ T += [bode("n1", "THRU A", {"b": ("THRU B", "50")}, (1e4, 3e7, 9), 1.0, {"b": fl
            why="19.8 mm of 50 ohm line"),
       bode("n2", "IN", {"o1": ("OUT 1", "50"), "o2": ("OUT 2", "50")}, (1e4, 3e7, 9), 1.0, {"o1": flat(-6.02), "o2": flat(-6.02)},
            [G(1e6, 0.5, "o1"), G(1e6, 0.5, "o2"), G(3e7, 1.0, "o1")], why="three 16.9 ohm: half the voltage to each"),
-      bode("n3", "SUM", {"p1": ("PORT 1", "50"), "p2": ("PORT 2", "50")}, (3e5, 3e7, 11), 1.0, {"p1": flat(-3.3), "p2": flat(-3.3)},
-           [G(3e6, 0.8, "p1"), G(3e6, 0.8, "p2"), G(3e7, 1.0, "p1")], why="ADP-2-1+: 3.0 dB of split and 0.3 dB of loss"),
+      bode("n3", "SUM", {"p1": ("PORT 1", "50"), "p2": ("PORT 2", "50")}, (5e6, 3e7, 9), 1.0, {"p1": flat(-3.4), "p2": flat(-3.4)},
+           [G(1e7, 0.9, "p1"), G(1e7, 0.9, "p2"), G(3e7, 1.0, "p1")], why="TCP-2-10+: 3.0 dB of split and 0.1 to 0.7 dB of loss, from 5 MHz up"),
       bode("n5", "IN", "OUT", (1e5, 3e7, 7), 1.0, flat(-0.2), [G(1e7, 0.6)], load="50", name="passband", why="LFCN-1000+ far below its corner"),
       bode("n7", "RF", "RF+DC", (1e5, 3e7, 17), 1.0,
            ladder([("s", C(100e-9)), ("p", ser(L(27e-9), L(330e-9), L(10e-6), C(100e-9)))]), [G(1e7, 0.8), G(3e7, 1.0)], load="50", name="RF path",
@@ -331,11 +331,11 @@ T += [seq("n8", "every bit, by the FPGA", [dict(host=[_USE_N], gen={"in": ("sine
       seq("n9", "oscillator and its tuning", [dict(host=[H("ident")], gen={"tune": ("dc", 0, 0, v)}, wait=0.3,
                                                    read={"f@%g" % (2 * v): ("scope", "out", "freq"), "vpp@%g" % (2 * v): ("scope", "out", "vpp")})
                                               for v in (0.0, -1.0, 1.0)],
-          lambda ctx: {"f@0": 10.5e6, "f@-2": 9.6e6, "f@2": 11.5e6, "vpp@0": 0.05, "vpp@-2": 0.05, "vpp@2": 0.05},
-          [Num("f@0", 9.3e6, 11.7e6, "Hz"), Num("f(-2 V) / f(0)", 0.85, 0.975), Num("f(+2 V) / f(0)", 1.025, 1.16), Num("vpp@0", 0.015, 0.2, "V")],
+          lambda ctx: {"f@0": 9.8e6, "f@-2": 9.1e6, "f@2": 10.6e6, "vpp@0": 0.05, "vpp@-2": 0.05, "vpp@2": 0.05},
+          [Num("f@0", 8.8e6, 10.8e6, "Hz"), Num("f(-2 V) / f(0)", 0.85, 0.975), Num("f(+2 V) / f(0)", 1.025, 1.16), Num("vpp@0", 0.015, 0.2, "V")],
           gens={"tune": "TUNE"}, scopes={"out": ("OUT", "50")},
           derive=lambda v: {"f(-2 V) / f(0)": v["f@-2"] / v["f@0"], "f(+2 V) / f(0)": v["f@2"] / v["f@0"]},
-          why="Clapp: 10 uH and the BB133 between 220 pF and 220 pF; TUNE through 100 k")]
+          why="Clapp: 10 uH and the BB133 between 220 pF and 220 pF; TUNE through 100 k, with 1 k to ground so that an open jack is 0 V")]
 _RFF = (50e6, 6e9, 1601)          # one sweep for every analyzer test: the 8720ES's calibration holds only for the sweep it was made at
 T += [s21("n1", "THRU A", "THRU B", _RFF, flat(-0.3), [Gabs(1e9, -1.0, 0.2), Gabs(3e9, -1.8, 0.2), Gabs(6e9, -4.0, 0.3)], name="THRU, S21"),
       s21("n1", "LOAD", None, _RFF, flat(-30), [Gabs(1e9, -80, -17), Gabs(3e9, -80, -12)], name="LOAD, S11", param="S11"),
@@ -344,8 +344,8 @@ T += [s21("n1", "THRU A", "THRU B", _RFF, flat(-0.3), [Gabs(1e9, -1.0, 0.2), Gab
       s21("n1", "OPEN", None, _RFF, flat(-0.1), [Gabs(1e9, -1.5, 0.3)], name="OPEN, S11", param="S11"),
       s21("n2", "IN", "OUT 1", _RFF, flat(-6.1), [Gabs(1e9, -7.0, -5.3), Gabs(3e9, -8.0, -5.0)], pre=("a 50 ohm terminator on n2 OUT 2",)),
       s21("n2", "IN", "OUT 2", _RFF, flat(-6.1), [Gabs(1e9, -7.0, -5.3), Gabs(3e9, -8.0, -5.0)], pre=("a 50 ohm terminator on n2 OUT 1",)),
-      s21("n3", "SUM", "PORT 1", _RFF, flat(-3.3), [Gabs(1e8, -4.2, -2.8), Gabs(4e8, -5.0, -2.8)], pre=("a 50 ohm terminator on n3 PORT 2",)),
-      s21("n3", "PORT 1", "PORT 2", _RFF, flat(-28), [Gabs(1e8, -80, -18)], name="isolation, PORT 1 to PORT 2",
+      s21("n3", "SUM", "PORT 1", _RFF, flat(-3.4), [Gabs(1e8, -4.4, -2.8), Gabs(4e8, -4.8, -2.8), Gabs(1e9, -5.5, -2.8)], pre=("a 50 ohm terminator on n3 PORT 2",)),
+      s21("n3", "PORT 1", "PORT 2", _RFF, flat(-26), [Gabs(1e8, -80, -16)], name="isolation, PORT 1 to PORT 2",
           pre=("a 50 ohm terminator on n3 SUM",)),
       s21("n4", "IN", "OUT", _RFF, Lin(lambda f, load: 1.0 / (1 + 0.5j * np.tan(0.5 * math.pi * f / 2.45e9) + 0.02)),
           [NotchF(0.08, lo=1.5e9, hi=3.5e9), Gabs(3e8, -1.5, 0.2), Check("notch depth", lambda r: r.notch(None, 1.5e9, 3.5e9)[1], "dB", hi=-15)]),
@@ -366,10 +366,10 @@ T = board("amod_m", letter="m", name="AMOD-M", title="motors", power="m1", socke
           inspect=["m6: Q602 (NCE6020AK, TO-252) tab to the right; m7: U701 (TCA0372, SOIC-16W) pin 1; m8: U802 (TPS28225) pin 1.",
                    "m3, m4: the DRV8251A's exposed pad under the body, pin 1 at the dot.",
                    "The JST connectors (m3 PH 6-way, m4 and m11 XH 4-way) and the barrel jack soldered through.",
-                   "m2: the 220 uF electrolytic's stripe (negative) as the silkscreen marks it; D (SMBJ16A) and the two SS34.",
+                   "m2: the 220 uF electrolytic's stripe (negative) as the silkscreen marks it; D (SMBJ16A) and the SS34; U201 (LM74700, SOT-23-6) pin 1.  m11: U1101 (INA128, SOIC-8) pin 1.",
                    "The Pmod plug hangs off the bottom edge under m3."])
 _MJ = "m2's barrel jack \"5-16V\" (5.5 x 2.1 mm plug, centre +)"
-T += [listen("m2", "VM", const(0.29), [W("mean", 0.24, 0.33)], name="VMOT on USB power", why="(5 V less a Schottky) / 16"),
+T += [listen("m2", "VM", const(0.308), [W("mean", 0.28, 0.33)], name="VMOT on USB power", why="5 V through the ideal diode (some 20 mV) / 16"),
       seq("m2", "VMOT from the barrel jack", [dict(mot=9.0, wait=0.5, read={"VM": ("scope", "vm", "mean")}), dict(mot=0.0)],
           lambda ctx: {"VM": (9.0 - 0.4) / 16}, [Num("VM", 0.48, 0.58, "V")], scopes={"vm": ("VM", "1M")}, mot=_MJ,
           why="9.0 V on the jack: (9.0 V less the SS34) / 16"),
@@ -381,7 +381,7 @@ T += [listen("m2", "VM", const(0.29), [W("mean", 0.24, 0.33)], name="VMOT on USB
       listen("m10", "OUT", const(0.02), [W("mean", -0.05, 0.2)], why="nothing over the sensor"),
       listen("m11", "OUT", const(0.0), [W("mean", -5.5, 5.5)], name="no cell (recorded only)")]
 for duty, name in ((50, "half"), (25, "quarter")):
-    T += [wave("m8", "PWM", "square", 200e3, 1.0, {"vo": ("VO", "1M"), "i": ("I", "1M")}, {"vo": const(4.6 * duty / 100 / 16), "i": const(0.0)},
+    T += [wave("m8", "PWM", "square", 200e3, 1.0, {"vo": ("VO", "1M"), "i": ("I", "1M")}, {"vo": const(4.9 * duty / 100 / 16), "i": const(0.0)},
                [Wm("mean", "vo", frac=0.18)], name="%s duty, no load" % name, offset=0.5, duty=duty, cycles=20,
                why="a synchronous stage with no load: VO = duty x VMOT; the jack is VO / 16")]
 _USE_M = H("use", "amod_m")
@@ -392,7 +392,7 @@ T += [seq("m3", "bridge with no motor", [dict(mot=9.0, host=[_USE_M, H("out", "I
           lambda ctx: {"forward": 8.6 / 13, "reverse": -8.6 / 13, "brake": 0.0, "current": 0.0},
           [Num("forward", 0.58, 0.72, "V"), Num("reverse", -0.72, -0.58, "V"), Num("brake", -0.04, 0.04, "V"), Num("current", -0.04, 0.04, "V")],
           scopes={"v": ("V", "1M"), "i": ("I", "1M")}, mot=_MJ,
-          why="IN1 on IO7, IN2 on IO1: (M1 - M2) / 13 = +-VMOT / 13, with 9.0 V on the jack (REVB 1.5: on USB alone the DRV8251A is below its 4.5 V minimum)"),
+          why="IN1 on IO7, IN2 on IO1: (M1 - M2) / 13 = +-VMOT / 13, with 9.0 V on the jack.  On USB alone VMOT is 4.6 V at 1 A, just over the DRV8251A's 4.5 V minimum"),
       manual("m3", "motor and encoder", "A 6 V gear motor with an encoder on the PH connector (M1 G A B 3V3 M2): I run it both ways at three duties and "
              "read its current, its back-EMF in coast and the encoder's count.", kit=("N20 gear motor with encoder, PH 6-way cable", "12 V on the barrel jack")),
       manual("m4", "stepper", "A NEMA 17 on the XH connector: I step it 200 full steps each way and read IA and IB (0.98 V/A, 1 A limit).",
@@ -411,17 +411,17 @@ T += [seq("m3", "bridge with no motor", [dict(mot=9.0, host=[_USE_M, H("out", "I
 # =====================================================================================================
 # AMOD-B: a brushless gimbal motor and its sensors
 # =====================================================================================================
-T = board("amod_b", letter="b", name="AMOD-B", title="brushless", power="b1", socket=True, pmod="b3", quiescent=(0.03, 0.12),
+T = board("amod_b", letter="b", name="AMOD-B", title="brushless", power="b1", socket=True, pmod="b4", quiescent=(0.03, 0.12),
           setup=["b3's slide switch DOWN (off)", "nothing on the barrel jack, no motor yet"], walk=[("b3", 3, 30)],
           inspect=["b3: U301 (DRV8311H, WQFN-24, 0.4 mm pitch) pin 1 at the dot; look for bridges along all four sides.",
                    "b5: U501 (MT6701, SOP-8) at the centre of the four slots, pin 1; the two DRV5055 and the QRE1113 between the slots.",
                    "b6: U601 (LSM6DSO, LGA-14) pin-1 dot; U602 (SOT-23-5).",
                    "b11: U1101 (INA240, SOIC-8) pin 1 and the 0.05 ohm shunt; b12: the 0.1 ohm shunt.",
                    "b2: the 220 uF electrolytic's stripe; the barrel jack; b3 and b8: the screw terminals' openings toward the top edge.",
-                   "The four motor slots are clean ovals; the Pmod plug hangs off the bottom edge under b3."])
+                   "The four motor slots are clean ovals; the Pmod plug hangs off the bottom edge under b4."])
 T += [listen("b2", "VM", const(0.29), [W("mean", 0.24, 0.33)], name="VMOT on USB power"),
       listen("b3", {"ia": ("IA", "1M"), "ib": ("IB", "1M")}, {"ia": const(0.0), "ib": const(0.0)}, [W("mean", -0.08, 0.08, "ia"), W("mean", -0.08, 0.08, "ib")],
-             why="no current: SOA and SOB shifted to 0 V by 3.3 k / 10 k"),
+             why="no current: SOA and SOB less half of AVDD, through the OPA2171; its 1 % resistors may leave 41 mV"),
       listen("b8", "VIB", const(0.0), [W("mean", -0.2, 0.2)]), listen("b9", "IDX", const(0.01), [W("mean", -0.1, 0.4)]),
       listen("b10", {"ha": ("HA", "1M"), "hb": ("HB", "1M")}, {"ha": const(0.0), "hb": const(0.0)}, [W("mean", -0.12, 0.12, "ha"), W("mean", -0.12, 0.12, "hb")]),
       listen("b11", "IPA", const(0.0), [W("mean", -0.08, 0.08)]), listen("b12", "I", const(0.0), [W("mean", -0.08, 0.08)]),
@@ -463,8 +463,8 @@ T = board("rf_mod", letter="r", name="RF-MOD", title="RF blocks", power="r9", so
                    "r9: X901 (the TCXO) pad 1 mark; U901 (MT3608) and the SS34's cathode bar toward the output capacitor.",
                    "r7, r8: U702 / U802 (ADL5350, 8-lead) pad 1.  r1: the ADEX-10L+'s dot.  r2 (LTCC) and r4 (SAW): lying along their lines.",
                    "The Pmod plug hangs off the bottom edge under r10 and does not cover the OUT A- line above its pins."])
-T += [listen("r9", "REF OUT", Time(lambda t, emf, ctx: 0.8 * np.sign(np.sin(TWO_PI * 25e6 * t))), [W("freq", 24.97e6, 25.03e6, unit="Hz"), W("vpp", 1.0, 2.2)],
-             load="50", span=4e-7, name="25 MHz reference", why="TC32H4 through a 74LVC1G17 and 51 ohm: 1.6 V p-p into 50 ohm")]
+T += [listen("r9", "REF OUT", Time(lambda t, emf, ctx: 0.78 * np.sign(np.sin(TWO_PI * 25e6 * t))), [W("freq", 24.97e6, 25.03e6, unit="Hz"), W("vpp", 1.2, 2.0)],
+             load="50", span=4e-7, name="25 MHz reference", why="TC32H4 through both gates of a 74LVC2G17, 100 ohm each: 1.56 V p-p into 50 ohm")]
 T += [wave("r1", {"lo": "LO", "rf": "RF"}, None, None, None, {"if": ("IF", "50")},
            {"if": Time(lambda t, emf, ctx: 10 ** (-7.2 / 20) * (emf["rf"] / 2.0) * np.sign(emf["lo"]) * 4 / math.pi / 2 * 2)},
            [W("tone", 0.006, 0.024, arg=1e6)], name="20 MHz LO, 21 MHz RF", span=2e-5,
@@ -492,12 +492,11 @@ for tile, word in (("r7", "TX"), ("r8", "RX")):
                why="0 dBm at 6.25 MHz on IF: both sidebands about 8 dB down")]
 T += [spec("r13", "RF OUT", (910e6, 920e6), _synth(915e6, -6.0), [SpecPeak(915e6, 4e6, -20, 3)], name="carrier at 915 MHz", gens={"i": "I IN"},
            stim={"i": ("dc", 0, 0, 0.5)}, host=(_USE_R, H("trf3722_set", 915e6, key="locked")),
-           pre=("an SMA cable from r9 REF OUT to r10 REF IN (the back trace carries it on to r13)", "r13's slide switch UP",
-                "r10's slide switch UP too: with r10 off, r13's programming and the reference back-power it (REVB 1.13)"),
+           pre=("an SMA cable from r9 REF OUT to r10 REF IN (the back trace carries it on to r13)", "r13's slide switch UP"),
            why="DC on I alone is a CW carrier; about -3 dBm at full scale")]
 _F3 = _RFF
-T += [s21("r2", "IN", "OUT", _F3, table([(5e7, -45), (2.0e9, -32), (2.3e9, -6), (2.4e9, -1.8), (2.5e9, -1.8), (2.6e9, -6), (3.0e9, -30), (6e9, -30)]),
-          [Gabs(2.45e9, -3.8, -0.8), Gabs(1.9e9, -90, -18), Gabs(3.1e9, -90, -15)]),
+T += [s21("r2", "IN", "OUT", _F3, table([(5e7, -45), (1.9e9, -38), (2.1e9, -20), (2.26e9, -5), (2.4e9, -1.1), (2.5e9, -1.1), (2.7e9, -5), (3.5e9, -20), (4.9e9, -28), (6e9, -28)]),
+          [Gabs(2.45e9, -2.6, -0.4), Gabs(1.9e9, -90, -28), Gabs(4.9e9, -90, -20)], why="LFB2H2G45SG7A158: 1.2 dB at most in the band"),
       s21("r4", "IN", "OUT", _RFF, table([(7e8, -50), (8.8e8, -45), (9.0e8, -4), (9.02e8, -1.3), (9.28e8, -1.3), (9.3e8, -4), (9.5e8, -45), (1.1e9, -50)]),
           [Gabs(915e6, -3.6, -0.5), Gabs(860e6, -95, -25), Gabs(970e6, -95, -25)], power=-10.0),
       s21("r5", "IN", "OUT", _F3, table([(5e7, 22), (5e8, 21), (1e9, 19.5), (2.4e9, 16), (6e9, 9)]), [Gabs(1e9, 15, 23.5), Gabs(2.4e9, 11, 21)],
@@ -511,10 +510,10 @@ T += [s21("r2", "IN", "OUT", _F3, table([(5e7, -45), (2.0e9, -32), (2.3e9, -6), 
 T = board("phmod", letter="h", name="PhMOD", title="physics", power="h1", socket=False, pmod="h5", quiescent=(0.03, 0.14),
           setup=["h8 DIP (4 ways): all OFF", "every tile's slide switch DOWN (off)", "nothing on h4's terminals, no laser anywhere near h10"],
           walk=[("h3", 14, 40), ("h4", 2, 16), ("h5", 22, 60), ("h6", 3, 12), ("h7", 10, 28), ("h8", 0.02, 3), ("h9", 10, 34), ("h10", 4, 20)],
-          inspect=["h1: U101 (TPS65131, VQFN-24) pin 1; the inverter's B5819W points from the inductor's node to -15 V as drawn.",
-                   "h2: U201 (THS3491, VQFN-16 3 x 3) pin-1 dot.  h4: U401 (DRV8876, HTSSOP-16) pin 1; both B5819W bars toward VM.",
+          inspect=["h1: U101 (TPS65130, VQFN-24) pin 1; the inverter's B5819W points from the inductor's node to -14 V as drawn.",
+                   "h2: U201 (THS3095, SO-8 with a pad) pin 1.  h4: U401 (DRV8876, HTSSOP-16) pin 1; D401 (SS34) bar toward VM; U403 (LM74700, SOT-23-6) pin 1.",
                    "h3: four pairs of 1N4148W, each pair with one bar each way.  h8: four BB133, in pairs cathode to cathode.",
-                   "h10: the three SOT-23 FETs; the B5819W's bar toward the inductors.  h9: Q902 (MMBT3904).",
+                   "h10: the five SOT-23 FETs; the B5819W's bar toward the inductors.  h9: Q902 (MMBT3904).",
                    "h4: both screw terminals' openings toward the right edge, not overhanging it.  The Pmod plug under h5."])
 T += [bode("h3", "LINE", "RX OUT", (1e5, 3e7, 13), 0.02, amp(12.0, 200e6), [G(1e6, 1.0), G(1e7, 1.5)], name="preamplifier",
            why="OPA847 at 1 + 1.1 k / 100 = 12 behind the clamp"),
@@ -532,7 +531,7 @@ T += [bode("h7", "DRIVE", {"inc": ("INC", "50"), "refl": ("REFL", "50")}, (1e4, 
            [G(1e5, 0.8, "inc"), G(1e5, 0.8, "refl"), Check("REFL - INC at 1 MHz", lambda r: r.gain(1e6, "refl") - r.gain(1e6, "inc"), "dB", lo=-0.6, hi=0.6),
             Check("REFL - INC at 10 MHz", lambda r: r.gain(1e7, "refl") - r.gain(1e7, "inc"), "dB", lo=-1.5, hi=1.5)], name="DUT open",
            why="an open reflects everything: REFL / INC = +1"),
-      bode("h7", "DRIVE", {"inc": ("INC", "50"), "refl": ("REFL", "50")}, (1e4, 1e7, 7), 0.5, {"inc": amp(1.0, 35e6, rin=74.9), "refl": amp(0.01, 35e6, rin=74.9)},
+      bode("h7", "DRIVE", {"inc": ("INC", "50"), "refl": ("REFL", "50")}, (1e4, 1e7, 7), 0.5, {"inc": amp(1.0, 35e6, rin=49.9), "refl": amp(0.01, 35e6, rin=49.9)},
            [Check("REFL - INC at 1 MHz", lambda r: r.gain(1e6, "refl") - r.gain(1e6, "inc"), "dB", hi=-25)], name="DUT 50 ohm", hands=True,
            pre=("a 50 ohm SMA terminator on h7's DUT jack",), why="a match reflects nothing")]
 _TANK = Lin(lambda f, load: 0.0071 * 30 / (1 + 1j * 30 * (f / 10.0e6 - 10.0e6 / f)) / 30)
@@ -540,15 +539,23 @@ T += [bode("h8", "SIG", {"o1": ("OUT 1", "50")}, list(np.linspace(7e6, 14e6, 71)
            [Check("tank 1 resonance", lambda r: r.peak("o1")[0], "Hz", lo=8.3e6, hi=11.7e6, fmt="%.4g"),
             Check("level at resonance", lambda r: r.peak("o1")[1], "dB", lo=-62, hi=-28)], name="tank 1 alone", refine=1,
            why="10 uH and about 25 pF: near 10 MHz, Q about 30, -43 dB into 50 ohm through 2.2 pF"),
-      seq("h10", "current into 50 ohm", [dict(gen={"set": ("dc", 0, 0, v)}, wait=0.3, read={"mon@%g" % v: ("scope", "mon", "mean"), "psu@%g" % v: "psu"}) for v in (0.0, 0.05, 0.1)],
+      manual("h1", "the five rails", "Meter on DC volts, black on a GND loop, red in each hole of the 1 x 5 socket on the top edge: +14 (13.4 to 14.5 V), +5 (4.6 to 5.2 V), "
+             "GND, -5 (-4.5 to -5.2 V), -14 (-13.2 to -14.8 V).", kit=("meter",))]
+_USE_H = H("use", "phmod")
+T += [seq("h10", "dark until IO5 is high", [dict(host=[_USE_H], gen={"set": ("dc", 0, 0, 0.1)}, wait=0.3, read={"IO5 low": ("scope", "mon", "mean")}),
+                                            dict(host=[H("out", "IO5", 1)], wait=0.3, read={"IO5 high": ("scope", "mon", "mean")}),
+                                            dict(host=[H("safe")], wait=0.3, read={"released": ("scope", "mon", "mean")})],
+          lambda ctx: {"IO5 low": 0.0, "IO5 high": 0.5, "released": 0.0},
+          [Num("IO5 low", -0.03, 0.03, "V"), Num("IO5 high", tol=0.08), Num("released", -0.03, 0.03, "V")], gens={"set": "SET"}, scopes={"mon": ("MON", "1M")},
+          pre=("a 50 ohm SMA terminator on h10's LD jack (never a laser for this test)",), why="low, released or no host is dark; no laser goes on LD before this has passed"),
+      seq("h10", "current into 50 ohm", [dict(host=[_USE_H, H("out", "IO5", 1)])] + [dict(gen={"set": ("dc", 0, 0, v)}, wait=0.3, read={"mon@%g" % v: ("scope", "mon", "mean"), "psu@%g" % v: "psu"}) for v in (0.0, 0.05, 0.1)] + [dict(host=[H("safe")])],
           lambda ctx: {"mon@0": 0.0, "mon@0.05": 0.25, "mon@0.1": 0.5, "psu@0": 0.05, "psu@0.05": 0.055, "psu@0.1": 0.06},
           [Num("mon@0", -0.03, 0.03, "V"), Num("mon@0.05", tol=0.05), Num("mon@0.1", tol=0.08), Num("supply step", 0.007, 0.014, "A")],
           gens={"set": "SET"}, scopes={"mon": ("MON", "1M")}, psu=True, derive=lambda v: {"supply step": v["psu@0.1"] - v["psu@0"]},
           pre=("a 50 ohm SMA terminator on h10's LD jack (never a laser for this test)",), why="100 mA per volt of SET: 10 mA makes 0.5 V across 50 ohm")]
-_USE_H = H("use", "phmod")
-T += [bode("h2", "IN", "OUT", (1e5, 3e7, 9), 0.1, amp(1 + 698 / 75.0, 400e6, rout=0.2), [G(1e6, 0.8), G(1e7, 1.2), G(3e7, 2.0)], load="50", name="enabled",
+T += [bode("h2", "IN", "OUT", (1e5, 3e7, 9), 0.1, amp(1 + 866 / 95.3, 190e6, rout=0.2), [G(1e6, 0.8), G(1e7, 1.2), G(3e7, 2.0)], load="50", name="enabled",
            host=(_USE_H, H("out", "IO1", 1)), pre=("h2 OUT straight into the scope's 50 ohm input: never open, never a tee",),
-           why="THS3491 at 1 + 698 / 75 = 10.3; 0.1 V p-p in, 1 V p-p out: small enough to run continuously"),
+           why="THS3095 at 1 + 866 / 95.3 = 10.1; 0.1 V p-p in, 1 V p-p out: small enough to run continuously"),
       bode("h2", "IN", "OUT", [1e6, 1e7], 0.1, flat(-60), [Gabs(1e6, -120, -15)], load="50", name="powered down", host=(_USE_H, H("out", "IO1", 0)),
            why="IO1 low: PD holds it off"),
       seq("h9", "noise on and off", [dict(host=[_USE_H, H("out", "IO8", 0)], wait=0.3, read={"off": ("scope", "out", "rms")}),
@@ -556,8 +563,8 @@ T += [bode("h2", "IN", "OUT", (1e5, 3e7, 9), 0.1, amp(1 + 698 / 75.0, 400e6, rou
           lambda ctx: {"off": 0.00015, "on": 0.0009}, [Num("on / off", 1.5, 1e4)], scopes={"out": ("OUT", "50")}, derive=lambda v: {"on / off": v["on"] / v["off"]},
           why="the avalanche junction's noise times 9.9, against the amplifier's own"),
       manual("h4", "coil driver", "Supply output 2 at 12.0 V, 1.0 A limit, on h4's VM IN terminal (+ to the pin printed +); a 22 ohm, 10 W resistor "
-             "on the COIL terminal.  IO6 high gives 0.55 A and about 0.8 V on MON; IO7 reverses it.  Not on USB alone: the DRV8876 and its "
-             "MON amplifier are below their minimum supply there (REVB 1.6).",
+             "on the COIL terminal.  IO6 high gives 0.55 A and about 0.8 V on MON; IO7 reverses it.  Then the same on USB alone (supply off): "
+             "VM is 4.5 to 4.9 V there and the DRV8876 may refuse to start at the low end (its lockout lets go at 4.6 V at most); write down whether it starts.",
              kit=("22 ohm, 10 W resistor", "two clip leads from supply output 2")),
       manual("h8", "coupled tanks", "With DIP way 1 or 2 ON (1 pF, 2.2 pF between the tanks) the single peak splits in two; TUNE / PUMP's DC moves tank 2.")]
 
@@ -565,7 +572,7 @@ T += [bode("h2", "IN", "OUT", (1e5, 3e7, 9), 0.1, amp(1 + 698 / 75.0, 400e6, rou
 # IQ-MOD: a coherent I/Q transceiver and microwave physics
 # =====================================================================================================
 T = board("iq_mod", letter="q", name="IQ-MOD", title="quadrature", power="q10", socket=False, pmod="q3", quiescent=(0.004, 0.03), limit=1.6,
-          volts=5.10,                     # REVB 1.11: the ADL537x and ADL5611 want 4.75 V after the PTC and the switch at 0.9 A
+          volts=5.10,                     # the board asks for a 5.1 V, 3 A supply: the ADL537x and ADL5611 want 4.75 V after the fuse and the switch at 0.9 A (REVB 1.11)
           setup=["every tile's slide switch DOWN (off)", "two 50 ohm terminators ready (q5's unused ports, q3's unused output)"],
           walk=[("q1", 120, 240), ("q2", 180, 330), ("q3", 15, 140), ("q4", 50, 85), ("q6", 45, 90), ("q7", 0.02, 6), ("q8", 3, 14)],
           inspect=["q1 (ADL5375), q2 (ADL5380), q6 (AD8318): LFCSP pin-1 dots; q3: the MAX2871's.",
@@ -584,11 +591,11 @@ _QPRE = ("q3's slide switch UP", "a 50 ohm terminator on q3's other output")
 for f0 in (915e6, 2440e6):
     T += [spec("q3", "OUT A+", (f0 - 5e6, f0 + 5e6), _synth(f0), [SpecPeakF(f0, 4e6, 60e3), SpecPeak(f0, 4e6, -6, 9)], name="OUT A+ at %g MHz" % (f0 / 1e6),
                gens={"ref": "REF IN"}, stim=_REFG, host=(_USE_Q, H("max2871_set", f0, 3, key="locked")), pre=_QPRE,
-               why="the generator's 25 MHz square (0 to 3 V at the unterminated jack) is the reference")]
-T += [spec("q1", "RF OUT", (910e6, 920e6), _synth(915e6, -6.0), [SpecPeak(915e6, 4e6, -18, 4)], name="carrier from DC on I", gens={"ref": ("q3", "REF IN"), "i": "I IN"},
+               why="the generator's 25 MHz square (0 to 1.5 V: the jack is 50 ohm) is the reference")]
+T += [spec("q1", "RF OUT", (910e6, 920e6), _synth(915e6, -8.0), [SpecPeak(915e6, 4e6, -18, 2)], name="carrier from DC on I", gens={"ref": ("q3", "REF IN"), "i": "I IN"},
            stim=dict(_REFG, i=("dc", 0, 0, 0.5)), host=(_USE_Q, H("max2871_set", 915e6, 1)),
            pre=("an SMA cable from q3 OUT A+ to q1 LO IN", "a 50 ohm terminator on q3 OUT A-", "q1's and q3's slide switches UP"),
-           why="0.5 V on I: a carrier a few dB under the 0 dBm full scale"),
+           why="0.5 V on I: a carrier a few dB under the -3 dBm full scale"),
       seq("q2", "the loop: q3, q1, q2", [dict(host=[_USE_Q, H("max2871_set", 915e6, 1)], gen={"ref": ("square", 25e6, 1.5, 0.75), "i": ("sine", 1e6, 0.2, 0.0)}, wait=0.5,
                                               read={"I": ("scope", "i", "tone", 1e6), "Q": ("scope", "q", "tone", 1e6)})],
           lambda ctx: {"I": 0.05, "Q": 0.03}, [Num("root sum square of I and Q", 0.006, 2.0, "V")], gens={"ref": ("q3", "REF IN"), "i": ("q1", "I IN")},

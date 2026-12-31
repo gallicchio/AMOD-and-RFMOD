@@ -61,6 +61,7 @@ def count_violations(path):
 
 def stage_libs(stem):
     banner("footprints, models and project files")
+    sys_py("check_tables.py")
     sys_py("gen_models.py")
     sys_py("gen_footprints.py")
     sys_py("gen_symbols.py")

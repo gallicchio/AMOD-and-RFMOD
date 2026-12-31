@@ -87,7 +87,8 @@ _GEO = {}
 
 def geo(stem):
     if stem not in _GEO:
-        with open(os.path.join(ROOT, "revA", stem, stem + "_tiles.json")) as f:        # the boards on the bench are rev A; out/ is rev B
+        rev_b = os.path.join(ROOT, "out", stem + "_tiles.json")                          # out/ is rev B; the boards on the bench are rev A
+        with open(rev_b if tiles.BOARDS[stem]["rev"] == "B" else os.path.join(ROOT, "revA", stem, stem + "_tiles.json")) as f:
             d = json.load(f)
         _GEO[stem] = {t["id"]: t for t in d["tiles"]}
     return _GEO[stem]
@@ -160,6 +161,10 @@ def cable_name(c):
 def conn_line(stem, c, tile, jack, note):
     if c == "MOT":
         return "%-5s supply output 2 (the motor supply; I set it, 0 V between tests) -> %s" % (c, jack)
+    if c == "HOST" and tiles.BOARDS[stem]["rev"] == "B":
+        return ("%-5s the board's Pmod plug (bottom edge) straight into the **Pmod A** socket (J303) of an ECP5-2ADC-2DAC **rev B**, with a pmodbench "
+                "built for rev B's pins (not made yet: rev B moved them).  **Never into the rev A ECP5 board**: its sockets are mirrored, and 3.3 V "
+                "and ground would meet I/O lines" % c)
     if c == "HOST":
         return ("%-5s the board's Pmod plug (bottom edge) straight into the ECP5-2ADC-2DAC **rev A** board's **Pmod A** socket; its USB PROG to "
                 "this PC through the labelled D+/D- crossed USB-A-to-C cable, pmodbench.bit loaded into its FPGA (the tool checks).  Rev A plugs are "
@@ -313,6 +318,15 @@ def step_text(book, stem, s):
                 "\nThen say: \"%s done\"." % sid)
     if kind == "power":
         return power_text(stem)
+    if kind == "plug" and b["rev"] == "B":
+        return ("%s: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.\n"
+                "   1. Read the host's revision.  %s is rev B: it goes into an ECP5-2ADC-2DAC **rev B** (J303, Pmod A) or any standard Pmod\n"
+                "      host, and NEVER into an ECP5-2ADC-2DAC rev A.\n"
+                "   2. Plug it in, component side up, the two boards flat on the bench.\n"
+                "   3. Meter on ohms: one lead on the shell of any SMA jack on the ECP5 board, the other on the shell of any SMA jack of %s.\n"
+                "      It must read under 1 ohm: the two grounds meet only through the plug's pins 5 and 11.  If it reads high, STOP, unplug,\n"
+                "      and tell me (REVB 1.15).  Nothing is powered, so nothing is harmed.\n"
+                "Then say: \"%s done\" with the reading." % (sid, b["name"], b["name"], sid))
     if kind == "plug":
         return ("%s: is the plug the right way round?  Both boards unpowered: no USB on either, no SMA cable, no supply lead.\n"
                 "   1. Plug %s's Pmod plug (its bottom edge, under tile %s) into the ECP5-2ADC-2DAC board's Pmod A socket (the lower of its two\n"
