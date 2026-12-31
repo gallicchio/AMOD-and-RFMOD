@@ -87,7 +87,7 @@ _GEO = {}
 
 def geo(stem):
     if stem not in _GEO:
-        with open(os.path.join(ROOT, "out", stem + "_tiles.json")) as f:
+        with open(os.path.join(ROOT, "revA", stem, stem + "_tiles.json")) as f:        # the boards on the bench are rev A; out/ is rev B
             d = json.load(f)
         _GEO[stem] = {t["id"]: t for t in d["tiles"]}
     return _GEO[stem]

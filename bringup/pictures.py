@@ -1,6 +1,6 @@
 """A picture for each visit: the board as it lies on the bench (USB-C on the right, the Pmod plug at the bottom),
 every tile with the name it prints, every jack as a ring, and a coloured dot with the cable's name on each jack
-this visit uses.  Drawn from out/<board>_tiles.json, so it is the board's own geometry."""
+this visit uses.  Drawn from revA/<board>/<board>_tiles.json (the boards on the bench are rev A), so it is the board's own geometry."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt                     # noqa: E402

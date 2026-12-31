@@ -31,10 +31,12 @@ def compile_tb(top='tb_cosim', defines=(), out=None, rtl=None):
     """iverilog the design, the models and one testbench into build/<top>.vvp (always: the sources may have changed)."""
     os.makedirs(BUILD, exist_ok=True)
     out = out or os.path.join(BUILD, top + '.vvp')
-    cmd = [os.path.join(OSS, 'bin', 'iverilog'), '-g2012', '-I', os.path.join(TOP, 'sim'), '-o', out, '-s', top]
+    part = '%s.%d' % (out, os.getpid())                          # then renamed: tests run side by side must not read half a file
+    cmd = [os.path.join(OSS, 'bin', 'iverilog'), '-g2012', '-I', os.path.join(TOP, 'sim'), '-o', part, '-s', top]
     cmd += ['-D' + d for d in defines]
     cmd += [os.path.join(TOP, 'sim', top + '.v')] + [os.path.join(TOP, f) for f in (rtl or RTL) + SIM]
     subprocess.check_call(cmd)
+    os.replace(part, out)
     return out
 
 

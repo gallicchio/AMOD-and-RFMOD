@@ -2,7 +2,7 @@
 
 Each board has: its facts (BOARDS), what to set on it once (its DIP switches and jumpers as the bring-up
 wants them), what each tile should draw when its slide switch goes on (the power walk), and its tests.
-The models are worked from the tiles' netlists (out/<board>_tiles.json), so a number here is the
+The models are worked from the tiles' netlists (revA/<board>/<board>_tiles.json), so a number here is the
 design's prediction for the parts on the board; where the first board says otherwise, change the
 number here and write the reason in bringup/REVB.md.
 
